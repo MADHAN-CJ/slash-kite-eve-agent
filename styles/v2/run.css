@@ -271,3 +271,7 @@ body.gated #form0 .in{cursor:not-allowed}
   .hero .legal{bottom:104px}
   .act{flex-wrap:wrap}
 }
+/* thread history still loading (chat-app → Conversation loading): the same status line a run shows */
+.msg.a.is-loading .st{display:flex;align-items:center;gap:8px}
+.msg.a.is-loading .st::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--sky);animation:spin5 .9s linear infinite}
+@keyframes spin5{to{transform:rotate(360deg)}}

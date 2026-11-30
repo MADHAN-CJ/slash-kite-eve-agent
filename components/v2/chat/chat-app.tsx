@@ -234,15 +234,19 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
     return () => window.clearInterval(t);
   }, [view.kind, refreshWatches]);
 
+  // Threads already opened come back instantly from this cache (then refresh in the background);
+  // a first open shows the skeleton instead of the empty hero.
+  const detailCache = useRef(new Map<string, ThreadDetail>());
   useEffect(() => {
     if (view.kind !== 'thread') {
       setDetail(null);
       return;
     }
     let cancelled = false;
-    setDetail(null);
+    setDetail(detailCache.current.get(view.id) ?? null);
     getThread(view.id)
       .then((d) => {
+        detailCache.current.set(d.id, d);
         if (!cancelled) setDetail(d);
       })
       .catch((e) => {
@@ -631,7 +635,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
       if (!detail) {
         return (
           <>
-            <Conversation {...shell} history={[]} key={`loading:${view.id}`} title={threads.find((t) => t.id === view.id)?.title ?? ''} />
+            <Conversation {...shell} history={[]} key={`loading:${view.id}`} loading title={threads.find((t) => t.id === view.id)?.title ?? ''} />
             {dialog}
           </>
         );

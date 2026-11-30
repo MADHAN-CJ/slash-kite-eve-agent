@@ -39,6 +39,7 @@ export function Conversation({
   queued,
   onQueuedSent,
   afterThread,
+  loading,
   email,
   onOpenWatchers,
   prefillText,
@@ -64,6 +65,8 @@ export function Conversation({
   readonly onQueuedSent?: () => void;
   /** Rendered after the messages (the "Kite connected at …" line). */
   readonly afterThread?: ReactNode;
+  /** The thread's history is still being fetched: show its skeleton, not the empty hero. */
+  readonly loading?: boolean;
 }) {
   const agent = useEveAgent({
     host: '/api',
@@ -93,15 +96,24 @@ export function Conversation({
     wasBusy.current = busy;
   }, [busy, onTurnSettled]);
 
+  // The question shows the instant it is sent (the stream's `message.received` can be seconds away
+  // on a cold function), and the answer slot shows "Making a plan…" until the first event lands.
+  const [pending, setPending] = useState<string | null>(null);
   const ask = useCallback(
     (text: string) => {
       const t = text.trim();
       if (!t || busy) return;
       setPulseKey((k) => k + 1);
+      setPending(t);
       void agent.send({ message: t });
     },
     [agent, busy],
   );
+  const liveUserTexts = (agent.data.messages as readonly EveMessage[]).filter((m) => m.role === 'user').map((m) => m.parts.map((p) => (p.type === 'text' ? p.text : '')).join('').trim());
+  const pendingShown = pending !== null && !liveUserTexts.includes(pending);
+  useEffect(() => {
+    if (pending !== null && (liveUserTexts.includes(pending) || agent.status === 'error')) setPending(null);
+  }, [pending, liveUserTexts, agent.status]);
 
   const sentQueued = useRef<number | null>(null);
   useEffect(() => {
@@ -145,7 +157,7 @@ export function Conversation({
   }, [models, onKiteExpired]);
 
   const storedModels = useMemo(() => history.filter((m) => m.role === 'assistant').map((m) => [m.id, storedAnswer(m.content, m.parts, m.createdAt)] as const), [history]);
-  const empty = history.length === 0 && live.length === 0;
+  const empty = history.length === 0 && live.length === 0 && !pendingShown && !loading;
 
   const lastQuestion = [...live].reverse().find((m) => m.role === 'user')?.parts.find((p) => p.type === 'text')?.text ?? [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
 
@@ -226,6 +238,14 @@ export function Conversation({
       pulseKey={pulseKey}
       title={shownTitle}
     >
+      {loading ? (
+        <>
+          {title ? <UserMessage index={index++} text={title} /> : null}
+          <div className="msg a is-loading" data-i={index++}>
+            <div className="st">Loading the conversation…</div>
+          </div>
+        </>
+      ) : null}
       {history.map((m) => {
         const i = index++;
         if (m.role === 'user') return <UserMessage index={i} key={m.id} text={m.content} />;
@@ -264,6 +284,20 @@ export function Conversation({
           />
         ) : null;
       })}
+      {pendingShown ? <UserMessage index={index++} key="pending-user" text={pending ?? ''} /> : null}
+      {(pendingShown || (busy && live.length > 0 && live[live.length - 1]?.role === 'user')) && !agent.error ? (
+        <AnswerMessage
+          index={index++}
+          key="pending-answer"
+          model={buildAnswer({ text: '', tools: [], streaming: true })}
+          onEditQuestion={() => {}}
+          onFollowup={askAndCloseWatch}
+          onReconnect={shell.onConnectKite}
+          onRetry={() => {}}
+          onTrade={() => {}}
+          onWatch={() => {}}
+        />
+      ) : null}
       {/* A send the server refused (402 credits, 409 full / out of sync, 5xx) has no assistant message to carry
           the error, so it gets its own line — otherwise the question just sits there unanswered. */}
       {agent.error && !busy && live.length > 0 && live[live.length - 1]?.role === 'user' ? (
