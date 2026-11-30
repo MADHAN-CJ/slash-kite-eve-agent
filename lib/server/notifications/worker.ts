@@ -12,8 +12,14 @@ interface Job {
   attempts: number; provider_payload: Record<string, unknown> | null; first_attempt_at: Date | null;
 }
 const globalPool = globalThis as unknown as { notificationPool?: Pool };
+/**
+ * Direct connection, never the PgBouncer pool: the worker holds a SESSION advisory lock across many
+ * statements, which a transaction-mode pool would hand to different server connections (the lock
+ * would leak and no later run could take it).
+ */
 function pool() {
-  return globalPool.notificationPool ??= new Pool({ ...pgConfig(process.env.DATABASE_URL ?? ''), max: 2 });
+  const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? '';
+  return globalPool.notificationPool ??= new Pool({ ...pgConfig(url), max: 2 });
 }
 
 async function schedule(client: PoolClient, now: Date) {
