@@ -679,8 +679,10 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
     {trade ? <TradeDialog apiKey={broker?.publisherApiKey ?? null} context={trade.context} key={trade.id} onClose={() => setTrade(null)} onReconnect={() => kite.openDialog()} onSessionLost={onSessionLost} /> : null}
   </>);
 
+  // Hidden for now (user, 2026-11-30): set to true to show the "Kite connected at … Open Watchers" note again.
+  const SHOW_RECONNECT_NOTE = false;
   const noteFor = (threadId: string | null) =>
-    reconnectNote && reconnectNote.threadId === threadId ? (
+    SHOW_RECONNECT_NOTE && reconnectNote && reconnectNote.threadId === threadId ? (
       <div className="sy9">
         <i />
         <div>
