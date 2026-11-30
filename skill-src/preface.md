@@ -1,12 +1,14 @@
 # Using this skill inside /markets (eve edition)
 
-This document is the Kite MCP's own guide, served to you through the `kite`
-connection. Read these adjustments first; the rest applies verbatim.
+This document is the Kite MCP's own guide, the long form of the `zapkite`
+reference in your instructions. Read these adjustments first; the rest
+applies verbatim.
 
 - **Tool names are prefixed.** The guide says `run_python`, `auth_status`,
-  `create_watcher`, `list_watchers`, `profile`; here they are
+  `create_watcher`, `list_watchers`, `profile`; here they are the tools
   `kite__run_python`, `kite__auth_status`, `kite__create_watcher`,
-  `kite__list_watchers`, `kite__profile`. Same arguments, same results.
+  `kite__list_watchers`, `kite__profile` — already available, no search or
+  loading needed. Same arguments, same results.
 - **You have no bash, no files, no local Python.** Every computation runs
   inside `kite__run_python`. "Files persist between calls" below refers to the
   MCP's sandbox working directory, which you reach only through that tool.

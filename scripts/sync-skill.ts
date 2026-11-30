@@ -21,8 +21,8 @@ const DESCRIPTION =
   'Use for ANY question about the user\'s Zerodha account (positions, holdings, funds, orders, trades, ' +
   'mutual funds, GTTs) or Indian market data (NSE/BSE stocks and indices, NFO/BFO F&O, MCX commodities, ' +
   'CDS currency: prices, candles, indicators, option chains with greeks, expiries, continuous futures) and ' +
-  'for arming e-mail watchers. Load it BEFORE the first kite__run_python call: it documents the zapkite ' +
-  'Python library, the one-script-per-question rules, the @@chart line, and when to use web_search instead.';
+  'for arming e-mail watchers. The LONG FORM of the zapkite reference in your instructions: every function, ' +
+  'worked examples, the one-script-per-question rules. Load it only when the instructions do not cover the question.';
 
 function looksLikeGuide(text: string): boolean {
   return text.includes('run_python') && text.includes('zapkite') && text.length > 2000;
