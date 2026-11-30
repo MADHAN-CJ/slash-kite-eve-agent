@@ -14,3 +14,6 @@ usage-log.ndjson
 agent/skills/kite-markets/SKILL.md
 docs
 .v2-compare
+
+# Security scan reports (local only — not for git)
+security-reports/
