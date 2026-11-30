@@ -56,7 +56,9 @@ html.rail .s-top .word{display:none}
 .none{padding:6px 20px;color:var(--mute);font-size:14.5px}
 .s-bot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 12px 14px 14px;border-top:1px solid var(--line)}
 .av{width:30px;height:30px;border-radius:6px;background:var(--raised);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);font-size:13px;font-weight:500;flex:none}
-.who{flex:1;min-width:0;line-height:1.25;white-space:nowrap}.who b{display:block;font-weight:500;color:var(--ink);font-size:14.5px}.who small{color:var(--mute);font-size:12.5px}
+.who{flex:1;min-width:0;line-height:1.25;white-space:nowrap}.who b{display:block;font-weight:500;color:var(--ink);font-size:14.5px;overflow:hidden;text-overflow:ellipsis}.who small{display:block;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+/* the status line never runs under the theme button (it clips with an ellipsis instead) */
+.s-bot>.ib{flex:none}
 /* collapsed rail */
 html.rail .nv span,html.rail .grp,html.rail .sess,html.rail .none,html.rail .who,html.rail #search{display:none}
 html.rail .s-top{flex-direction:column;height:auto;padding:14px 0 6px;gap:8px}html.rail .s-top .sp{display:none}

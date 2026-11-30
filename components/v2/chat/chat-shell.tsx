@@ -541,7 +541,7 @@ export function ChatShell(p: ChatShellProps) {
     (p.auth === 'kite' ? (
       <>
         <i />
-        Kite connected · until 6:00 AM
+        Kite connected · until 6 AM
       </>
     ) : p.auth === 'delayed' ? (
       <>
