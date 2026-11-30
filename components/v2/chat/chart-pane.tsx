@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { CandlestickSeries, ColorType, createChart, CrosshairMode, HistogramSeries, type UTCTimestamp } from 'lightweight-charts';
 import { toEpochSeconds, type ChartSpec } from '@/components/charts/chart-line';
+import { useTheme } from '@/lib/client/theme';
 
 /**
  * The Chart tab: the candles a script printed as its `@@chart` line, drawn
@@ -45,13 +46,14 @@ export function ChartPane({ spec }: { readonly spec: ChartSpec }) {
 
 function Candles({ spec }: { readonly spec: Extract<ChartSpec, { type: 'candles' }> }) {
   const host = useRef<HTMLDivElement>(null);
+  const light = useTheme() === 'light';
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     const chart = createChart(el, {
       autoSize: true,
       layout: { background: { type: ColorType.Solid, color: 'transparent' }, textColor: '#7d8591', fontSize: 10.5, fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', attributionLogo: false },
-      grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(255,255,255,.06)', style: 1 } },
+      grid: { vertLines: { visible: false }, horzLines: { color: light ? 'rgba(15,17,20,.07)' : 'rgba(255,255,255,.06)', style: 1 } },
       crosshair: { mode: CrosshairMode.Normal },
       rightPriceScale: { borderVisible: false },
       timeScale: { borderVisible: false, timeVisible: spec.interval !== undefined, secondsVisible: false },
@@ -62,8 +64,8 @@ function Candles({ spec }: { readonly spec: Extract<ChartSpec, { type: 'candles'
       downColor: '#EF5350',
       borderUpColor: '#00A83C',
       borderDownColor: '#EF5350',
-      wickUpColor: '#3fcf72',
-      wickDownColor: '#ff7a77',
+      wickUpColor: light ? '#00802F' : '#3fcf72',
+      wickDownColor: light ? '#C8442F' : '#ff7a77',
       priceFormat: { type: 'price', precision: 2, minMove: 0.05 },
       lastValueVisible: false,
     });
@@ -78,7 +80,7 @@ function Candles({ spec }: { readonly spec: Extract<ChartSpec, { type: 'candles'
     volume.setData(rows.map((r) => ({ time: (r.t + IST_OFFSET_S) as UTCTimestamp, value: r.volume ?? 0, color: r.close >= r.open ? 'rgba(0,168,60,.35)' : 'rgba(239,83,80,.35)' })));
     chart.timeScale().fitContent();
     return () => chart.remove();
-  }, [spec]);
+  }, [spec, light]);
   return (
     <div style={{ border: '1px solid var(--line)', borderRadius: 6, background: 'var(--surface)', padding: '8px 4px 4px' }}>
       {spec.title ? <div style={{ padding: '0 8px 4px', font: '400 10.5px var(--mono)', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--mute)' }}>{spec.title}</div> : null}

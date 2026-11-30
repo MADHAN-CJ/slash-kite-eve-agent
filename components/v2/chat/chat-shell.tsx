@@ -6,6 +6,7 @@ import { Composer, type ComposerHandle } from './composer';
 import { useFocusTrap } from './use-focus-trap';
 import { DepthBand } from './depth-band';
 import { ArrowRight, Icon } from './icons';
+import { setTheme, useTheme } from '@/lib/client/theme';
 
 /**
  * The chat app's frame — sidebar, header, the empty screen, the docked
@@ -389,6 +390,7 @@ export interface ChatShellProps {
 
 export function ChatShell(p: ChatShellProps) {
   const view = p.view ?? 'chat';
+  const theme = useTheme();
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
   const [stuck, setStuck] = useState(true);
@@ -648,9 +650,16 @@ export function ChatShell(p: ChatShellProps) {
               <span>Sign in</span>
               <Icon name="signin" />
             </button>
-            {/* Dark only for now (plan-v2 D3): the toggle is drawn as designed and does nothing yet. */}
-            <button aria-label="Switch light or dark mode" className="ib" id="theme" type="button">
-              <Icon name="sun" />
+            {/* app.js `#theme`: a sun while dark, a moon while light; the choice is remembered. */}
+            <button
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="ib"
+              id="theme"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              type="button"
+            >
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
             </button>
           </div>
         </aside>

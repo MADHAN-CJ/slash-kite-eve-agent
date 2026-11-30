@@ -222,10 +222,14 @@ export function Composer({
         value={value}
       />
       <div className="crow">
+        {/* Hidden for now (user, 2026-11-30): the attachments +, the "Search markets / Watch" chip and the mic.
+            Bring them back by restoring these three elements.
         <button aria-label="Add" className="ib" data-a="add" type="button">
           <Icon name="plus" />
         </button>
+        */}
         <span style={{ flex: 1 }} />
+        {/*
         <span aria-live="polite" className={watch ? 'schip w' : 'schip'}>
           <Icon name={watch ? 'bell' : 'search'} />
           {watch ? 'Watch' : 'Search markets'} <small>{dataLabel}</small>
@@ -233,6 +237,7 @@ export function Composer({
         <button aria-label="Voice" className={listening ? 'ib mic on' : 'ib mic'} hidden={!canSpeak} onClick={toggleMic} type="button">
           <Icon name="mic" />
         </button>
+        */}
         <span className="esc5">esc to stop</span>
         <button aria-label={busy ? 'Stop' : 'Send'} className="ib send" disabled={!busy && !value.trim()} type="submit">
           {busy ? <StopIcon /> : <Icon name="up" />}

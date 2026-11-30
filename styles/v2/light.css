@@ -1,0 +1,36 @@
+/* Light theme fixes for the chat app. The palette itself is the prototype's
+   (chat.css `html[data-theme="light"]`); this file only overrides the few rules
+   in the copied stylesheets that hard-code a dark colour and so would read wrong
+   on the light background. Loaded last by app/(v2)/chat/layout.tsx. */
+
+/* run.css — the toast, the avatar's Kite ring track, the plan's tick on mint */
+html[data-theme="light"] .toast2{background:var(--surface);border-color:color-mix(in srgb,var(--sky) 40%,transparent);color:var(--sky);box-shadow:var(--shadow)}
+html[data-theme="light"] .app[data-auth="kite"] .av::before{background:conic-gradient(var(--mint) calc(var(--left,.8)*360deg),rgba(15,17,20,.12) 0)}
+html[data-theme="light"] .pl6 li.is-ok>i::after{border-color:#fff}
+
+/* kite.css — the Connect Kite dialog and the connected strip */
+html[data-theme="light"] .kd{box-shadow:0 24px 60px -12px rgba(15,17,20,.25)}
+html[data-theme="light"] .c4s{background:var(--side)}
+html[data-theme="light"] .c4sum,html[data-theme="light"] .c4steps{background:rgba(15,17,20,.03)}
+html[data-theme="light"] .c4ring{background:conic-gradient(var(--c) calc(var(--p)*360deg),rgba(15,17,20,.12) 0)}
+html[data-theme="light"] .c4big .bgc{stroke:rgba(15,17,20,.1)}
+html[data-theme="light"] .c4pl button.is-on i,
+html[data-theme="light"] .c4steps .is-ok i,
+html[data-theme="light"] .c4steps .is-bad i{color:#fff}
+html[data-theme="light"] .kok{background:color-mix(in srgb,var(--mint) 8%,var(--bg));border-bottom-color:color-mix(in srgb,var(--mint) 28%,transparent)}
+
+/* tour.css — picks, the sample script and the sample email line */
+html[data-theme="light"] .onb .picks button.on i{color:#fff}
+html[data-theme="light"] .onb .code{background:rgba(15,17,20,.04)}
+html[data-theme="light"] .onb .mail{background:var(--surface);border-color:color-mix(in srgb,var(--sky) 40%,transparent);color:var(--sky)}
+
+/* trade.css / account.css — error text uses the theme's red */
+html[data-theme="light"] .err7:not([hidden]),html[data-theme="light"] .ac8-error{color:var(--down)}
+
+/* chat.css — overlays are lighter on a light page */
+html[data-theme="light"] .srch{background:rgba(15,17,20,.28)}
+html[data-theme="light"] .sbox{box-shadow:0 24px 70px rgba(15,17,20,.18)}
+@media(max-width:899px){
+  html[data-theme="light"] .scrim{background:rgba(15,17,20,.25)}
+  html[data-theme="light"] .side.open{box-shadow:0 0 40px rgba(15,17,20,.18)}
+}

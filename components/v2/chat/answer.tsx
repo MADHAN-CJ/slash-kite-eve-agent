@@ -412,6 +412,8 @@ export function AnswerMessage({
       ) : null}
       {finished && !m.noData ? (
         <div className="act" data-sym={firstSymbol}>
+          {/* Hidden for now (user, 2026-11-30): only Copy stays under an answer. Restore these to bring back
+              Watch this, Trade on Kite and Try again.
           {hasSources ? (
             <>
               {m.watcher ? null : (
@@ -426,12 +428,15 @@ export function AnswerMessage({
               </button>
             </>
           ) : null}
+          */}
           <button aria-label="Copy" className="ib" data-a="copy" onClick={() => void copy('msg')} type="button">
             {copied === 'msg' ? '✓' : <CopyIcon />}
           </button>
+          {/*
           <button aria-label="Try again" className="ib" data-a="redo" onClick={onRetry} type="button">
             <RedoIcon />
           </button>
+          */}
         </div>
       ) : null}
       {footer && footer.kind !== 'error' ? (

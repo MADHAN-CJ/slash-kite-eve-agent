@@ -6,6 +6,7 @@ import { authHeaders, clearSession, getUser, isLoggedIn, logout } from '@/lib/cl
 import { deleteThread, getThread, listThreads, renameThread, type ThreadDetail, type ThreadSummary } from '@/lib/client/threads-api';
 import { listWatches, mutateWatch, type WatchSummary } from '@/lib/client/watches';
 import { toW8, type W8 } from '@/lib/v2/watcher-view';
+import { applyTheme, savedTheme } from '@/lib/client/theme';
 import { WatchersScreen } from './watchers-screen';
 import { untilSix } from '@/lib/v2/kite-login';
 import type { ShellAuth, ShellGate, ShellLimits, ShellSession } from './chat-shell';
@@ -36,6 +37,8 @@ import { useTourLaunch } from '@/components/v2/tour/use-tour-launch';
 type View = { kind: 'draft'; n: number } | { kind: 'thread'; id: string } | { kind: 'watchers' };
 
 const STRIP_MS = 6000;
+/** The "Kite connected at …" note after a reconnect is a passing notice, not a fixture of the chat. */
+const RECONNECT_NOTE_MS = 8000;
 const WATCH_REFRESH_MS = 15_000;
 const GATE_TEXT = 'Connect Kite to start asking. Read-only.';
 const HOMEPAGE_QUESTION = 'slash-home:queued-question';
@@ -72,6 +75,11 @@ export function ChatApp({ connectorUrl }: { readonly connectorUrl: string }) {
 }
 
 function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
+  // The boot script set the saved theme before paint; sync the browser bar, and leave other pages dark.
+  useEffect(() => {
+    applyTheme(savedTheme());
+    return () => applyTheme('dark');
+  }, []);
   const loginReturn = useRef(window.location.pathname + window.location.search);
   const [view, setView] = useState<View>({ kind: 'draft', n: 0 });
   const [threads, setThreads] = useState<ThreadSummary[]>([]);
@@ -92,6 +100,13 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
   const [strip, setStrip] = useState<{ text: string; sub: string } | null>(null);
   const [queued, setQueued] = useState<{ text: string; n: number } | null>(null);
   const [reconnectNote, setReconnectNote] = useState<{ at: string; watchers: number; threadId: string | null } | null>(null);
+  useEffect(() => {
+    if (!reconnectNote) return;
+    const timer = window.setTimeout(() => setReconnectNote(null), RECONNECT_NOTE_MS);
+    return () => window.clearTimeout(timer);
+  }, [reconnectNote]);
+  // Asking something moves the chat on: the note would otherwise sit under the new question.
+  const dismissNote = useCallback(() => setReconnectNote(null), []);
   const [watches, setWatches] = useState<WatchSummary[] | null>(null);
   const [prefill, setPrefill] = useState<{ text: string; n: number } | null>(null);
   const clearPrefill = useCallback(() => setPrefill(null), []);
@@ -186,9 +201,10 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
   // shows and selects it while the first answer is still streaming.
   const sentAt = useRef(0);
   const onDraftSent = useCallback(() => {
+    dismissNote();
     sentAt.current = Date.now();
     for (const ms of [700, 2500, 6000]) window.setTimeout(() => void refreshThreads(), ms);
-  }, [refreshThreads]);
+  }, [refreshThreads, dismissNote]);
   // Each draft carries its own key; the proxy stamps it on the thread it creates, so the draft adopts
   // exactly that thread — never a sibling started seconds earlier in another tab or chat.
   const chatKey = view.kind === 'draft' ? `d${view.n.toString(36)}${draftSalt}` : undefined;
@@ -671,7 +687,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
           <b>
             Kite connected at <span className="tm">{reconnectNote.at}</span>
           </b>
-          , until 6:00 AM tomorrow.{reconnectNote.watchers ? ` Your ${reconnectNote.watchers} watchers are running again.` : ''}{' '}
+          , until 6:00 AM tomorrow.{reconnectNote.watchers === 1 ? ' Your watcher is running again.' : reconnectNote.watchers ? ` Your ${reconnectNote.watchers} watchers are running again.` : ''}{' '}
           <a href="/" onClick={(e) => { e.preventDefault(); setView({ kind: 'watchers' }); }}>
             Open Watchers
           </a>
@@ -699,6 +715,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
             // remounted with the final stream cursor once the turn settles.
             key={`thread:${detail.id}:${detail.busy ? 'live' : detail.streamIndex}`}
             onKiteExpired={refreshBroker}
+            onSent={dismissNote}
             onTurnSettled={settled}
             onPrefilled={clearPrefill}
             prefillText={prefill?.text}
@@ -731,7 +748,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
           }}
           onTurnSettled={settled}
           onPrefilled={clearPrefill}
-            prefillText={prefill?.text}
+          prefillText={prefill?.text}
           queued={connected ? queued : null}
           title={adoptedThread?.title ?? null}
         />
