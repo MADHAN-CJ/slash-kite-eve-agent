@@ -70,7 +70,8 @@ export type AnswerStatus = 'planning' | 'running' | 'writing' | 'done' | 'stoppe
 /** The watcher confirm card (markets-hero run.js `wCard`) for a create_watcher call. */
 export interface WatcherCard {
   callId: string;
-  state: 'pending' | 'live' | 'declined' | 'failed';
+  /** `starting` = the create call is running; `pending` = parked for approval (threads from before 2026-11-30). */
+  state: 'starting' | 'pending' | 'live' | 'declined' | 'failed';
   symbol: string;
   label: string;
   script: string;
@@ -377,7 +378,7 @@ function watcherCard(a: ToolActivity, sources: RunSource[]): WatcherCard {
   const dry = [...sources].reverse().find((s) => /dry run/i.test(s.dataset));
   const dryNow = created.watcher?.dryRun?.value ?? dry?.values[0]?.[1] ?? null;
   const state: WatcherCard['state'] =
-    a.state === 'awaiting' || a.state === 'running' ? 'pending' : a.state === 'denied' ? 'declined' : a.state === 'error' || created.created === false ? 'failed' : 'live';
+    a.state === 'awaiting' ? 'pending' : a.state === 'running' ? 'starting' : a.state === 'denied' ? 'declined' : a.state === 'error' || created.created === false ? 'failed' : 'live';
   return {
     callId: a.callId,
     state,

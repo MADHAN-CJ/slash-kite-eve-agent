@@ -344,7 +344,9 @@ export function AccountPanel({
                 Chat credits unavailable.
               </div>
             )}
+            {/* Hidden for now (user, 2026-11-30): restore this line to bring back Email settings.
             {emailPreferences && <EmailPreferences />}
+            */}
             <button type="button" className="rw8" data-k="mcp" onClick={() => setView('mcp')}>
               <Icon name="plug" />
               <span>Use in Claude or ChatGPT</span>

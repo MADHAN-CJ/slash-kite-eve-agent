@@ -1,13 +1,12 @@
 import { defineTool } from 'eve/tools';
-import { always } from 'eve/tools/approval';
+// import { always } from 'eve/tools/approval'; // see `approval` below
 import { z } from 'zod';
 import { callKiteTool } from '#lib/mcp/call.js';
 
 /**
- * Plan-v2 D8: in THIS app a watcher starts only after the user taps "Start
- * watching" on the confirm card, so the call parks for approval (the same
- * `input.requested` pause the connection used). The MCP used directly from
- * Claude / ChatGPT still creates at once — nothing changes server-side.
+ * Creates the watcher at once (user decision 2026-11-30 — replaces plan-v2 D8's
+ * confirm card): the app shows it as a "Watching" card with a link to Watchers,
+ * where the user pauses or cancels it. Same as the MCP used from Claude / ChatGPT.
  */
 export default defineTool({
   description:
@@ -28,7 +27,7 @@ export default defineTool({
     expires_in_days: z.number().int().min(1).optional().describe('Lifetime (default 30).'),
     market: z.string().optional().describe('auto (default) or NSE, BSE, NFO, BFO, MCX, CDS, BCD.'),
   }),
-  approval: always(),
+  // approval: always(), // plan-v2 D8 confirm card — off since 2026-11-30 (starts immediately)
   async execute(input, ctx) {
     const args: Record<string, unknown> = { symbol: input.symbol, label: input.label, script: input.script };
     if (input.check_every_minutes) args.check_every_minutes = input.check_every_minutes;

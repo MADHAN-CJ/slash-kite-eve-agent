@@ -154,10 +154,9 @@ check is a baseline and never alerts; one e-mail per not-met→met transition,
 at most every 15 minutes; watchers pause when the Zerodha session ends and
 resume after the next login.
 
-In this app the call first shows the user a **confirm card** (the rule, the
-checks, the script) and nothing is created until they tap **Start watching**;
-if they tap Change it, the call is declined — wait for their edited question.
-Before calling it, test the rule once with `kite__run_python` (the same
+In this app the watcher is created at once and shown to the user as a
+**Watching** card (the rule, the checks, a link to Watchers) — do not ask them
+to confirm first. Before calling it, test the rule once with `kite__run_python` (the same
 script) and make that script's `@@source` line
 `{"dataset":"Watcher dry run","symbol":"…","rows":1,"values":[["Now","2,948 · 36 above your level · not met"]]}`
 — the card shows that "Now" value. Keep `label` a short rule in the user's

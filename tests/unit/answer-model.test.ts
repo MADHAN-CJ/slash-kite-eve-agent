@@ -156,3 +156,22 @@ describe('a parked ask_question', () => {
     expect(m.status).not.toBe('error');
   });
 });
+
+describe('watchers start at once (2026-11-30)', () => {
+  const input = { symbol: 'HDFCBANK', label: 'HDFC beats ICICI by 2+ points', script: 'print(1)', check_every_minutes: 15 };
+  it('a create_watcher still running reads as starting, not as a confirm card', () => {
+    const m = buildAnswer({ text: '', streaming: true, tools: [{ callId: 'c1', toolName: 'kite__create_watcher', input, state: 'running' }] });
+    expect(m.watcher?.state).toBe('starting');
+    expect(m.watcher?.approval).toBeUndefined();
+  });
+  it('a created watcher is live', () => {
+    const m = buildAnswer({ text: 'Done.', streaming: false, tools: [{ callId: 'c1', toolName: 'kite__create_watcher', input, state: 'ok', output: { created: true, watcher: { id: 'w1', market: 'NSE' } } }] });
+    expect(m.watcher?.state).toBe('live');
+    expect(m.watcher?.market).toBe('NSE');
+  });
+  it('a refused create is failed with its reason', () => {
+    const m = buildAnswer({ text: '', streaming: false, tools: [{ callId: 'c1', toolName: 'kite__create_watcher', input, state: 'ok', output: { created: false, error: 'dry run broke the contract' } }] });
+    expect(m.watcher?.state).toBe('failed');
+    expect(m.watcher?.error).toBe('dry run broke the contract');
+  });
+});

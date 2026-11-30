@@ -4,10 +4,10 @@ import { useState } from 'react';
 import type { WatcherCard as Card } from '@/lib/v2/answer-model';
 
 /**
- * The watcher confirm card (markets-hero run.js `wCard`): what the agent is
- * about to watch, with the script it wrote, and nothing running until the
- * user taps Start watching (plan-v2 D8 — in this app only). After Start it
- * turns into the "Watching" card with Open Watchers and Trade on Kite.
+ * The watcher card (markets-hero run.js `wCard`). Since 2026-11-30 a watcher starts
+ * at once (no confirm step): the card says what is being watched and links to
+ * Watchers — no other actions. A call parked for approval in an older thread still
+ * shows Start / Change it, so it can be finished.
  */
 
 const HOURS: Record<string, string> = {
@@ -70,7 +70,7 @@ export function WatcherConfirmCard({
   const market = card.market || ex;
   const live = card.state === 'live';
   const cls = ['wc5', live ? 'is-live' : '', code ? 'is-code' : ''].filter(Boolean).join(' ');
-  const title = live ? 'Watching' : card.state === 'declined' ? 'Not started' : card.state === 'failed' ? 'Not created' : 'New watcher';
+  const title = live ? 'Watching' : card.state === 'starting' ? 'Starting' : card.state === 'declined' ? 'Not started' : card.state === 'failed' ? 'Not created' : 'New watcher';
 
   return (
     <div className={cls} data-q={question}>
@@ -114,32 +114,33 @@ export function WatcherConfirmCard({
             {code ? 'Hide the script' : 'See the script'}
           </button>
         </div>
-      ) : live ? (
-        <div className="wb5">
-          <a
-            className="pr5"
-            data-exit="watchers:new"
-            href="#watchers"
-            onClick={(e) => {
-              e.preventDefault();
-              onOpenWatchers();
-            }}
-          >
-            Open Watchers
-          </a>
-          <button data-f5="trade" onClick={onTrade} type="button">
-            Trade on Kite
-          </button>
-        </div>
       ) : null}
+      {/* Live: no buttons (user, 2026-11-30) — only the Open Watchers link in the note below.
+          Trade on Kite used to sit here: <button data-f5="trade" onClick={onTrade} type="button">Trade on Kite</button> */}
       <p className="wn5">
-        {card.state === 'pending'
-          ? 'The first check only sets a baseline. Pause or cancel it any time on Watchers.'
-          : live
-            ? 'The first check sets the baseline. You’ll get an email when it becomes true.'
-            : card.state === 'declined'
-              ? 'Nothing was started. Change the question and send it again.'
-              : card.error}
+        {card.state === 'pending' ? (
+          'The first check only sets a baseline. Pause or cancel it any time on Watchers.'
+        ) : card.state === 'starting' ? (
+          'Saving the watcher…'
+        ) : live ? (
+          <>
+            Watching now. The first check sets the baseline; you’ll get an email when it becomes true.{' '}
+            <a
+              data-exit="watchers:new"
+              href="#watchers"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenWatchers();
+              }}
+            >
+              Open Watchers
+            </a>
+          </>
+        ) : card.state === 'declined' ? (
+          'Nothing was started. Change the question and send it again.'
+        ) : (
+          card.error
+        )}
       </p>
     </div>
   );

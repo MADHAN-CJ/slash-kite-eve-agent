@@ -198,6 +198,7 @@ body.gated #form0 .in{cursor:not-allowed}
 .wb5 .pr5{background:var(--btn);color:var(--btn-ink);border-color:transparent;font-weight:500}
 .wb5 .pr5:hover{background:var(--btn-hover)}
 .wn5{margin:10px 0 0!important;color:var(--mute);font-size:12.5px}
+.wn5 a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 
 /* thinking: the plan */
 .th6c{font:400 11.5px var(--mono);color:var(--mute);display:flex;align-items:center;gap:6px;padding:3px 0;cursor:pointer;width:fit-content}

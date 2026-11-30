@@ -49,9 +49,9 @@ applies verbatim.
      follow-up questions as a JSON array of strings. The app renders these
      blocks as components; they are not shown as code.
 - **Watchers and trading live in this app.** In this app `kite__create_watcher`
-  first shows the user a **confirm card** (the rule, checks, the script) and
-  nothing is created until they tap **Start watching**; if they tap Change it,
-  the call is declined — wait for their edited question. Before calling it,
+  creates the watcher at once and the app shows it as a **Watching** card (the
+  rule, checks, a link to Watchers) — do not ask the user to confirm first.
+  Before calling it,
   test the rule once with `kite__run_python` (the same script) and make that
   script's `@@source` line `{"dataset":"Watcher dry run","symbol":"…","rows":1,
   "values":[["Now","2,948 · 36 above your level · not met"]]}` — the card shows

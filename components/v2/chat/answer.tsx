@@ -439,7 +439,8 @@ export function AnswerMessage({
           */}
         </div>
       ) : null}
-      {footer && footer.kind !== 'error' ? (
+      {/* The no-data footer held only "Edit question" (hidden for now, user 2026-11-30), so it is not drawn. */}
+      {footer && footer.kind !== 'error' && footer.kind !== 'no-data' ? (
         <div className="so5">
           {footer.kind === 'stopped' ? (
             <>
@@ -465,9 +466,12 @@ export function AnswerMessage({
               ) : null}
             </>
           ) : (
+            /* Hidden for now (user, 2026-11-30):
             <button onClick={onEditQuestion} type="button">
               Edit question
             </button>
+            */
+            null
           )}
         </div>
       ) : null}
