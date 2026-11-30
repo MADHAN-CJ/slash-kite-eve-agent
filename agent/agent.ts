@@ -16,8 +16,15 @@ const CONTEXT_WINDOW: Record<string, number> = {
   'claude-haiku-4-5': 200_000,
 };
 
+/** Reasoning effort for every turn: AGENT_EFFORT = none | minimal | low | medium | high | xhigh. Default `low` (user decision 2026-11-30: first tool call 2.6→1.8 s, scripts shorter). */
+const EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'] as const;
+type Effort = (typeof EFFORTS)[number];
+const effort = process.env.AGENT_EFFORT?.trim() as Effort | undefined;
+const REASONING: Effort = effort && (EFFORTS as readonly string[]).includes(effort) ? effort : 'low';
+
 export default defineAgent({
   // Direct provider (uses ANTHROPIC_API_KEY; no AI Gateway credential needed).
   model: anthropic(MODEL),
   modelContextWindowTokens: CONTEXT_WINDOW[MODEL] ?? 200_000,
+  reasoning: REASONING,
 });

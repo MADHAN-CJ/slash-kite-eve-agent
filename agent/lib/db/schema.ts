@@ -64,6 +64,12 @@ export const threads = eve.table(
     streamIndex: integer('stream_index').notNull().default(0),
     /** First user message (40 chars) until the user renames it. */
     title: text('title'),
+    /**
+     * The browser's key for the draft that created this thread (`x-chat-key` on POST
+     * session), so the open draft adopts exactly its own thread even when several
+     * chats start within seconds of each other. Null for threads not started here.
+     */
+    clientKey: text('client_key'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     /** Soft delete — the list and the proxy treat these rows as gone. */

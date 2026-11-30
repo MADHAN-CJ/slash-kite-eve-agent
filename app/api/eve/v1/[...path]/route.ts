@@ -77,6 +77,7 @@ export async function POST(req: Request, { params }: Params) {
       }
       const outOfCredits = await creditsOut(user);
       if (outOfCredits) return outOfCredits;
+      const clientKey = /^[A-Za-z0-9_-]{8,64}$/.test(req.headers.get('x-chat-key') ?? '') ? req.headers.get('x-chat-key') : null;
       const upstream = await fetch(upstreamUrl(req, path), {
         method: 'POST',
         headers: upstreamHeaders({ 'content-type': 'application/json' }),
@@ -100,12 +101,13 @@ export async function POST(req: Request, { params }: Params) {
         .values({
           eveSessionId: payload.sessionId,
           userId: user.userId,
+          clientKey,
           // Title is filled by the persist hook from the first user message.
           continuationToken: payload.continuationToken ?? null,
         })
         .onConflictDoUpdate({
           target: threads.eveSessionId,
-          set: { userId: sql`coalesce(${threads.userId}, ${user.userId})` },
+          set: { userId: sql`coalesce(${threads.userId}, ${user.userId})`, clientKey: sql`coalesce(${threads.clientKey}, ${clientKey})` },
         });
       // The browser never sees the real continuation token — the proxy injects the stored one on every
       // follow-up. It gets a placeholder instead: eve's client refuses an approval-only send (the

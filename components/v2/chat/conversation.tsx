@@ -43,6 +43,7 @@ export function Conversation({
   afterThread,
   loading,
   remoteBusy,
+  chatKey,
   email,
   onOpenWatchers,
   prefillText,
@@ -74,6 +75,8 @@ export function Conversation({
   readonly loading?: boolean;
   /** A turn is running for this thread in the background (the app polls its history meanwhile). */
   readonly remoteBusy?: boolean;
+  /** A new draft's key, sent as `x-chat-key` so its thread row can be matched back to it. */
+  readonly chatKey?: string;
 }) {
   // The hook's `session` snapshot only catches up once the stream settles, which can be a whole turn
   // later; onSessionChange fires the moment the id exists, so the sidebar can list the chat at once.
@@ -81,9 +84,11 @@ export function Conversation({
   const onCreated = useRef(onSessionCreated);
   onCreated.current = onSessionCreated;
   const resumed = Boolean(session);
+  const chatKeyRef = useRef(chatKey);
+  chatKeyRef.current = chatKey;
   const agent = useEveAgent({
     host: '/api',
-    headers: () => authHeaders(),
+    headers: () => ({ ...authHeaders(), ...(chatKeyRef.current ? { 'x-chat-key': chatKeyRef.current } : {}) }),
     maxReconnectAttempts: 20,
     onError: (error) => console.warn('[markets] stream error:', error),
     onSessionChange: (s) => {

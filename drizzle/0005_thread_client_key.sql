@@ -1,0 +1,1 @@
+ALTER TABLE "eve"."threads" ADD COLUMN "client_key" text;

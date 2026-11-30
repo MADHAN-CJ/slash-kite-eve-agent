@@ -81,6 +81,8 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
   /** V10: the carried-over summary shown above the next new chat's box. */
   const [carry, setCarry] = useState<string | null>(null);
   const [adopted, setAdopted] = useState<string | null>(null);
+  /** Per-tab salt so two tabs opened at the same millisecond never share a draft key. */
+  const [draftSalt] = useState(() => Math.random().toString(36).slice(2, 8));
   const [notice, setNotice] = useState<string | null>(null);
   const [paused, setPaused] = useState(0);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -187,11 +189,14 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
     sentAt.current = Date.now();
     for (const ms of [700, 2500, 6000]) window.setTimeout(() => void refreshThreads(), ms);
   }, [refreshThreads]);
+  // Each draft carries its own key; the proxy stamps it on the thread it creates, so the draft adopts
+  // exactly that thread — never a sibling started seconds earlier in another tab or chat.
+  const chatKey = view.kind === 'draft' ? `d${view.n.toString(36)}${draftSalt}` : undefined;
   useEffect(() => {
-    if (view.kind !== 'draft' || adopted || !sentAt.current) return;
-    const fresh = threads.find((t) => Date.parse(t.createdAt) >= sentAt.current - 5000);
-    if (fresh) setAdopted(fresh.eveSessionId);
-  }, [threads, view, adopted]);
+    if (view.kind !== 'draft' || adopted || !chatKey) return;
+    const mine = threads.find((t) => t.clientKey === chatKey);
+    if (mine) setAdopted(mine.eveSessionId);
+  }, [threads, view, adopted, chatKey]);
   // A turn running in the open chat but not attached here (opened mid-turn): follow its stored
   // history until it settles. The persist hook flushes each step as it completes.
   const openBusy = view.kind === 'thread' && detail?.busy === true;
@@ -717,6 +722,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
           key={`draft:${draftKey}`}
           onKiteExpired={refreshBroker}
           onQueuedSent={clearQueued}
+          chatKey={chatKey}
           onSent={onDraftSent}
           onSessionCreated={(sid) => {
             setAdopted(sid);

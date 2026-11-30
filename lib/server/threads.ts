@@ -20,6 +20,8 @@ export interface ThreadSummary {
   updatedAt: string;
   /** A turn is running right now (busy_since within the last 10 minutes — older is a crashed turn). */
   busy: boolean;
+  /** The browser key of the draft that started this thread, when it was started in this app. */
+  clientKey: string | null;
 }
 
 const BUSY_STALE_MS = 10 * 60 * 1000;
@@ -58,6 +60,7 @@ function summarize(r: ThreadRowShape): ThreadSummary {
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
     busy: r.busySince !== null && Date.now() - r.busySince.getTime() < BUSY_STALE_MS,
+    clientKey: r.clientKey,
   };
 }
 

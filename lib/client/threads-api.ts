@@ -15,6 +15,8 @@ export interface ThreadSummary {
   updatedAt: string;
   /** A turn is running right now. */
   busy: boolean;
+  /** The browser key of the draft that started this thread (see Conversation `chatKey`). */
+  clientKey: string | null;
 }
 
 export interface ApiMessage {

@@ -36,6 +36,13 @@
       "when": 1795776000001,
       "tag": "0004_notification_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796030445342,
+      "tag": "0005_thread_client_key",
+      "breakpoints": true
     }
   ]
 }
