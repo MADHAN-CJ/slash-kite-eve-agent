@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { db } from '@/agent/lib/db/client';
 import { watchers } from '@/agent/lib/db/mcp-schema';
 import { messages, threads, watcherLinks } from '@/agent/lib/db/schema';
@@ -61,12 +61,20 @@ function summarize(r: ThreadRowShape): ThreadSummary {
   };
 }
 
+/** When the user last spoke in a thread (their latest message), else when the thread began. */
+const lastUserMessageAt = sql<Date>`coalesce((select max(${messages.createdAt}) from ${messages} where ${messages.threadId} = ${threads.id} and ${messages.role} = 'user'), ${threads.createdAt})`;
+
+/**
+ * The sidebar order (user decision 2026-11-30): by the user's last message, not by last
+ * activity — a chat that finishes answering in the background does not jump above the
+ * chat the user is working in.
+ */
 export async function listThreads(userId: string): Promise<ThreadSummary[]> {
   const rows = await db()
     .select()
     .from(threads)
     .where(and(eq(threads.userId, userId), isNull(threads.deletedAt)))
-    .orderBy(desc(threads.updatedAt));
+    .orderBy(desc(lastUserMessageAt), desc(threads.createdAt));
   return rows.map(summarize);
 }
 
