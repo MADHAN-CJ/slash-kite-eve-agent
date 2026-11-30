@@ -134,17 +134,25 @@ describe('stored approvals (plan-v2 D8)', () => {
 });
 
 describe('a parked ask_question', () => {
-  it('renders the prompt as the answer and its options as follow-ups', async () => {
+  it('becomes a question card: prompt, options (primary kept), free text allowed', async () => {
     const { buildAnswer } = await import('@/lib/v2/answer-model');
     const m = buildAnswer({
       text: '',
-      tools: [{ callId: 'q1', toolName: 'ask_question', input: { prompt: 'Which candle do you mean?', options: ['The 15-minute candle', 'The daily candle'], allowFreeform: true }, state: 'awaiting' }],
+      tools: [{ callId: 'q1', toolName: 'ask_question', input: { prompt: 'Which candle do you mean?', options: [{ id: '15m', label: '15-minute candle', style: 'primary' }, { id: '1d', label: 'Daily candle' }], allowFreeform: true }, state: 'awaiting', approval: { requestId: 'req_9', approveId: 'approve', rejectId: 'reject' } }],
       streaming: false,
     });
     expect(m.status).toBe('done');
-    expect(m.text).toContain('Which candle do you mean?');
-    expect(m.text).toContain('ui:followups');
-    expect(m.text).toContain('The daily candle');
-    expect(m.steps.some((s) => /watcher/i.test(s.label))).toBe(false);
+    expect(m.question).toEqual({ requestId: 'req_9', prompt: 'Which candle do you mean?', options: [{ id: '15m', label: '15-minute candle', primary: true }, { id: '1d', label: 'Daily candle', primary: false }], allowFreeform: true });
+    expect(m.steps.length).toBe(0);
+    expect(m.text).toBe('');
+  });
+  it('is restored from history through the mirrored input_request part', async () => {
+    const { storedAnswer } = await import('@/lib/v2/answer-parts');
+    const m = storedAnswer('', [
+      { type: 'input_request', toolCallId: 'q1', toolName: 'ask_question', requestId: 'req_9', options: [{ id: '5m', label: '5-minute candle' }], input: { prompt: 'Which candle?', options: ['5-minute candle'] } },
+    ], new Date().toISOString());
+    expect(m.question?.prompt).toBe('Which candle?');
+    expect(m.question?.options.map((o) => o.label)).toEqual(['5-minute candle']);
+    expect(m.status).not.toBe('error');
   });
 });

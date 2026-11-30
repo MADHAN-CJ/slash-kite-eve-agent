@@ -10,6 +10,7 @@ import { AnswerMessage, UserMessage } from './answer';
 import { ChatShell, type ChatShellProps } from './chat-shell';
 import type { ComposerHandle } from './composer';
 import { toast } from './toast';
+import { QuestionCard } from './question-card';
 import { WatcherConfirmCard } from './watcher-card';
 import { useWatchThis } from './use-watch-this';
 import type { WatcherCard } from '@/lib/v2/answer-model';
@@ -226,6 +227,17 @@ export function Conversation({
         question={question}
       />
     ) : undefined;
+  // The analyst's question stays open only while it is the last thing in the thread and nothing is
+  // running: the user's reply (a chip's label, or typed) becomes the next bubble and answers it.
+  const questionFor = (model: AnswerModel, isLast: boolean) =>
+    model.question ? (
+      <QuestionCard
+        answered={!isLast || busy || Boolean(remoteBusy)}
+        disabled={busy}
+        onAnswer={askAndCloseWatch}
+        question={model.question}
+      />
+    ) : undefined;
   const questionBefore = (i: number, list: { role: string; text: string }[]) => [...list.slice(0, i)].reverse().find((x) => x.role === 'user')?.text ?? '';
   const flat = [
     ...history.map((m) => ({ role: m.role, text: m.content })),
@@ -276,6 +288,8 @@ export function Conversation({
         return model ? (
           <AnswerMessage
             afterFirstParagraph={cardFor(model, questionBefore(i, flat))}
+            afterText={questionFor(model, m.id === lastHistoryId && live.length === 0 && !pendingShown)}
+            statusText={model.question && m.id === lastHistoryId && live.length === 0 && !pendingShown && !remoteBusy ? 'Waiting for your answer' : undefined}
             index={i}
             key={m.id}
             model={model}
@@ -295,6 +309,8 @@ export function Conversation({
         return model ? (
           <AnswerMessage
             afterFirstParagraph={cardFor(model, questionBefore(i, flat))}
+            afterText={questionFor(model, m.id === lastId && !pendingShown)}
+            statusText={model.question && m.id === lastId && !pendingShown && !busy ? 'Waiting for your answer' : undefined}
             index={i}
             key={m.id}
             model={model}

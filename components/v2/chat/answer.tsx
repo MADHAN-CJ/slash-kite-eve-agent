@@ -197,6 +197,8 @@ export function AnswerMessage({
   onEditQuestion,
   onReconnect,
   afterFirstParagraph,
+  afterText,
+  statusText,
 }: {
   readonly model: AnswerModel;
   readonly index: number;
@@ -209,6 +211,10 @@ export function AnswerMessage({
   readonly onReconnect?: () => void;
   /** Drawn inside the text, right after its first paragraph (the watcher confirm card). */
   readonly afterFirstParagraph?: React.ReactNode;
+  /** Rendered after the answer text (the question card). */
+  readonly afterText?: React.ReactNode;
+  /** Replaces the computed status line (a pending question says it is waiting). */
+  readonly statusText?: string;
 }) {
   const m = model;
   const live = m.status === 'planning' || m.status === 'running' || m.status === 'writing';
@@ -293,7 +299,7 @@ export function AnswerMessage({
     <div className={cls} data-i={index} data-t5={tab} ref={root}>
       <div className="st">
         {live ? <i /> : null}
-        {statusLine(m)}
+        {statusText ?? statusLine(m)}
       </div>
       <Plan live={planLive} steps={m.steps} />
       {hasSources ? (
@@ -349,6 +355,7 @@ export function AnswerMessage({
         // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitised by DOMPurify in renderMarkdown
         <div className="md" dangerouslySetInnerHTML={{ __html: html }} onClick={onBody} />
       ) : null}
+      {afterText}
       {hasSources && m.chart ? (
         <div aria-labelledby={`${tabId}-chart`} className="pn5 ch5" id={`${tabId}-chart-panel`} role="tabpanel">
           <ChartPane spec={m.chart} />

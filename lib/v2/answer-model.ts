@@ -83,9 +83,20 @@ export interface WatcherCard {
   approval?: { requestId: string; approveId: string; rejectId: string };
 }
 
+/** eve's ask_question parked on the user (plan-v2 addition, user decision 2026-11-30): rendered as a card. */
+export interface AskedQuestion {
+  /** The input request to answer; absent on history older than the mirror's input_request part. */
+  requestId?: string;
+  prompt: string;
+  options: { id: string; label: string; primary: boolean }[];
+  allowFreeform: boolean;
+}
+
 export interface AnswerModel {
   status: AnswerStatus;
   watcher: WatcherCard | null;
+  /** A question the analyst asked and is waiting on (null when none in this turn). */
+  question: AskedQuestion | null;
   /** The text to show, with `@@chart` / `@@source` lines and `ui:` fences removed. */
   text: string;
   steps: RunStep[];
@@ -336,6 +347,29 @@ function stepFor(a: ToolActivity, source: RunSource | null): RunStep {
 
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
+/** eve's ask_question input: `{ prompt, options?: (string | { id, label, style? })[], allowFreeform? }`. */
+function askedQuestion(a: ToolActivity): AskedQuestion {
+  const q = (a.input ?? {}) as { prompt?: unknown; options?: unknown; allowFreeform?: unknown };
+  const options = (Array.isArray(q.options) ? q.options : [])
+    .map((o, i) => {
+      if (typeof o === 'string') return { id: o, label: o, primary: false };
+      if (o && typeof o === 'object') {
+        const r = o as { id?: unknown; label?: unknown; style?: unknown };
+        const label = typeof r.label === 'string' ? r.label : typeof r.id === 'string' ? r.id : '';
+        return { id: typeof r.id === 'string' ? r.id : label || String(i), label, primary: r.style === 'primary' };
+      }
+      return { id: String(i), label: '', primary: false };
+    })
+    .filter((o) => o.label)
+    .slice(0, 6);
+  return {
+    requestId: a.approval?.requestId,
+    prompt: typeof q.prompt === 'string' && q.prompt.trim() ? q.prompt.trim() : 'Could you clarify?',
+    options,
+    allowFreeform: q.allowFreeform !== false,
+  };
+}
+
 function watcherCard(a: ToolActivity, sources: RunSource[]): WatcherCard {
   const i = (a.input ?? {}) as { symbol?: unknown; label?: unknown; script?: unknown; check_every_minutes?: unknown; expires_in_days?: unknown; market?: unknown };
   const out = (a.output as { structuredContent?: unknown } | undefined)?.structuredContent ?? a.output;
@@ -390,21 +424,16 @@ export function buildAnswer(input: {
   let tokensSent = 0;
   let kiteExpired = false;
   let watcher: WatcherCard | null = null;
-  // A turn parked on eve's ask_question: the question IS the answer, its options the follow-ups
-  // (tapping one sends the label, which eve matches to the option). Shown so the turn never looks silent.
-  let asked = '';
+  let question: AskedQuestion | null = null;
   for (const raw of input.tools) {
     const a = normalizeActivity(raw);
     if (toolBase(a.toolName) === 'create_watcher') watcher = watcherCard(a, sources);
-    if (a.state === 'denied') continue;
-    if (a.state === 'awaiting' && toolBase(a.toolName) === 'ask_question') {
-      const q = (a.input ?? {}) as { prompt?: unknown; options?: unknown };
-      const options = Array.isArray(q.options)
-        ? q.options.map((o) => (typeof o === 'string' ? o : o && typeof o === 'object' ? String((o as { label?: unknown; id?: unknown }).label ?? (o as { id?: unknown }).id ?? '') : '')).filter(Boolean).slice(0, 5)
-        : [];
-      asked = `${typeof q.prompt === 'string' ? q.prompt : 'Could you clarify?'}${options.length ? `\n\n\`\`\`ui:followups\n${JSON.stringify(options)}\n\`\`\`` : ''}`;
+    if (toolBase(a.toolName) === 'ask_question') {
+      // The question is neither a step nor a source: it becomes the card under the text.
+      if (a.state === 'awaiting') question = askedQuestion(a);
       continue;
     }
+    if (a.state === 'denied') continue;
     if (a.state === 'awaiting') {
       // The card itself shows the watcher: the plan says what happens next, no source yet.
       steps.push({ callId: a.callId, label: 'Show you the watcher before it starts', detail: 'nothing runs until you say Start', status: 'ok' });
@@ -429,7 +458,7 @@ export function buildAnswer(input: {
     for (const s of sources) if (s.status !== 'ok' && s.status !== 'error') s.status = 'stopped';
   }
   const reported = sources.filter((s) => s.rows !== undefined);
-  const text = cleanText(input.text || asked);
+  const text = cleanText(input.text);
   let status: AnswerStatus;
   if (input.stopped) status = 'stopped';
   else if (input.error) status = 'error';
@@ -441,6 +470,7 @@ export function buildAnswer(input: {
   return {
     status,
     watcher,
+    question,
     text,
     steps,
     sources,
