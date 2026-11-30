@@ -74,6 +74,19 @@ const Kite = () => (
   </svg>
 );
 
+/** Claude's add-connector dialog, prefilled (same link as the homepage's "Connect your AI"). */
+function claudeConnectUrl(connectorUrl: string): string {
+  const q = new URLSearchParams({ modal: 'add-custom-connector', connectorName: '/markets', connectorUrl });
+  return `https://claude.ai/customize/connectors?${q.toString()}`;
+}
+
+/** Claude's spark, drawn in currentColor. */
+const ClaudeMark = () => (
+  <svg aria-hidden="true" className="i" viewBox="0 0 24 24" style={{ fill: 'currentColor', stroke: 'none' }}>
+    <path d="M12 2.5l1.6 6.1 5.5-3.1-3.1 5.5 6.1 1.6-6.1 1.6 3.1 5.5-5.5-3.1L12 21.5l-1.6-6.1-5.5 3.1 3.1-5.5-6.1-1.6 6.1-1.6-3.1-5.5 5.5 3.1z" />
+  </svg>
+);
+
 export function AccountPanel({
   open = true,
   email,
@@ -391,29 +404,24 @@ export function AccountPanel({
               ))}
             </div>
             {tab === 'claude' ? (
+              // One tap (user, 2026-11-30): the same Claude deep link as the homepage's "Connect your AI" —
+              // Claude opens its add-connector dialog with /markets and this URL already filled in.
+              <div className="oc8">
+                <a className="go8" href={claudeConnectUrl(connectorUrl)} rel="noopener noreferrer" target="_blank">
+                  <ClaudeMark />
+                  Open in Claude
+                </a>
+                <p>
+                  Claude opens with /markets ready to add. Sign in with <b>{email}</b>. {connectorNote}
+                </p>
+              </div>
+              /* The old three-step copy-the-link guide, kept for reference:
               <ol className="stp8">
-                <li>
-                  <div>
-                    Copy this link.
-                    <div className="cp8">
-                      <code>{connectorUrl}</code>
-                      <button type="button" data-k="copy" onClick={() => void copy()}>
-                        {copied ? 'Copied' : 'Copy'}
-                      </button>
-                    </div>
-                  </div>
-                </li>
-                <li>
-                  <div>
-                    In Claude, open <b>Settings → Connectors</b> and add it.
-                  </div>
-                </li>
-                <li>
-                  <div>
-                    Sign in with <b>{email}</b>. {connectorNote}
-                  </div>
-                </li>
+                <li><div>Copy this link.<div className="cp8"><code>{connectorUrl}</code><button type="button" data-k="copy" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy'}</button></div></div></li>
+                <li><div>In Claude, open <b>Settings → Connectors</b> and add it.</div></li>
+                <li><div>Sign in with <b>{email}</b>. {connectorNote}</div></li>
               </ol>
+              */
             ) : (
               <div className="so8">
                 <b>{chatGpt.title}</b>

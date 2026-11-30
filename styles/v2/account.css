@@ -110,3 +110,11 @@
 .email-settings ul{list-style:none;padding:0;margin:8px 0}
 .email-settings button{color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:6px 9px;text-align:left;font:inherit;margin:4px 0;cursor:pointer;overflow-wrap:anywhere}
 .email-preview iframe{width:100%;height:480px;border:1px solid var(--line);margin-top:8px;background:#0F1114}
+
+/* Use in Claude: one button (app addition 2026-11-30) */
+.oc8{margin-top:16px;display:grid;gap:12px}
+.oc8 .go8{height:44px;border-radius:10px;background:var(--btn);color:var(--btn-ink);font:500 15px var(--sans);display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;transition:background .15s}
+.oc8 .go8:hover{background:var(--btn-hover)}
+.oc8 .go8 .i{width:17px;height:17px}
+.oc8 p{margin:0;font-size:13px;line-height:1.5;color:var(--mute);text-align:center}
+.oc8 p b{color:var(--ink);font-weight:500}

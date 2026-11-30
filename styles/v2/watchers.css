@@ -150,3 +150,22 @@
   .mb9{padding:22px 14px}.ml9>header{padding:14px}
   .mb9 dl{grid-template-columns:96px 1fr}
 }
+
+/* loading skeleton + load error (app addition 2026-11-30, not in the prototype) */
+.sk8 .sg8 button{cursor:default}
+.sk8r{display:grid;grid-template-columns:10px 1fr;column-gap:10px;row-gap:8px;align-items:center;padding:12px 10px;border-radius:6px}
+.sk8r i{width:8px;height:8px;border-radius:50%;background:var(--line2)}
+.sk8r span{grid-column:2;height:10px;border-radius:3px}
+.sk8r span:first-of-type{height:12px}
+.sk8 span{display:block;background:linear-gradient(90deg,var(--raised) 25%,var(--hover) 50%,var(--raised) 75%);background-size:200% 100%;animation:sk8 1.3s var(--ease) infinite}
+.sk8p{display:grid;gap:14px;align-content:start;padding:4px 0 0}
+.sk8p span{height:12px;border-radius:3px}
+.sk8p .lg{height:22px}
+.sk8p .xl{height:34px}
+.sk8p .bx{height:96px;border-radius:8px}
+.sk8t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes sk8{from{background-position:100% 0}to{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.sk8 span{animation:none}}
+.er8{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line2);border-radius:8px;color:var(--body);font-size:14px}
+.er8 button{height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);color:var(--ink);font-size:13.5px}
+.er8 button:hover{background:var(--hover)}

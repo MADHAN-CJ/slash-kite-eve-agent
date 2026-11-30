@@ -165,6 +165,8 @@ export function WatchersScreen({
   watchers,
   email,
   loading,
+  error,
+  onRetry,
   initialSelected,
   initialTab,
   headerNote,
@@ -173,6 +175,9 @@ export function WatchersScreen({
   readonly watchers: readonly W8[];
   readonly email: string;
   readonly loading?: boolean;
+  /** The list could not be loaded (not a session problem): shown with a retry. */
+  readonly error?: string | null;
+  readonly onRetry?: () => void;
   readonly initialSelected?: string;
   readonly initialTab?: 'active' | 'done';
   /** Extra text after the email in the header (the Kite-ended morning shows the time). */
@@ -197,7 +202,53 @@ export function WatchersScreen({
     </div>
   );
 
-  if (loading) return <div className="w6">{header}</div>;
+  if (loading && error) {
+    return (
+      <div className="w6" id="w6">
+        {header}
+        <div className="er8" role="alert">
+          <span>{error}</span>
+          {onRetry ? (
+            <button onClick={onRetry} type="button">
+              Try again
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+  if (loading) {
+    // The two-pane layout drawn in grey while the list loads, so the page never sits blank.
+    return (
+      <div aria-busy="true" className="w6" id="w6">
+        {header}
+        <div className="g8 sk8">
+          <div className="lc8">
+            <div className="sg8" aria-hidden="true">
+              <button className="is-on" disabled type="button">Active</button>
+              <button disabled type="button">Finished</button>
+            </div>
+            <div className="ls8" aria-hidden="true">
+              {[64, 48, 72, 56].map((w) => (
+                <div className="sk8r" key={w}>
+                  <i />
+                  <span style={{ width: `${w}%` }} />
+                  <span style={{ width: `${w + 16}%` }} />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="sk8p" aria-hidden="true">
+            <span style={{ width: '34%' }} />
+            <span className="lg" style={{ width: '62%' }} />
+            <span className="xl" style={{ width: '28%' }} />
+            <span className="bx" />
+          </div>
+        </div>
+        <p className="sk8t" role="status">Loading your watchers…</p>
+      </div>
+    );
+  }
   if (!watchers.length) {
     return (
       <div className="w6" id="w6">

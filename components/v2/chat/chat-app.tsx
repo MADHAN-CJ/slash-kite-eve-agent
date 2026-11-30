@@ -108,6 +108,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
   // Asking something moves the chat on: the note would otherwise sit under the new question.
   const dismissNote = useCallback(() => setReconnectNote(null), []);
   const [watches, setWatches] = useState<WatchSummary[] | null>(null);
+  const [watchesError, setWatchesError] = useState<string | null>(null);
   const [prefill, setPrefill] = useState<{ text: string; n: number } | null>(null);
   const clearPrefill = useCallback(() => setPrefill(null), []);
   const tour = useTourLaunch();
@@ -281,8 +282,10 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
   const refreshWatches = useCallback(async () => {
     try {
       setWatches(await listWatches(100));
+      setWatchesError(null);
     } catch (e) {
-      onSessionLost(e);
+      // A failed refresh keeps the list on screen; a failed FIRST load shows the error with a retry.
+      if (!onSessionLost(e)) setWatchesError('Couldn’t load your watchers.');
     }
   }, [onSessionLost]);
   useEffect(() => {
@@ -599,7 +602,12 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
         <WatchersScreen
           actions={watcherActions}
           email={getUser()?.email ?? ''}
+          error={watchesError}
           loading={watches === null}
+          onRetry={() => {
+            setWatchesError(null);
+            void refreshWatches();
+          }}
           watchers={(watches ?? []).map((w) => toW8(w))}
         />
       ) : null,
