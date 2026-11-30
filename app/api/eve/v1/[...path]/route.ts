@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '@/agent/lib/db/client';
 import { threads } from '@/agent/lib/db/schema';
 import { upsertSessionContext } from '@/agent/lib/db/session-context';
@@ -92,6 +92,9 @@ export async function POST(req: Request, { params }: Params) {
       // Own the session + thread from the first instant (the connection resolves
       // the grant through session_context; the persist hook backfills if it raced us).
       await upsertSessionContext(payload.sessionId, user.userId);
+      // The persist hook may have inserted the row already (its session.started fires inside the
+      // upstream call, before this runs) — without an owner. Claim it here, so the sidebar lists the
+      // chat on the very next fetch instead of waiting for the hook's backfill at session.waiting.
       await db()
         .insert(threads)
         .values({
@@ -100,7 +103,10 @@ export async function POST(req: Request, { params }: Params) {
           // Title is filled by the persist hook from the first user message.
           continuationToken: payload.continuationToken ?? null,
         })
-        .onConflictDoNothing({ target: threads.eveSessionId });
+        .onConflictDoUpdate({
+          target: threads.eveSessionId,
+          set: { userId: sql`coalesce(${threads.userId}, ${user.userId})` },
+        });
       // The browser never sees the real continuation token — the proxy injects the stored one on every
       // follow-up. It gets a placeholder instead: eve's client refuses an approval-only send (the
       // watcher confirm card's Start) unless it holds SOME token, as resumed threads already do.

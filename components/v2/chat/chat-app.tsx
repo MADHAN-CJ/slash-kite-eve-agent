@@ -565,6 +565,8 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
 
   const settled = () => {
     void refreshThreads();
+    // The persist hook writes the title (and, on a slow deploy, the owner) a beat after the turn ends.
+    window.setTimeout(() => void refreshThreads(), 1500);
     void refreshBroker();
     void refreshUsage();
     // The chat's long/full state is judged server-side from the turn just stored.
