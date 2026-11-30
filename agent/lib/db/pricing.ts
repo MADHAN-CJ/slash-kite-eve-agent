@@ -2,18 +2,29 @@ import type { Cost, Usage } from './types';
 
 /**
  * Server-side cost computation for persisted assistant turns (plan §4.1: the
- * client only formats money, never derives it). Prices are $/MTok list rates
- * for the active model — keep MODEL_ID and PRICE in sync with agent/agent.ts
- * and lib/usage.ts (the live-stream footer uses the same numbers).
+ * client only formats money, never derives it). The price follows the model
+ * the agent runs on — `AGENT_MODEL`, the same switch agent/agent.ts reads — so
+ * changing the variant changes the credits maths with it. Rows persisted
+ * earlier keep the cost computed at the rate of their day (forward-only).
  */
 
-const MODEL_ID = 'claude-sonnet-5';
+/** $/MTok list rates (Claude API, 2026-11): input, output, cache read, cache write. */
+const PRICES: Record<string, { input: number; output: number; cacheRead: number; cacheWrite: number }> = {
+  'claude-opus-5-5': { input: 4.0, output: 20.0, cacheRead: 0.2, cacheWrite: 5.0 },
+  'claude-opus-5': { input: 5.0, output: 25.0, cacheRead: 0.5, cacheWrite: 6.25 },
+  'claude-sonnet-5-5': { input: 2.0, output: 10.0, cacheRead: 0.1, cacheWrite: 2.5 },
+  'claude-sonnet-5': { input: 2.0, output: 10.0, cacheRead: 0.2, cacheWrite: 2.5 },
+  // Haiku 5.5: these rates hold for prompts up to 100K tokens ($0.50 / $2.50 beyond).
+  'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+  'claude-haiku-4-5': { input: 1.0, output: 5.0, cacheRead: 0.1, cacheWrite: 1.25 },
+};
+const DEFAULT_MODEL = 'claude-sonnet-5';
 
-// $/MTok — claude-sonnet-5 list rates (cache read 0.1x, cache write 1.25x).
-// $2/$10 verified 2026-09-08 against platform.claude.com (base price; the
-// old $3/$15 here was the pre-launch figure). Forward-only: rows persisted
-// before this date keep the cost computed at the old rate.
-const PRICE = { input: 2.0, output: 10.0, cacheRead: 0.2, cacheWrite: 2.5 };
+/** The model whose price applies: AGENT_MODEL when it is priced here, else the default's. */
+export function pricedModel(): string {
+  const id = process.env.AGENT_MODEL?.trim();
+  return id && PRICES[id] ? id : DEFAULT_MODEL;
+}
 
 /**
  * Build the persisted Cost object from a turn's summed usage. Returns null when
@@ -32,6 +43,8 @@ export function costForUsage(usage: Usage | undefined): Cost | null {
   let uncached = input - cacheRead - cacheWrite;
   if (uncached < 0) uncached = input;
 
+  const model = pricedModel();
+  const PRICE = PRICES[model] ?? PRICES[DEFAULT_MODEL];
   const breakdown = {
     input: (uncached * PRICE.input) / 1e6,
     output: (output * PRICE.output) / 1e6,
@@ -40,7 +53,7 @@ export function costForUsage(usage: Usage | undefined): Cost | null {
   };
   return {
     currency: 'USD',
-    model: MODEL_ID,
+    model,
     total: breakdown.input + breakdown.output + breakdown.cacheRead + breakdown.cacheWrite,
     breakdown,
   };
