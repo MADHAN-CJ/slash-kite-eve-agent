@@ -275,3 +275,5 @@ body.gated #form0 .in{cursor:not-allowed}
 .msg.a.is-loading .st{display:flex;align-items:center;gap:8px}
 .msg.a.is-loading .st::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--sky);animation:spin5 .9s linear infinite}
 @keyframes spin5{to{transform:rotate(360deg)}}
+/* sidebar: a chat still answering while another is open (chat-app polls the list) */
+.ss .t .run{display:inline-block;width:12px;height:12px;margin:0 8px -1px 0;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--sky);animation:spin5 .9s linear infinite;vertical-align:middle}

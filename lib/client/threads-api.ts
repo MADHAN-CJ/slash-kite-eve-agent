@@ -13,6 +13,8 @@ export interface ThreadSummary {
   eveSessionId: string;
   createdAt: string;
   updatedAt: string;
+  /** A turn is running right now. */
+  busy: boolean;
 }
 
 export interface ApiMessage {

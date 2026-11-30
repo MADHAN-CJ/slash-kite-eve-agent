@@ -179,6 +179,43 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
       onSessionLost(e);
     }
   }, [onSessionLost]);
+  // A new chat lists itself as soon as the proxy has made its row (the hook's session id can lag a
+  // whole turn behind): refresh shortly after the send and adopt the row created since, so the sidebar
+  // shows and selects it while the first answer is still streaming.
+  const sentAt = useRef(0);
+  const onDraftSent = useCallback(() => {
+    sentAt.current = Date.now();
+    for (const ms of [700, 2500, 6000]) window.setTimeout(() => void refreshThreads(), ms);
+  }, [refreshThreads]);
+  useEffect(() => {
+    if (view.kind !== 'draft' || adopted || !sentAt.current) return;
+    const fresh = threads.find((t) => Date.parse(t.createdAt) >= sentAt.current - 5000);
+    if (fresh) setAdopted(fresh.eveSessionId);
+  }, [threads, view, adopted]);
+  // A turn running in the open chat but not attached here (opened mid-turn): follow its stored
+  // history until it settles. The persist hook flushes each step as it completes.
+  const openBusy = view.kind === 'thread' && detail?.busy === true;
+  useEffect(() => {
+    if (!openBusy || view.kind !== 'thread') return;
+    const id = view.id;
+    const timer = window.setInterval(() => {
+      getThread(id)
+        .then((d) => {
+          detailCache.current.set(d.id, d);
+          setDetail((prev) => (prev && prev.id === d.id ? d : prev));
+          if (!d.busy) void refreshThreads();
+        })
+        .catch(() => {});
+    }, 2500);
+    return () => window.clearInterval(timer);
+  }, [openBusy, view, refreshThreads]);
+  // While a chat the user is not looking at is still answering, keep the sidebar's spinner honest.
+  const anyBackgroundBusy = threads.some((t) => t.busy && !(view.kind === 'thread' && view.id === t.id));
+  useEffect(() => {
+    if (!anyBackgroundBusy) return;
+    const timer = window.setInterval(() => void refreshThreads(), 3000);
+    return () => window.clearInterval(timer);
+  }, [anyBackgroundBusy, refreshThreads]);
   const refreshBroker = useCallback(async () => {
     const request = ++brokerRequest.current;
     try {
@@ -235,15 +272,20 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
   }, [view.kind, refreshWatches]);
 
   // Threads already opened come back instantly from this cache (then refresh in the background);
-  // a first open shows the skeleton instead of the empty hero.
+  // a first open shows the skeleton instead of the empty hero. A cached copy is only trusted while
+  // the list shows no newer activity and no turn was running when it was taken.
   const detailCache = useRef(new Map<string, ThreadDetail>());
+  const threadsRef = useRef(threads);
+  threadsRef.current = threads;
   useEffect(() => {
     if (view.kind !== 'thread') {
       setDetail(null);
       return;
     }
     let cancelled = false;
-    setDetail(detailCache.current.get(view.id) ?? null);
+    const cached = detailCache.current.get(view.id);
+    const listed = threadsRef.current.find((t) => t.id === view.id);
+    setDetail(cached && !cached.busy && (!listed || listed.updatedAt === cached.updatedAt) && !listed?.busy ? cached : null);
     getThread(view.id)
       .then((d) => {
         detailCache.current.set(d.id, d);
@@ -427,7 +469,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
         : { text: notice ?? (expiredEarly ? 'Kite session expired. Reconnect to ask.' : 'Kite session ended at 6:00. Reconnect to ask.'), action: 'Reconnect Kite', onAction: () => openKite() }
       : { text: notice ?? GATE_TEXT, action: 'Connect Kite', onAction: () => openKite() };
 
-  const sessions: ShellSession[] = threads.map((t) => ({ id: t.id, title: t.title ?? 'New chat', updatedAt: t.updatedAt }));
+  const sessions: ShellSession[] = threads.map((t) => ({ id: t.id, title: t.title ?? 'New chat', updatedAt: t.updatedAt, busy: t.busy }));
   const adoptedThread = adopted ? threads.find((t) => t.eveSessionId === adopted) : undefined;
   const currentId = view.kind === 'thread' ? view.id : view.kind === 'draft' ? (adoptedThread?.id ?? null) : null;
 
@@ -648,13 +690,16 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
             {...shell}
             afterThread={noteFor(detail.id)}
             history={detail.messages}
-            key={`thread:${detail.id}`}
+            // While a turn runs in the background the history is polled into place; the hook is
+            // remounted with the final stream cursor once the turn settles.
+            key={`thread:${detail.id}:${detail.busy ? 'live' : detail.streamIndex}`}
             onKiteExpired={refreshBroker}
             onTurnSettled={settled}
             onPrefilled={clearPrefill}
             prefillText={prefill?.text}
             queued={connected ? queued : null}
             onQueuedSent={clearQueued}
+            remoteBusy={detail.busy}
             session={{ sessionId: detail.eveSessionId, streamIndex: detail.streamIndex }}
             title={detail.title}
           />
@@ -672,6 +717,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
           key={`draft:${draftKey}`}
           onKiteExpired={refreshBroker}
           onQueuedSent={clearQueued}
+          onSent={onDraftSent}
           onSessionCreated={(sid) => {
             setAdopted(sid);
             setCarry(null);

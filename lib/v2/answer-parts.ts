@@ -68,7 +68,7 @@ export function liveAnswer(message: EveMessage, opts: { streaming: boolean; stop
   return buildAnswer({ text: texts.join('\n\n'), tools, streaming: opts.streaming && !parked, stopped: opts.stopped, error: opts.error });
 }
 
-export function storedAnswer(content: string, parts: MessagePart[], createdAt: string): AnswerModel {
+export function storedAnswer(content: string, parts: MessagePart[], createdAt: string, opts: { inProgress?: boolean } = {}): AnswerModel {
   const byCall = new Map<string, ToolActivity>();
   const order: string[] = [];
   for (const p of parts) {
@@ -86,6 +86,7 @@ export function storedAnswer(content: string, parts: MessagePart[], createdAt: s
         a.state = 'ok';
       } else if (p.type === 'input_request') {
         // Parked for approval and never answered: the confirm card comes back on reload.
+        if (a.input === undefined && p.input !== undefined) a.input = p.input;
         if (a.state === 'running') {
           const approveId = p.options.find((o) => /approve|allow|yes/i.test(`${o.id} ${o.label ?? ''}`))?.id ?? 'approve';
           const rejectId = p.options.find((o) => /reject|deny|no\b/i.test(`${o.id} ${o.label ?? ''}`))?.id ?? 'reject';
@@ -99,7 +100,8 @@ export function storedAnswer(content: string, parts: MessagePart[], createdAt: s
     }
   }
   const tools = order.map((id) => byCall.get(id) as ToolActivity);
-  // A call that never got a result in a finished turn was cut off (a parked approval is not).
-  for (const t of tools) if (t.state === 'running') t.state = 'error';
-  return buildAnswer({ text: content, tools, streaming: false, at: timeOf(createdAt) });
+  // A call that never got a result in a finished turn was cut off (a parked approval is not);
+  // in a turn still running elsewhere it is simply the step in progress.
+  if (!opts.inProgress) for (const t of tools) if (t.state === 'running') t.state = 'error';
+  return buildAnswer({ text: content, tools, streaming: Boolean(opts.inProgress), at: timeOf(createdAt) });
 }

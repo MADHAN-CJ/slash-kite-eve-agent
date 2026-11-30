@@ -23,6 +23,8 @@ export interface ShellSession {
   updatedAt: string;
   /** Extra text search may match (message content), when the caller has it. */
   searchText?: string;
+  /** A turn is running in this chat (shown as a spinner when it is not the open one). */
+  busy?: boolean;
 }
 
 /** `kite` connected · `delayed` signed in, Kite not connected · `ended` the Kite session is over · `out` signed out. */
@@ -158,6 +160,7 @@ function SessionRow({
   return (
     <div className={active ? 'ss on' : 'ss'} data-id={session.id}>
       <button className="t" onClick={onOpen} type="button">
+        {session.busy && !active ? <i aria-label="Still working" className="run" title="Still working" /> : null}
         {session.title}
       </button>
       <button

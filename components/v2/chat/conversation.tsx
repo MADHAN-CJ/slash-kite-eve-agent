@@ -34,12 +34,14 @@ export function Conversation({
   session,
   title,
   onSessionCreated,
+  onSent,
   onTurnSettled,
   onKiteExpired,
   queued,
   onQueuedSent,
   afterThread,
   loading,
+  remoteBusy,
   email,
   onOpenWatchers,
   prefillText,
@@ -58,6 +60,8 @@ export function Conversation({
   readonly session?: { sessionId: string; streamIndex: number };
   readonly title: string | null;
   readonly onSessionCreated?: (eveSessionId: string) => void;
+  /** A question was just sent from this conversation (before the server has answered anything). */
+  readonly onSent?: (text: string) => void;
   readonly onTurnSettled?: () => void;
   readonly onKiteExpired?: () => void;
   /** A question saved behind the Kite gate: sent once, as soon as the box is open. */
@@ -67,12 +71,26 @@ export function Conversation({
   readonly afterThread?: ReactNode;
   /** The thread's history is still being fetched: show its skeleton, not the empty hero. */
   readonly loading?: boolean;
+  /** A turn is running for this thread in the background (the app polls its history meanwhile). */
+  readonly remoteBusy?: boolean;
 }) {
+  // The hook's `session` snapshot only catches up once the stream settles, which can be a whole turn
+  // later; onSessionChange fires the moment the id exists, so the sidebar can list the chat at once.
+  const announced = useRef(false);
+  const onCreated = useRef(onSessionCreated);
+  onCreated.current = onSessionCreated;
+  const resumed = Boolean(session);
   const agent = useEveAgent({
     host: '/api',
     headers: () => authHeaders(),
     maxReconnectAttempts: 20,
     onError: (error) => console.warn('[markets] stream error:', error),
+    onSessionChange: (s) => {
+      if (!resumed && s.sessionId && !announced.current) {
+        announced.current = true;
+        onCreated.current?.(s.sessionId);
+      }
+    },
     initialSession: session ? { sessionId: session.sessionId, continuationToken: 'proxy-managed', streamIndex: session.streamIndex } : undefined,
   });
   const busy = agent.status === 'submitted' || agent.status === 'streaming';
@@ -81,14 +99,14 @@ export function Conversation({
   const dock = useRef<ComposerHandle>(null);
   const hero = useRef<ComposerHandle>(null);
 
-  const announced = useRef(false);
+  // Belt and braces: if the callback never fired (older eve), the snapshot still announces the session.
   const liveSessionId = agent.session?.sessionId;
   useEffect(() => {
-    if (!session && liveSessionId && !announced.current) {
+    if (!resumed && liveSessionId && !announced.current) {
       announced.current = true;
-      onSessionCreated?.(liveSessionId);
+      onCreated.current?.(liveSessionId);
     }
-  }, [session, liveSessionId, onSessionCreated]);
+  }, [resumed, liveSessionId]);
 
   const wasBusy = useRef(false);
   useEffect(() => {
@@ -105,9 +123,10 @@ export function Conversation({
       if (!t || busy) return;
       setPulseKey((k) => k + 1);
       setPending(t);
+      onSent?.(t);
       void agent.send({ message: t });
     },
-    [agent, busy],
+    [agent, busy, onSent],
   );
   const liveUserTexts = (agent.data.messages as readonly EveMessage[]).filter((m) => m.role === 'user').map((m) => m.parts.map((p) => (p.type === 'text' ? p.text : '')).join('').trim());
   const pendingShown = pending !== null && !liveUserTexts.includes(pending);
@@ -156,7 +175,11 @@ export function Conversation({
     }
   }, [models, onKiteExpired]);
 
-  const storedModels = useMemo(() => history.filter((m) => m.role === 'assistant').map((m) => [m.id, storedAnswer(m.content, m.parts, m.createdAt)] as const), [history]);
+  const lastHistoryId = history[history.length - 1]?.id;
+  const storedModels = useMemo(
+    () => history.filter((m) => m.role === 'assistant').map((m) => [m.id, storedAnswer(m.content, m.parts, m.createdAt, { inProgress: Boolean(remoteBusy) && m.id === lastHistoryId })] as const),
+    [history, remoteBusy, lastHistoryId],
+  );
   const empty = history.length === 0 && live.length === 0 && !pendingShown && !loading;
 
   const lastQuestion = [...live].reverse().find((m) => m.role === 'user')?.parts.find((p) => p.type === 'text')?.text ?? [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
@@ -285,7 +308,7 @@ export function Conversation({
         ) : null;
       })}
       {pendingShown ? <UserMessage index={index++} key="pending-user" text={pending ?? ''} /> : null}
-      {(pendingShown || (busy && live.length > 0 && live[live.length - 1]?.role === 'user')) && !agent.error ? (
+      {(pendingShown || (busy && live.length > 0 && live[live.length - 1]?.role === 'user') || (remoteBusy && live.length === 0 && history[history.length - 1]?.role === 'user')) && !agent.error ? (
         <AnswerMessage
           index={index++}
           key="pending-answer"

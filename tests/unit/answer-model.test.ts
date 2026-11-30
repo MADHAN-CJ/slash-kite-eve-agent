@@ -132,3 +132,19 @@ describe('stored approvals (plan-v2 D8)', () => {
     expect(m.watcher?.state).toBe('failed');
   });
 });
+
+describe('a parked ask_question', () => {
+  it('renders the prompt as the answer and its options as follow-ups', async () => {
+    const { buildAnswer } = await import('@/lib/v2/answer-model');
+    const m = buildAnswer({
+      text: '',
+      tools: [{ callId: 'q1', toolName: 'ask_question', input: { prompt: 'Which candle do you mean?', options: ['The 15-minute candle', 'The daily candle'], allowFreeform: true }, state: 'awaiting' }],
+      streaming: false,
+    });
+    expect(m.status).toBe('done');
+    expect(m.text).toContain('Which candle do you mean?');
+    expect(m.text).toContain('ui:followups');
+    expect(m.text).toContain('The daily candle');
+    expect(m.steps.some((s) => /watcher/i.test(s.label))).toBe(false);
+  });
+});

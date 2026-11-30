@@ -390,10 +390,21 @@ export function buildAnswer(input: {
   let tokensSent = 0;
   let kiteExpired = false;
   let watcher: WatcherCard | null = null;
+  // A turn parked on eve's ask_question: the question IS the answer, its options the follow-ups
+  // (tapping one sends the label, which eve matches to the option). Shown so the turn never looks silent.
+  let asked = '';
   for (const raw of input.tools) {
     const a = normalizeActivity(raw);
     if (toolBase(a.toolName) === 'create_watcher') watcher = watcherCard(a, sources);
     if (a.state === 'denied') continue;
+    if (a.state === 'awaiting' && toolBase(a.toolName) === 'ask_question') {
+      const q = (a.input ?? {}) as { prompt?: unknown; options?: unknown };
+      const options = Array.isArray(q.options)
+        ? q.options.map((o) => (typeof o === 'string' ? o : o && typeof o === 'object' ? String((o as { label?: unknown; id?: unknown }).label ?? (o as { id?: unknown }).id ?? '') : '')).filter(Boolean).slice(0, 5)
+        : [];
+      asked = `${typeof q.prompt === 'string' ? q.prompt : 'Could you clarify?'}${options.length ? `\n\n\`\`\`ui:followups\n${JSON.stringify(options)}\n\`\`\`` : ''}`;
+      continue;
+    }
     if (a.state === 'awaiting') {
       // The card itself shows the watcher: the plan says what happens next, no source yet.
       steps.push({ callId: a.callId, label: 'Show you the watcher before it starts', detail: 'nothing runs until you say Start', status: 'ok' });
@@ -418,7 +429,7 @@ export function buildAnswer(input: {
     for (const s of sources) if (s.status !== 'ok' && s.status !== 'error') s.status = 'stopped';
   }
   const reported = sources.filter((s) => s.rows !== undefined);
-  const text = cleanText(input.text);
+  const text = cleanText(input.text || asked);
   let status: AnswerStatus;
   if (input.stopped) status = 'stopped';
   else if (input.error) status = 'error';

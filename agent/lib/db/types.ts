@@ -21,7 +21,7 @@ export type MessagePart =
    * reloaded thread can still show the confirm card and answer it. Superseded
    * by the call's result once the user responds.
    */
-  | { type: 'input_request'; toolCallId: string; toolName: string; requestId: string; options: { id: string; label?: string }[] };
+  | { type: 'input_request'; toolCallId: string; toolName: string; requestId: string; options: { id: string; label?: string }[]; input?: unknown };
 
 /** Token accounting for one assistant turn (summed across its model steps). */
 export interface Usage {

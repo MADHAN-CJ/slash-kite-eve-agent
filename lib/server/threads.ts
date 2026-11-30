@@ -18,7 +18,11 @@ export interface ThreadSummary {
   eveSessionId: string;
   createdAt: string;
   updatedAt: string;
+  /** A turn is running right now (busy_since within the last 10 minutes — older is a crashed turn). */
+  busy: boolean;
 }
+
+const BUSY_STALE_MS = 10 * 60 * 1000;
 
 export interface ApiMessage {
   id: string;
@@ -53,6 +57,7 @@ function summarize(r: ThreadRowShape): ThreadSummary {
     eveSessionId: r.eveSessionId,
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
+    busy: r.busySince !== null && Date.now() - r.busySince.getTime() < BUSY_STALE_MS,
   };
 }
 

@@ -271,7 +271,7 @@ export async function onInputRequested(
     sequence?: number;
     requests: readonly {
       requestId: string;
-      action?: { kind?: string; callId?: string; toolName?: string };
+      action?: { kind?: string; callId?: string; toolName?: string; input?: unknown };
       options?: readonly { id: string; label?: string }[];
     }[];
   },
@@ -285,6 +285,8 @@ export async function onInputRequested(
       toolName: r.action.toolName ?? 'tool',
       requestId: r.requestId,
       options: (r.options ?? []).map((o) => ({ id: o.id, label: o.label })),
+      // Harness tools such as ask_question have no actions.requested of their own: keep the input here.
+      input: r.action.input,
     });
   }
   if (parts.length === 0) return;
