@@ -3,6 +3,7 @@
 import Script from 'next/script';
 import { useEffect, useRef, useState } from 'react';
 import { fetchTradeMarket } from '@/lib/client/trade-market';
+import { track } from '@/lib/client/analytics';
 import { publisherAction, type PublisherWindow } from '@/lib/client/publisher-action';
 import {
   badPrice,
@@ -85,6 +86,10 @@ export function TradeDialog({
   readonly initialView?: TradeView;
   readonly invalid?: boolean;
 }) {
+  // Mounted once per opening (keyed by the caller); the lab's fixture previews are not real use.
+  useEffect(() => {
+    if (!fixture) track('trade_ticket_opened', {});
+  }, [fixture]);
   const [market, setMarket] = useState<TradeMarket | null>(fixture ?? null);
   const [selected, setSelected] = useState(fixture?.selectedKey ?? '');
   const instrument = market?.instruments.find((x) => x.key === selected) ?? null;

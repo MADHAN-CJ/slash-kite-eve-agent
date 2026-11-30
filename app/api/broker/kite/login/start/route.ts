@@ -1,3 +1,5 @@
+import { after } from 'next/server';
+import { trackServer } from '@/agent/lib/analytics';
 import { errorResponse, requireUser } from '@/lib/server/auth';
 import { loginUrl, safeReturnPath } from '@/lib/server/kite';
 
@@ -13,6 +15,7 @@ export async function POST(req: Request) {
   try {
     const user = await requireUser(req);
     const body = (await req.json().catch(() => null)) as { returnTo?: unknown } | null;
+    after(() => trackServer(user.userId, 'kite_connect_started', {}));
     return Response.json({ loginUrl: await loginUrl(user.userId, safeReturnPath(body?.returnTo)) });
   } catch (e) {
     return errorResponse(e);

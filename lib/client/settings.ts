@@ -6,6 +6,8 @@
  * threads are untouched and return on the next login with the same email.
  */
 
+import { identifyUser, resetAnalytics, track } from './analytics';
+
 const TOKEN_STORAGE = 'slash_kite.token';
 const USER_STORAGE = 'slash_kite.user';
 
@@ -32,6 +34,7 @@ export function getUser(): SessionUser | null {
 export function setSession(token: string, user: SessionUser): void {
   localStorage.setItem(TOKEN_STORAGE, token);
   localStorage.setItem(USER_STORAGE, JSON.stringify(user));
+  identifyUser(user.id);
 }
 
 /**
@@ -52,6 +55,7 @@ export async function logout(): Promise<void> {
 export function clearSession(): void {
   localStorage.removeItem(TOKEN_STORAGE);
   localStorage.removeItem(USER_STORAGE);
+  resetAnalytics();
 }
 
 export function isLoggedIn(): boolean {
@@ -78,6 +82,7 @@ export async function requestOtp(email: string): Promise<{ ok: true; existingAcc
     });
     if (res.ok) {
       const body = await res.json() as { existingAccount?: boolean };
+      track('login_code_requested', { existing_account: body.existingAccount === true });
       return { ok: true, existingAccount: body.existingAccount === true };
     }
     return { ok: false, error: await jsonError(res, 'Could not send the code.') };

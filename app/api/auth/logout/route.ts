@@ -1,3 +1,5 @@
+import { after } from 'next/server';
+import { trackServer } from '@/agent/lib/analytics';
 import { deleteGrant } from '@/agent/lib/mcp/grants';
 import { errorResponse, requireUser } from '@/lib/server/auth';
 
@@ -13,6 +15,7 @@ export async function POST(req: Request) {
   try {
     const user = await requireUser(req);
     await deleteGrant(user.userId);
+    after(() => trackServer(user.userId, 'logged_out', {}));
     return Response.json({ ok: true });
   } catch (e) {
     return errorResponse(e);

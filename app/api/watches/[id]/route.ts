@@ -1,3 +1,5 @@
+import { after } from 'next/server';
+import { trackServer } from '@/agent/lib/analytics';
 import { z } from 'zod';
 import { errorResponse, requireUser } from '@/lib/server/auth';
 import { mutateWatch } from '@/lib/server/watches';
@@ -15,7 +17,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (!parsed.success) {
       return Response.json({ error: 'Expected { action: pause | resume | cancel }.' }, { status: 400 });
     }
-    return Response.json({ watch: await mutateWatch(user.userId, id, parsed.data.action) });
+    const watch = await mutateWatch(user.userId, id, parsed.data.action);
+    after(() => trackServer(user.userId, 'watcher_updated', { action: parsed.data.action }));
+    return Response.json({ watch });
   } catch (e) {
     return errorResponse(e, req);
   }

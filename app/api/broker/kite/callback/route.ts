@@ -1,3 +1,5 @@
+import { after } from 'next/server';
+import { trackServer } from '@/agent/lib/analytics';
 import { HttpError } from '@/lib/server/auth';
 import { storeSession } from '@/lib/server/broker';
 import { exchangeRequestToken, userFromState } from '@/lib/server/kite';
@@ -26,6 +28,8 @@ export async function GET(req: Request) {
     // reported below, once the cancel case is out of the way
   }
   if ((status && status !== 'success') || !requestToken) {
+    const cancelledBy = state?.userId;
+    after(() => trackServer(cancelledBy, 'kite_connect_failed', { reason: 'cancelled' }));
     home.searchParams.set('kite', 'error');
     home.searchParams.set('reason', 'Zerodha login was cancelled.');
     return Response.redirect(home, 303);
@@ -34,10 +38,13 @@ export async function GET(req: Request) {
     const { userId } = state ?? (await userFromState(url.searchParams.get('state')));
     const session = await exchangeRequestToken(requestToken);
     await storeSession(userId, session);
+    after(() => trackServer(userId, 'kite_connected', {}));
     home.searchParams.set('kite', 'connected');
   } catch (e) {
     const message = e instanceof HttpError ? e.message : 'Zerodha login failed.';
     if (!(e instanceof HttpError)) console.error('[kite callback]', e);
+    const failedFor = state?.userId;
+    after(() => trackServer(failedFor, 'kite_connect_failed', { reason: 'error' }));
     home.searchParams.set('kite', 'error');
     home.searchParams.set('reason', message);
   }

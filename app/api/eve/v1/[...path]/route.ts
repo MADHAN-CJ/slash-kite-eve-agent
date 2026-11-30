@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { trackServer } from '@/agent/lib/analytics';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '@/agent/lib/db/client';
 import { threads } from '@/agent/lib/db/schema';
@@ -61,6 +62,7 @@ async function ownedThread(user: SessionUser, eveSessionId: string) {
 async function creditsOut(user: SessionUser): Promise<NextResponse | null> {
   const c = await creditsNow(user.userId);
   if (!c.out) return null;
+  after(() => trackServer(user.userId, 'credits_exhausted', {}));
   return NextResponse.json({ error: 'You’ve used this month’s credits.', code: 'CREDITS_OUT', resetsOn: c.resetsOn }, { status: 402 });
 }
 
@@ -112,6 +114,7 @@ export async function POST(req: Request, { params }: Params) {
       // The browser never sees the real continuation token — the proxy injects the stored one on every
       // follow-up. It gets a placeholder instead: eve's client refuses an approval-only send (the
       // watcher confirm card's Start) unless it holds SOME token, as resumed threads already do.
+      after(() => trackServer(user.userId, 'chat_started', {}));
       return NextResponse.json({ ...payload, continuationToken: 'proxy-managed' }, { status: upstream.status });
     }
 
@@ -148,6 +151,10 @@ export async function POST(req: Request, { params }: Params) {
         // Fork signal: eve routed the token to a different session. Fail loudly.
         console.error(`[api/eve] continuation fork: sent to ${sessionId}, eve answered ${payload.sessionId}`);
         return NextResponse.json({ error: 'The conversation is out of sync — reload and try again.' }, { status: 409 });
+      }
+      // Approval replies (watcher confirm card) carry no `message` — only real messages count.
+      if (upstream.ok && typeof (body as { message?: unknown }).message === 'string') {
+        after(() => trackServer(user.userId, 'chat_message_sent', {}));
       }
       return NextResponse.json(payload ?? { ok: upstream.ok }, { status: upstream.status });
     }

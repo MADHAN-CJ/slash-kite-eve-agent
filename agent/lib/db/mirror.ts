@@ -4,6 +4,7 @@ import { db } from './client';
 import { messages, sessionContext, threads, watcherLinks } from './schema';
 import { costForUsage } from './pricing';
 import type { MessagePart, Usage } from './types';
+import { trackServer } from '../analytics';
 
 /**
  * DB operations behind agent/hooks/persist.ts — the projection of eve's stream
@@ -405,7 +406,11 @@ export function onStepCompleted(
  * turn.completed / turn.failed. NOTE: for a HITL park this fires at the park —
  * the buffer is intentionally kept alive for the late approval events.
  */
-export async function onTurnEnded(sessionId: string, turnId: string): Promise<void> {
+export async function onTurnEnded(
+  sessionId: string,
+  turnId: string,
+  outcome: 'completed' | 'failed' = 'completed',
+): Promise<void> {
   // Idle again, whether or not anything was buffered (crash-restart included).
   await db().update(threads).set({ busySince: null }).where(eq(threads.eveSessionId, sessionId));
   const buf = buffers.get(bufferKey(sessionId, turnId));
@@ -420,6 +425,37 @@ export async function onTurnEnded(sessionId: string, turnId: string): Promise<vo
   console.info(
     `[credits] ${JSON.stringify({ at: new Date().toISOString(), sessionId, turnId, threadId: buf.threadId, steps: buf.steps, ...buf.usage, costUsd: cost?.total ?? null, model: cost?.model ?? null })}`,
   );
+  await trackTurn(buf, outcome, cost?.total ?? null, cost?.model ?? null);
+}
+
+/** PostHog `chat_turn_completed` (go-live 4.2): counts, durations, tool names and cost — no content. */
+async function trackTurn(
+  buf: TurnBuffer,
+  outcome: 'completed' | 'failed',
+  costUsd: number | null,
+  model: string | null,
+): Promise<void> {
+  try {
+    const [row] = await db().select({ userId: threads.userId }).from(threads).where(eq(threads.id, buf.threadId));
+    const calls = buf.parts.filter((p) => p.type === 'tool_call');
+    await trackServer(row?.userId, 'chat_turn_completed', {
+      outcome,
+      turn_number: buf.turnSequence,
+      duration_ms: Date.now() - buf.createdAt,
+      steps: buf.steps,
+      tool_calls: calls.length,
+      tool_errors: buf.parts.filter((p) => p.type === 'tool_error').length,
+      tools: [...new Set(calls.map((p) => ('toolName' in p ? String(p.toolName) : 'tool')))],
+      input_tokens: buf.usage.inputTokens,
+      output_tokens: buf.usage.outputTokens,
+      cache_read_tokens: buf.usage.cacheReadTokens,
+      cache_write_tokens: buf.usage.cacheWriteTokens,
+      cost_usd: costUsd,
+      model,
+    });
+  } catch (e) {
+    console.warn('[analytics] turn event failed:', e instanceof Error ? e.message : e);
+  }
 }
 
 export async function onSessionWaiting(

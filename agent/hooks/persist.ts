@@ -104,7 +104,7 @@ export default defineHook({
     },
     async 'turn.failed'(event, ctx) {
       const d = event.data as { turnId: string };
-      await guard('turn.failed', onTurnEnded(ctx.session.id, d.turnId));
+      await guard('turn.failed', onTurnEnded(ctx.session.id, d.turnId, 'failed'));
     },
     async 'session.waiting'(_event, ctx) {
       await guard(

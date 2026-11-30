@@ -1,3 +1,5 @@
+import { after } from 'next/server';
+import { trackServer } from '@/agent/lib/analytics';
 import { errorResponse, signSessionJwt } from '@/lib/server/auth';
 import { verifyOtp } from '@/lib/server/otp';
 
@@ -11,6 +13,7 @@ export async function POST(req: Request) {
     }
     const user = await verifyOtp(body.email, body.code);
     const token = await signSessionJwt({ userId: user.userId, email: user.email });
+    after(() => trackServer(user.userId, user.isNewAccount ? 'signed_up' : 'logged_in', {}));
     return Response.json({ token, isNewAccount: user.isNewAccount, user: { id: user.userId, email: user.email } });
   } catch (e) {
     return errorResponse(e, req);

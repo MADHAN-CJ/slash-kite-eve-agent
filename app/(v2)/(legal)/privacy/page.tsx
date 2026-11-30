@@ -89,10 +89,21 @@ const sections: readonly LegalSection[] = [
             Email delivery metadata (address, subject, delivery status) held by our email provider.
           </li>
         </ul>
+        <h3>Product analytics</h3>
+        <ul>
+          <li>
+            Usage events we define ourselves — for example that you signed in, connected Zerodha,
+            started a chat, or that an assistant reply took a number of steps and cost a number of
+            tokens — and the pages you open (without query strings), linked to a random account
+            identifier. We send these to PostHog to understand how the Service is used. They never
+            include your email, your messages, the assistant’s answers, your holdings or any other
+            Zerodha data. We do not record your screen or sessions, and we do not capture clicks
+            automatically.
+          </li>
+        </ul>
         <p>
-          We use no advertising trackers and no third-party analytics on the account application.
-          The application keeps your sign-in session in your browser’s local storage; it does not
-          set tracking cookies.
+          We use no advertising trackers. The application keeps your sign-in session and an
+          analytics identifier in your browser’s local storage; it does not set tracking cookies.
         </p>
       </>
     ),
@@ -171,7 +182,8 @@ const sections: readonly LegalSection[] = [
             <strong>Service providers that host and operate the Service</strong>, acting on our
             instructions under contract: Neon (database hosting, Singapore), Vercel (website and
             account application hosting, United States), DigitalOcean (connector and watcher
-            servers, Bangalore, India), and Resend (email delivery, United States).
+            servers, Bangalore, India), Resend (email delivery, United States), and PostHog (product
+            analytics, United States).
           </li>
           <li>
             <strong>Authorities and others when required</strong> to comply with law, a court order
