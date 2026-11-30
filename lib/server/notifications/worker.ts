@@ -1,4 +1,4 @@
-import { Pool, type PoolClient } from 'pg';
+import { Client } from 'pg';
 import { pgConfig } from '@/agent/lib/db/client';
 import { EMAIL_FROM } from '../emails';
 import { notificationContent, type WatchEmailData } from './content';
@@ -11,18 +11,21 @@ interface Job {
   payload: Record<string, unknown>; due_at: Date; expires_at: Date; created_at: Date;
   attempts: number; provider_payload: Record<string, unknown> | null; first_attempt_at: Date | null;
 }
-const globalPool = globalThis as unknown as { notificationPool?: Pool };
 /**
- * Direct connection, never the PgBouncer pool: the worker holds a SESSION advisory lock across many
- * statements, which a transaction-mode pool would hand to different server connections (the lock
- * would leak and no later run could take it).
+ * One direct connection per run, closed at the end. Never the PgBouncer pool: the worker holds a
+ * SESSION advisory lock across many statements, which a transaction-mode pool would hand to
+ * different server connections (the lock would leak). Never a long-lived Pool either: every warm
+ * Vercel instance that ran the worker would keep an idle connection open against the role's
+ * connection limit, starving the app's pool.
  */
-function pool() {
+async function connect(): Promise<Client> {
   const url = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? '';
-  return globalPool.notificationPool ??= new Pool({ ...pgConfig(url), max: 2 });
+  const client = new Client(pgConfig(url));
+  await client.connect();
+  return client;
 }
 
-async function schedule(client: PoolClient, now: Date) {
+async function schedule(client: Client, now: Date) {
   // Enrollment occurs only on first account creation, never on a returning login.
   await client.query(`INSERT INTO eve.notification_jobs(id,user_id,kind,payload,due_at,expires_at)
     SELECT 'nudge:'||p.user_id||':'||d.day,p.user_id,'kite-nudge',jsonb_build_object('day',d.day),
@@ -53,7 +56,7 @@ async function schedule(client: PoolClient, now: Date) {
 
 /** Durable queue, one cross-process worker, provider idempotency for ambiguous retries. */
 export async function deliverNotifications(now = new Date()) {
-  const client = await pool().connect();
+  const client = await connect();
   const report = { sent: 0, suppressed: 0, failed: 0, waiting: 0, enabled: false };
   let locked = false;
   try {
@@ -168,6 +171,6 @@ export async function deliverNotifications(now = new Date()) {
     return report;
   } finally {
     if (locked) await client.query('SELECT pg_advisory_unlock(684221, 11)');
-    client.release();
+    await client.end();
   }
 }

@@ -11,7 +11,8 @@
 --
 -- Coupling this file encodes (keep in sync when either side changes):
 --   * app → prod: users (insert on first login), otps (issue/verify/delete), broker_connections
---     (Login with Kite upserts), watchers (list/pause/resume), watcher_fires (read for the UI/mail).
+--     (Login with Kite upserts), watchers (list/pause/resume), watcher_fires (read for the UI/mail; the notification worker
+--     sets `emailed` after delivering an alert).
 --   * prod → eve: triggers from drizzle/0003 on prod.watchers / prod.watcher_fires run AS THE
 --     WRITING ROLE (not SECURITY DEFINER) and insert into eve.watcher_observations and
 --     eve.notification_jobs after reading eve.notification_control. The MCP also reads
@@ -81,6 +82,7 @@ GRANT USAGE, SELECT                  ON SEQUENCE prod.otps_id_seq TO eve_app;
 GRANT SELECT, INSERT, UPDATE         ON prod.broker_connections TO eve_app;
 GRANT SELECT, UPDATE                 ON prod.watchers           TO eve_app;
 GRANT SELECT                         ON prod.watcher_fires      TO eve_app;
+GRANT UPDATE (emailed)               ON prod.watcher_fires      TO eve_app;  -- worker marks an alert mailed
 
 -- ── mcp_prod → the eve objects its writes reach (triggers) or it reads ──────────────────────────
 GRANT USAGE ON SCHEMA eve TO mcp_prod;

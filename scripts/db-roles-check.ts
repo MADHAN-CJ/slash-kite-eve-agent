@@ -157,9 +157,14 @@ try {
     await deleteThread(userId, threadId);
   });
   const { deliverNotifications } = await import('../lib/server/notifications/worker');
-  await check('notification worker runs (advisory lock, schedule, delivery)', async () => {
-    const report = await deliverNotifications();
+  await check('notification worker delivers the alert and marks the fire emailed', async () => {
+    // A weekday morning IST, inside the delivery window (same instant the v11 check uses).
+    const report = await deliverNotifications(new Date('2026-12-01T10:00:00+05:30'));
     assert.equal(report.enabled, true);
+    assert.equal(report.failed, 0, 'a delivery failed (permission?)');
+    assert.ok(report.sent >= 1, `nothing sent: ${JSON.stringify(report)}`);
+    const fire = (await admin.query(`SELECT emailed FROM prod.watcher_fires WHERE id=$1`, [`${watchId}-f1`])).rows[0];
+    assert.equal(fire.emailed, true);
   });
   await check('logout drops the grant', async () => {
     await dropGrant(userId);
