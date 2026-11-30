@@ -18,7 +18,7 @@ const PRICES: Record<string, { input: number; output: number; cacheRead: number;
   'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
   'claude-haiku-4-5': { input: 1.0, output: 5.0, cacheRead: 0.1, cacheWrite: 1.25 },
 };
-const DEFAULT_MODEL = 'claude-sonnet-5';
+const DEFAULT_MODEL = 'claude-sonnet-5-5';
 
 /** The model whose price applies: AGENT_MODEL when it is priced here, else the default's. */
 export function pricedModel(): string {
