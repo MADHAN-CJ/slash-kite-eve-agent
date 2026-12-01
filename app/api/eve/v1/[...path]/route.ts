@@ -13,7 +13,7 @@ import { threadLimit } from '@/lib/server/threads';
  * `useEveAgent({ host: "/api" })` here with the Zap JWT; the proxy:
  *
  *  1. authenticates the Zap session (401 = "log in again", nothing else);
- *  2. enforces thread ownership on every session-scoped call (403/404);
+ *  2. enforces thread ownership on every session-scoped call (404 for missing OR not yours);
  *  3. on create, records the owner in session_context (how the MCP
  *     connection resolves the user's grant via ctx.session.id — no secret
  *     ever enters the model);
@@ -51,9 +51,9 @@ async function ownedThread(user: SessionUser, eveSessionId: string) {
   const row = await db().query.threads.findFirst({
     where: and(eq(threads.eveSessionId, eveSessionId), isNull(threads.deletedAt)),
   });
-  if (!row) return { error: NextResponse.json({ error: 'Conversation not found.' }, { status: 404 }) };
-  if (row.userId && row.userId !== user.userId) {
-    return { error: NextResponse.json({ error: 'This conversation belongs to a different account.' }, { status: 403 }) };
+  // Someone else's session is indistinguishable from a missing one (pentest AUTHZ-02).
+  if (!row || (row.userId && row.userId !== user.userId)) {
+    return { error: NextResponse.json({ error: 'Conversation not found.' }, { status: 404 }) };
   }
   return { row };
 }

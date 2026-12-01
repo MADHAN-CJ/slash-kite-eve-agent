@@ -54,6 +54,8 @@ export async function requireUser(req: Request): Promise<SessionUser> {
   try {
     const { payload } = await jwtVerify(token, sessionSigningKey());
     if (!payload.sub || typeof payload.email !== 'string') throw new Error('bad claims');
+    // Same key signs the Kite login `state` (purpose 'kite-login'); a session never has a purpose.
+    if (payload.purpose !== undefined) throw new Error('not a session token');
     return { userId: payload.sub, email: payload.email };
   } catch {
     throw new HttpError(401, 'Your session has expired — sign in again.');

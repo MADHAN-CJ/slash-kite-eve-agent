@@ -21,6 +21,15 @@ import { otpEmail } from './notifications/otp';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_COOLDOWN_MS = Number(process.env.OTP_COOLDOWN_SECONDS ?? 30) * 1000;
+/**
+ * Brute-force limits (pentest AUTH-01 / AUTH-07, 2026-11-30). A wrong code shortens the latest
+ * code's life by TTL / OTP_MAX_ATTEMPTS, so it is dead after that many misses wherever and
+ * however fast they arrive — no extra column on the MCP-owned `otps` table. Sends are capped
+ * per address per hour (the MCP's own sends count too: same table).
+ */
+const OTP_MAX_ATTEMPTS = Math.max(1, Number(process.env.OTP_MAX_ATTEMPTS ?? 5));
+const OTP_ATTEMPT_PENALTY_S = OTP_TTL_MS / 1000 / OTP_MAX_ATTEMPTS;
+const OTP_MAX_PER_HOUR = Math.max(1, Number(process.env.OTP_MAX_PER_HOUR ?? 5));
 
 function devLogin(): { email: string; code: string } | null {
   if (process.env.NODE_ENV === 'production') return null;
@@ -41,6 +50,13 @@ export async function requestOtp(rawEmail: string, userAgent = ''): Promise<{ ex
     where: and(eq(otps.email, email), gt(otps.createdAt, new Date(Date.now() - OTP_COOLDOWN_MS))),
   });
   if (recent) throw new HttpError(429, 'A code was just sent — wait a moment before requesting another.');
+  const [sentLastHour] = await db()
+    .select({ n: sql<number>`count(*)::int` })
+    .from(otps)
+    .where(and(eq(otps.email, email), gt(otps.createdAt, new Date(Date.now() - 60 * 60 * 1000))));
+  if ((sentLastHour?.n ?? 0) >= OTP_MAX_PER_HOUR) {
+    throw new HttpError(429, 'Too many codes were requested for this address — try again in an hour.');
+  }
 
   const code = String(randomInt(100000, 1000000));
   const [issued] = await db()
@@ -60,9 +76,10 @@ export async function verifyOtp(rawEmail: string, code: string): Promise<{ userI
   const email = normalize(rawEmail);
   const trimmed = code.trim();
   const dev = devLogin();
-  return db().transaction(async (tx) => {
+  // A miss returns null instead of throwing so the transaction COMMITS the attempt penalty.
+  const result = await db().transaction(async (tx) => {
     const valid = dev && dev.email === email ? trimmed === dev.code : await consumeStoredOtp(tx, email, trimmed);
-    if (!valid) throw new HttpError(401, 'Invalid or expired code.');
+    if (!valid) return null;
 
     const [created] = await tx
       .insert(users)
@@ -79,10 +96,17 @@ export async function verifyOtp(rawEmail: string, code: string): Promise<{ userI
     if (!existing) throw new HttpError(409, 'Your account changed. Request another code.');
     return { userId: existing.id, email: existing.email, isNewAccount: false };
   });
+  if (!result) throw new HttpError(401, 'Invalid or expired code.');
+  return result;
 }
 
 type Transaction = Parameters<Parameters<Db['transaction']>[0]>[0];
 
+/**
+ * One atomic statement: a match consumes the latest live code; a miss shortens its life by
+ * OTP_ATTEMPT_PENALTY_S. The row lock serialises concurrent guesses, and each one re-checks
+ * `expires_at > now()` after the previous commit, so a burst cannot exceed OTP_MAX_ATTEMPTS.
+ */
 async function consumeStoredOtp(tx: Transaction, email: string, code: string): Promise<boolean> {
   // A resend supersedes earlier codes even if they have time left.
   const latest = tx
@@ -91,19 +115,18 @@ async function consumeStoredOtp(tx: Transaction, email: string, code: string): P
     .where(eq(otps.email, email))
     .orderBy(desc(otps.id))
     .limit(1);
+  const hash = otpHash(code, email);
+  const matches = sql`${otps.codeHash} = ${hash}`;
   const updated = await tx
     .update(otps)
-    .set({ consumedAt: new Date() })
-    .where(
-      and(
-        eq(otps.id, latest),
-        eq(otps.codeHash, otpHash(code, email)),
-        isNull(otps.consumedAt),
-        gt(otps.expiresAt, sql`now()`),
-      ),
-    )
-    .returning({ id: otps.id });
-  return updated.length > 0;
+    .set({
+      consumedAt: sql`CASE WHEN ${matches} THEN now() ELSE NULL END`,
+      expiresAt: sql`CASE WHEN ${matches} THEN ${otps.expiresAt}
+        ELSE ${otps.expiresAt} - make_interval(secs => ${OTP_ATTEMPT_PENALTY_S}::double precision) END`,
+    })
+    .where(and(eq(otps.id, latest), isNull(otps.consumedAt), gt(otps.expiresAt, sql`now()`)))
+    .returning({ consumed: sql<boolean>`${otps.consumedAt} IS NOT NULL` });
+  return updated[0]?.consumed === true;
 }
 
 async function sendOtpEmail(email: string, code: string, returning: boolean, userAgent: string): Promise<void> {

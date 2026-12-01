@@ -84,7 +84,7 @@ export async function listThreads(userId: string): Promise<ThreadSummary[]> {
 const TITLE_MAX = 80;
 
 export async function renameThread(userId: string, threadId: string, title: string): Promise<ThreadSummary> {
-  await ownedThread(userId, threadId); // throws 404/403
+  await ownedThread(userId, threadId); // throws 404
   const trimmed = title.trim().slice(0, TITLE_MAX);
   if (!trimmed) throw new HttpError(400, 'Title cannot be empty.');
   const [row] = await db()
@@ -95,11 +95,13 @@ export async function renameThread(userId: string, threadId: string, title: stri
   return summarize(row);
 }
 
-/** The owned, live thread row or a typed 404/403. */
+/**
+ * The owned, live thread row or a 404. Someone else's thread is ALSO a 404 (pentest
+ * AUTHZ-02, 2026-11-30): a distinct 403 told a caller which ids exist under other accounts.
+ */
 async function ownedThread(userId: string, threadId: string) {
   const row = await db().query.threads.findFirst({ where: eq(threads.id, threadId) });
-  if (!row || row.deletedAt) throw new HttpError(404, 'Conversation not found.');
-  if (row.userId !== userId) throw new HttpError(403, 'This conversation belongs to a different account.');
+  if (!row || row.deletedAt || row.userId !== userId) throw new HttpError(404, 'Conversation not found.');
   return row;
 }
 
@@ -184,6 +186,6 @@ export async function threadLimit(threadId: string): Promise<ChatLimit> {
 }
 
 export async function deleteThread(userId: string, threadId: string): Promise<void> {
-  await ownedThread(userId, threadId); // throws 404/403
+  await ownedThread(userId, threadId); // throws 404
   await db().update(threads).set({ deletedAt: new Date() }).where(eq(threads.id, threadId));
 }
