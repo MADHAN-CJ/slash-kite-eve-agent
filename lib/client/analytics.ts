@@ -19,6 +19,14 @@ export function identifyUser(userId: string): void {
   if (ready() && posthog.get_distinct_id() !== userId) posthog.identify(userId);
 }
 
+/**
+ * Error tracking (go-live 6.2): report an error caught by a React error boundary. The message is
+ * scrubbed by before_send (instrumentation-client.ts). `digest` = Next's id for a server error.
+ */
+export function captureError(error: unknown, context: { boundary: string; digest?: string }): void {
+  if (ready()) posthog.captureException(error, { ...context });
+}
+
 /** Sign-out: forget the user so the next person on this browser starts anonymous. */
 export function resetAnalytics(): void {
   if (ready()) posthog.reset();

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { db } from '@/agent/lib/db/client';
+import { safeErrorMessage } from '@/agent/lib/safe-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,7 @@ async function check(label: string, fn: () => Promise<void>): Promise<Part> {
     await withTimeout(fn(), label);
     return 'ok';
   } catch (e) {
-    console.error(`[health] ${label} down:`, e instanceof Error ? e.message : e);
+    console.error(`[health] ${label} down:`, safeErrorMessage(e));
     return 'down';
   }
 }

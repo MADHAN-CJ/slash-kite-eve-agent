@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
+import { safeErrorMessage } from '@/agent/lib/safe-error';
+import { reportServerError } from './report-error';
 
 /**
  * Zap session auth: email OTP → 7-day JWT (HS256, AUTH_JWT_SECRET). The token
@@ -68,8 +70,8 @@ export function errorResponse(e: unknown, req?: Request): Response {
   if (e instanceof HttpError) {
     return Response.json({ error: e.message, ...(e.code ? { code: e.code } : {}) }, { status: e.status });
   }
-  const message = e instanceof Error ? e.message : String(e);
-  console.error('[api] unhandled error:', message);
+  reportServerError(e, 'api', req);
+  const message = safeErrorMessage(e);
   const debug = process.env.DEBUG_ERRORS_SECRET;
   const reveal = Boolean(debug && req && req.headers.get('x-debug-errors') === debug);
   return Response.json({ error: 'Something went wrong.', ...(reveal ? { detail: message.slice(0, 500) } : {}) }, { status: 500 });

@@ -100,6 +100,12 @@ const sections: readonly LegalSection[] = [
             Zerodha data. We do not record your screen or sessions, and we do not capture clicks
             automatically.
           </li>
+          <li>
+            Error reports: when a page or our servers hit an unexpected error, we send PostHog the
+            error type, a technical message and where in our code it happened, so we can fix it.
+            Before sending, we remove email addresses, tokens, keys and the values a failed
+            database operation was writing, so reports do not contain your messages or Zerodha data.
+          </li>
         </ul>
         <p>
           We use no advertising trackers. The application keeps your sign-in session and an
@@ -183,7 +189,7 @@ const sections: readonly LegalSection[] = [
             instructions under contract: Neon (database hosting, Singapore), Vercel (website and
             account application hosting, United States), DigitalOcean (connector and watcher
             servers, Bangalore, India), Resend (email delivery, United States), and PostHog (product
-            analytics, United States).
+            analytics and error reports, United States).
           </li>
           <li>
             <strong>Authorities and others when required</strong> to comply with law, a court order

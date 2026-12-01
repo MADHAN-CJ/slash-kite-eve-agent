@@ -5,6 +5,7 @@ import { messages, sessionContext, threads, watcherLinks } from './schema';
 import { costForUsage } from './pricing';
 import type { MessagePart, Usage } from './types';
 import { trackServer } from '../analytics';
+import { safeErrorMessage } from '../safe-error';
 
 /**
  * DB operations behind agent/hooks/persist.ts — the projection of eve's stream
@@ -454,7 +455,7 @@ async function trackTurn(
       model,
     });
   } catch (e) {
-    console.warn('[analytics] turn event failed:', e instanceof Error ? e.message : e);
+    console.warn('[analytics] turn event failed:', safeErrorMessage(e));
   }
 }
 

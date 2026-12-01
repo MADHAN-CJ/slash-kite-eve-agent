@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { db, type Db } from '@/agent/lib/db/client';
+import { redact } from '@/agent/lib/safe-error';
 import { onboarding, notificationPreferences } from '@/agent/lib/db/schema';
 import { otps, users } from '@/agent/lib/db/mcp-schema';
 import { otpHash } from './mcp-crypto';
@@ -124,7 +125,8 @@ async function sendOtpEmail(email: string, code: string, returning: boolean, use
     }),
   });
   if (!res.ok) {
-    console.error('[otp] Resend send failed:', res.status, await res.text().catch(() => ''));
+    // Resend's error body can echo the recipient address — scrub before logging.
+    console.error('[otp] Resend send failed:', res.status, redact(await res.text().catch(() => '')));
     throw new HttpError(502, 'Could not send the login code — try again.');
   }
 }

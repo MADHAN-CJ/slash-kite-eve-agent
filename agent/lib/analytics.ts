@@ -1,5 +1,6 @@
 import { PostHog } from 'posthog-node';
 import type { AnalyticsEvent, AnalyticsEvents } from './analytics-events';
+import { safeErrorMessage, sanitizedError } from './safe-error';
 
 /**
  * Server-side PostHog capture (go-live 4.x). Used by Next route handlers (wrap in `after()` so the
@@ -43,6 +44,38 @@ export async function trackServer<E extends AnalyticsEvent>(
       new Promise((resolve) => setTimeout(resolve, CAPTURE_TIMEOUT_MS)),
     ]);
   } catch (e) {
-    console.warn('[analytics] capture failed:', event, e instanceof Error ? e.message : e);
+    console.warn('[analytics] capture failed:', event, safeErrorMessage(e));
+  }
+}
+
+/** Same error kind from the same place at most once a minute per instance (a down DB fails every hook). */
+const ERROR_THROTTLE_MS = 60_000;
+const lastErrorAt = new Map<string, number>();
+
+/**
+ * Server-side error tracking (go-live 6.2): send a SCRUBBED copy of the error to PostHog Error
+ * Tracking. `where` names the code path (e.g. `api`, `persist.turn.completed`); extra context must
+ * be ids, paths and codes only. Off without NEXT_PUBLIC_POSTHOG_KEY; never throws; ≤3 s.
+ */
+export async function captureServerError(
+  error: unknown,
+  context: { where: string; userId?: string | null } & Record<string, string | number | null | undefined>,
+): Promise<void> {
+  const ph = client();
+  if (!ph) return;
+  const { where, userId, ...extra } = context;
+  const safe = sanitizedError(error);
+  const key = `${where}|${safe.name}|${safe.message.slice(0, 80)}`;
+  const now = Date.now();
+  if (now - (lastErrorAt.get(key) ?? 0) < ERROR_THROTTLE_MS) return;
+  lastErrorAt.set(key, now);
+  if (lastErrorAt.size > 500) lastErrorAt.clear();
+  try {
+    await Promise.race([
+      ph.captureExceptionImmediate(safe, userId ?? undefined, { ...extra, where, source: 'server' }),
+      new Promise((resolve) => setTimeout(resolve, CAPTURE_TIMEOUT_MS)),
+    ]);
+  } catch (e) {
+    console.warn('[analytics] error capture failed:', where, safeErrorMessage(e));
   }
 }

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { SignJWT, jwtVerify } from 'jose';
+import { safeErrorMessage } from '@/agent/lib/safe-error';
 import { HttpError, sessionSigningKey } from './auth';
 
 /**
@@ -103,7 +104,7 @@ export async function invalidateSession(accessToken: string): Promise<void> {
     method: 'DELETE',
     headers: { 'X-Kite-Version': '3' },
     signal: AbortSignal.timeout(15_000),
-  }).catch((e: unknown) => console.warn('[kite] session invalidation failed:', e));
+  }).catch((e: unknown) => console.warn('[kite] session invalidation failed:', safeErrorMessage(e)));
 }
 
 /** Kite sessions end around 06:00 IST on the next calendar day. */

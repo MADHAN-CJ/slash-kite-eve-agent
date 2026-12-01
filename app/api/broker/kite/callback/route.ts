@@ -3,6 +3,7 @@ import { trackServer } from '@/agent/lib/analytics';
 import { HttpError } from '@/lib/server/auth';
 import { storeSession } from '@/lib/server/broker';
 import { exchangeRequestToken, userFromState } from '@/lib/server/kite';
+import { reportServerError } from '@/lib/server/report-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +43,7 @@ export async function GET(req: Request) {
     home.searchParams.set('kite', 'connected');
   } catch (e) {
     const message = e instanceof HttpError ? e.message : 'Zerodha login failed.';
-    if (!(e instanceof HttpError)) console.error('[kite callback]', e);
+    if (!(e instanceof HttpError)) reportServerError(e, 'kite.callback', req, state?.userId);
     const failedFor = state?.userId;
     after(() => trackServer(failedFor, 'kite_connect_failed', { reason: 'error' }));
     home.searchParams.set('kite', 'error');

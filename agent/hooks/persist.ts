@@ -13,6 +13,8 @@ import {
   onTurnEnded,
   onTurnStarted,
 } from '#lib/db/mirror.js';
+import { captureServerError } from '#lib/analytics.js';
+import { safeErrorMessage } from '#lib/safe-error.js';
 
 /**
  * Chat-history projection: mirrors the session stream into
@@ -43,11 +45,21 @@ function apiContinuationToken(channel: { continuationToken?: string }): string |
   return doubled ? `${doubled[1]}:${doubled[2]}` : raw;
 }
 
-function guard(label: string, work: Promise<void> | void): Promise<void> | void {
+function guard(label: string, work: Promise<void> | void, sessionId?: string): Promise<void> | void {
   if (!(work instanceof Promise)) return;
-  return work.catch((e) => {
-    console.error(`[persist] ${label} failed:`, e instanceof Error ? e.message : e);
+  return work.catch(async (e) => {
+    // Scrubbed: drizzle errors embed the row values (message text) after "params:".
+    console.error(`[persist] ${label} failed:`, safeErrorMessage(e));
+    await captureServerError(e, { where: `persist.${label}`, session_id: sessionId });
   });
+}
+
+/** A failed assistant turn, as an exception for error tracking (code + scrubbed provider message). */
+class AgentTurnFailed extends Error {
+  constructor(code: string, message: string) {
+    super(`${code}: ${message}`);
+    this.name = 'AgentTurnFailed';
+  }
 }
 
 export default defineHook({
@@ -103,8 +115,13 @@ export default defineHook({
       await guard('turn.completed', onTurnEnded(ctx.session.id, d.turnId));
     },
     async 'turn.failed'(event, ctx) {
-      const d = event.data as { turnId: string };
-      await guard('turn.failed', onTurnEnded(ctx.session.id, d.turnId, 'failed'));
+      const d = event.data as { turnId: string; code?: string; message?: string };
+      await guard('turn.failed', onTurnEnded(ctx.session.id, d.turnId, 'failed'), ctx.session.id);
+      await captureServerError(new AgentTurnFailed(d.code ?? 'unknown', d.message ?? ''), {
+        where: 'agent.turn',
+        session_id: ctx.session.id,
+        code: d.code ?? 'unknown',
+      });
     },
     async 'session.waiting'(_event, ctx) {
       await guard(

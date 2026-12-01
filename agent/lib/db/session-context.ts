@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { safeErrorMessage } from '../safe-error';
 import { db } from './client';
 import { sessionContext } from './schema';
 
@@ -34,7 +35,7 @@ export async function getSessionContext(
     if (!row) return { status: 'none' };
     return { status: 'found', userId: row.userId };
   } catch (e) {
-    console.error('[session-context] lookup failed:', e instanceof Error ? e.message : e);
+    console.error('[session-context] lookup failed:', safeErrorMessage(e));
     return { status: 'error' };
   }
 }
