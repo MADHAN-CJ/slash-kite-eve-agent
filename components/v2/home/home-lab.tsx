@@ -5,7 +5,7 @@ import { HOME_MARKUP } from '@/lib/v2/home/markup';
 import { mountHero } from '@/lib/v2/home/hero';
 import { mountSections } from '@/lib/v2/home/sections';
 import { mountSignup } from '@/lib/v2/home/signup';
-import { homepageAuth } from '@/lib/v2/home/auth';
+import { homepageAuth, type OpenOnLoad } from '@/lib/v2/home/auth';
 import { isLoggedIn } from '@/lib/client/settings';
 import { homeScope } from '@/lib/v2/home/scope';
 
@@ -22,12 +22,32 @@ export function HomeLab({
   useEffect(() => {
     const root = host.current;
     if (!root) return;
-    const target = new URLSearchParams(window.location.search).get('returnTo');
+    const params = new URLSearchParams(window.location.search);
+    const target = params.get('returnTo');
     const returnTo = live && target && /^\/chat(?:\?|$)/.test(target) ? target : null;
     const signedIn = live && isLoggedIn();
-    if (signedIn && returnTo) {
-      window.location.replace(returnTo);
+    if (signedIn) {
+      // A signed-in visitor never sees the landing page. The <head> boot script (HOME_BOOT) already
+      // redirected before first paint; this is the fallback if it was blocked.
+      window.location.replace(returnTo ?? '/chat');
       return;
+    }
+    // `?auth=signin|signup` (slash.markets hands visitors over with it) opens that sheet on load.
+    // A `returnTo` deep link opens sign-in. The param is one-shot: a refresh must not reopen the sheet.
+    const authParam = params.get('auth');
+    const openOnLoad: OpenOnLoad = returnTo
+      ? 'signin'
+      : authParam === 'signin' || authParam === 'signup'
+        ? authParam
+        : null;
+    if (live && authParam !== null) {
+      params.delete('auth');
+      const rest = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash,
+      );
     }
     const html = document.documentElement;
     const scope = homeScope();
@@ -87,7 +107,7 @@ export function HomeLab({
         exit,
       },
       state,
-      live ? homepageAuth(signedIn, Boolean(returnTo)) : null,
+      live ? homepageAuth(signedIn, openOnLoad) : null,
     );
     const onExit = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
