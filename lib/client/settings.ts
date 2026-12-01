@@ -8,7 +8,7 @@
 
 import { identifyUser, resetAnalytics, track } from './analytics';
 
-const TOKEN_STORAGE = 'slash_kite.token';
+export const TOKEN_STORAGE = 'slash_kite.token';
 const USER_STORAGE = 'slash_kite.user';
 
 export interface SessionUser {

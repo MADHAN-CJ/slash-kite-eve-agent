@@ -13,10 +13,13 @@ interface RejectedSession {
   error: string;
 }
 
-export function homepageAuth(signedIn: boolean, signInOnLoad: boolean) {
+/** Which sheet to open as soon as the page loads (`?auth=signin|signup`, or a `returnTo` deep link), if any. */
+export type OpenOnLoad = 'signin' | 'signup' | null;
+
+export function homepageAuth(signedIn: boolean, openOnLoad: OpenOnLoad) {
   return {
     signedIn,
-    signInOnLoad,
+    openOnLoad,
     send: requestOtp,
     async verify(email: string, code: string): Promise<VerifiedSession | RejectedSession> {
       try {
