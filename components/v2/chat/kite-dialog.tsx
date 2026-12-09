@@ -275,6 +275,8 @@ export function KiteDialog({
   const kd = useRef<HTMLDivElement>(null);
 
   // Done: the card pulses once, then the dialog hands over to the chat.
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
   useEffect(() => {
     if (mode !== 'done') return;
     const el = kd.current;
@@ -283,9 +285,9 @@ export function KiteDialog({
       void el.offsetWidth;
       el.classList.add('c4pulse');
     }
-    const t = window.setTimeout(onDone, DONE_CLOSE_MS);
+    const t = window.setTimeout(() => onDoneRef.current(), DONE_CLOSE_MS);
     return () => window.clearTimeout(t);
-  }, [mode, onDone]);
+  }, [mode]);
 
   useFocusTrap(kd, open, '.c4go, .kxb');
   useEffect(() => {
