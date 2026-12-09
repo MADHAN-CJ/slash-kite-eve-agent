@@ -84,8 +84,10 @@ function parseSpec(json: string): ChartSpec | null {
       if (!r || typeof r !== 'object') continue;
       const c = r as Record<string, unknown>;
       const open = num(c.open), high = num(c.high), low = num(c.low), close = num(c.close);
-      if (typeof c.time !== 'string' || open === undefined || high === undefined || low === undefined || close === undefined) continue;
-      rows.push({ time: c.time, open, high, low, close, volume: num(c.volume), oi: num(c.oi) });
+      // zapkite rows carry `time`; slashnse daily rows (NSE chats) carry `date` (YYYY-MM-DD).
+      const time = typeof c.time === 'string' ? c.time : typeof c.date === 'string' ? c.date : undefined;
+      if (time === undefined || open === undefined || high === undefined || low === undefined || close === undefined) continue;
+      rows.push({ time, open, high, low, close, volume: num(c.volume), oi: num(c.oi) });
     }
     if (rows.length < 2) return null;
     return {

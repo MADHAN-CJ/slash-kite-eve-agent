@@ -17,7 +17,12 @@ export interface ThreadSummary {
   busy: boolean;
   /** The browser key of the draft that started this thread (see Conversation `chatKey`). */
   clientKey: string | null;
+  /** Where the chat's market data comes from, fixed at its first message. */
+  dataSource: DataSource;
 }
+
+/** `kite` = the user's Kite session (real time) · `nse` = /markets' NSE feed (15 minutes delayed, no login). */
+export type DataSource = 'kite' | 'nse';
 
 export interface ApiMessage {
   id: string;

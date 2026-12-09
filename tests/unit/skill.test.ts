@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  * preface, the upstream guide and the agent: every supported indicator and
  * every rule the instructions rely on must be present.
  */
-const GENERATED = 'agent/skills/kite-markets/SKILL.md';
+const GENERATED = 'skill-src/generated/kite-markets.md';
 const skill = existsSync(GENERATED)
   ? readFileSync(GENERATED, 'utf8')
   : `${readFileSync('skill-src/preface.md', 'utf8')}${readFileSync('skill-src/upstream.md', 'utf8')}`;

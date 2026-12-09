@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type BrokerStatus, consumeKiteReturn, disconnectBroker, getBrokerStatus, SessionExpiredError } from '@/lib/client/broker';
 import { authHeaders, clearSession, getUser, isLoggedIn, logout } from '@/lib/client/settings';
-import { deleteThread, getThread, listThreads, renameThread, type ThreadDetail, type ThreadSummary } from '@/lib/client/threads-api';
+import { type DataSource, deleteThread, getThread, listThreads, renameThread, type ThreadDetail, type ThreadSummary } from '@/lib/client/threads-api';
 import { listWatches, mutateWatch, type WatchSummary } from '@/lib/client/watches';
 import { toW8, type W8 } from '@/lib/v2/watcher-view';
 import { applyTheme, savedTheme } from '@/lib/client/theme';
@@ -85,6 +85,10 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
   const [threads, setThreads] = useState<ThreadSummary[]>([]);
   const [detail, setDetail] = useState<ThreadDetail | null>(null);
   const [broker, setBroker] = useState<BrokerStatus | null>(null);
+  // The new-chat switch is drawn once the Kite status is known, so its default never jumps on load.
+  const [brokerKnown, setBrokerKnown] = useState(false);
+  // What the user picked on the open new chat; null = the default (Kite if connected, else NSE).
+  const [pickedSource, setPickedSource] = useState<DataSource | null>(null);
   const [usage, setUsage] = useState<Usage | null>(null);
   /** V10: the carried-over summary shown above the next new chat's box. */
   const [carry, setCarry] = useState<string | null>(null);
@@ -245,6 +249,8 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
       if (request === brokerRequest.current) setBroker(status);
     } catch (e) {
       onSessionLost(e);
+    } finally {
+      if (request === brokerRequest.current) setBrokerKnown(true);
     }
   }, [onSessionLost]);
   const refreshUsage = useCallback(async () => {
@@ -273,6 +279,11 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
 
   const auth = authOf(broker);
   const connected = auth === 'kite';
+  // Every fresh new chat starts from the default source again.
+  const draftN = view.kind === 'draft' ? view.n : null;
+  useEffect(() => {
+    if (draftN !== null) setPickedSource(null);
+  }, [draftN]);
   useEffect(() => {
     if (auth === 'ended' || broker?.status === 'disconnected') void refreshPaused();
     else setPaused(0);
@@ -483,8 +494,24 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
   };
 
   const expiredEarly = broker?.status === 'token_expired' && accountKite(broker, paused, Date.now(), false).expired;
+
+  // Data source of what is on screen: an open chat's is fixed (stored on the thread); a new chat
+  // starts on Kite when it is connected, else on NSE, until the user flips the switch.
+  const draftSource: DataSource = pickedSource ?? (connected ? 'kite' : 'nse');
+  const openThreadSource: DataSource | undefined =
+    view.kind === 'thread' ? (detail?.id === view.id ? detail.dataSource : threads.find((t) => t.id === view.id)?.dataSource) : undefined;
+  const adoptedSource = adopted ? threads.find((t) => t.eveSessionId === adopted)?.dataSource : undefined;
+  const chatSource: DataSource = view.kind === 'thread' ? (openThreadSource ?? 'kite') : (adoptedSource ?? draftSource);
+  // NSE chats need no Kite: the box stays open and the banner only nudges towards real-time data.
+  const nseChat = view.kind !== 'watchers' && chatSource === 'nse';
   const gate: ShellGate | undefined = connected
     ? undefined
+    : nseChat
+      ? {
+          text: auth === 'ended' ? 'Kite session ended. This chat uses NSE data, 15 minutes behind.' : 'Data is 15 minutes behind. Connect Kite for real-time data. It’s free and quick.',
+          action: auth === 'ended' ? 'Reconnect Kite' : 'Connect Kite',
+          onAction: () => openKite(),
+        }
     : broker?.status === 'disconnected'
       ? { text: 'Kite is disconnected. Connect to ask.', action: 'Connect Kite', onAction: () => openKite() }
     : auth === 'ended'
@@ -493,7 +520,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
         : { text: notice ?? (expiredEarly ? 'Kite session expired. Reconnect to ask.' : 'Kite session ended at 6:00. Reconnect to ask.'), action: 'Reconnect Kite', onAction: () => openKite() }
       : { text: notice ?? GATE_TEXT, action: 'Connect Kite', onAction: () => openKite() };
 
-  const sessions: ShellSession[] = threads.map((t) => ({ id: t.id, title: t.title ?? 'New chat', updatedAt: t.updatedAt, busy: t.busy }));
+  const sessions: ShellSession[] = threads.map((t) => ({ id: t.id, title: t.title ?? 'New chat', updatedAt: t.updatedAt, busy: t.busy, dataSource: t.dataSource }));
   const adoptedThread = adopted ? threads.find((t) => t.eveSessionId === adopted) : undefined;
   const currentId = view.kind === 'thread' ? view.id : view.kind === 'draft' ? (adoptedThread?.id ?? null) : null;
 
@@ -587,8 +614,18 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
       },
     } satisfies ShellLimits,
     carry: carry && view.kind === 'draft' ? { text: carry, onDismiss: () => setCarry(null) } : null,
-    composerGate: connected ? undefined : auth === 'ended' ? ('off' as const) : ('readonly' as const),
-    composerPlaceholder: connected ? undefined : auth === 'ended' ? 'Reconnect Kite to ask' : 'Connect Kite to start asking',
+    composerGate: connected || nseChat ? undefined : auth === 'ended' ? ('off' as const) : ('readonly' as const),
+    composerPlaceholder: nseChat ? 'Ask about an NSE stock or index' : connected ? undefined : auth === 'ended' ? 'Reconnect Kite to ask' : 'Connect Kite to start asking',
+    source:
+      view.kind === 'watchers' || !brokerKnown
+        ? undefined
+        : {
+            value: chatSource,
+            // Only a new chat that has not sent anything can switch; after that the source is fixed.
+            onChange: view.kind === 'draft' && !adopted ? (next: DataSource) => setPickedSource(next) : undefined,
+            onLockedTap: () =>
+              toast(chatSource === 'nse' ? 'This chat uses NSE data, 15 minutes behind. Start a new chat to use Kite.' : 'This chat uses your Kite data. Start a new chat to use NSE data.', 3600),
+          },
     onGateTap: gateTap,
     gatePulseKey: tour.pulse,
     gateQuestion: savedQuestion ? <TourQuestion label="saved for later" question={savedQuestion} sample /> : undefined,
@@ -729,7 +766,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
             onTurnSettled={settled}
             onPrefilled={clearPrefill}
             prefillText={prefill?.text}
-            queued={connected ? queued : null}
+            queued={connected || openThreadSource === 'nse' ? queued : null}
             onQueuedSent={clearQueued}
             remoteBusy={detail.busy}
             session={{ sessionId: detail.eveSessionId, streamIndex: detail.streamIndex }}
@@ -759,7 +796,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
           onTurnSettled={settled}
           onPrefilled={clearPrefill}
           prefillText={prefill?.text}
-          queued={connected ? queued : null}
+          queued={connected || draftSource === 'nse' ? queued : null}
           title={adoptedThread?.title ?? null}
         />
         {dialog}

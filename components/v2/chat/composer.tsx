@@ -1,7 +1,9 @@
 'use client';
 
 import { type FormEvent, useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import type { DataSource } from '@/lib/client/threads-api';
 import { Icon, StopIcon } from './icons';
+import { SourceSwitch, SourceTag } from './source-switch';
 
 /**
  * The one box (markets-hero app.js "composers"). It appears twice: on the
@@ -46,6 +48,7 @@ export function Composer({
   handle,
   onSend,
   onStop,
+  source,
 }: {
   readonly id: string;
   /** The empty-screen composer; the docked one is not `main`. */
@@ -67,6 +70,11 @@ export function Composer({
   readonly handle?: Ref<ComposerHandle>;
   readonly onSend: (text: string) => void;
   readonly onStop: () => void;
+  /**
+   * The chat's data source. With `onChange` (a new chat) the box shows the Kite / NSE switch;
+   * without it (an existing chat) a read-only tag, whose tap explains how to switch.
+   */
+  readonly source?: { readonly value: DataSource; readonly onChange?: (next: DataSource) => void; readonly onLockedTap?: () => void };
 }) {
   const [value, setValue] = useState(initialValue);
   const [listening, setListening] = useState(false);
@@ -181,10 +189,22 @@ export function Composer({
 
   const watch = isWatchIntent(value);
 
+  // Switching the source washes the box once in the new source's colour (.cmp.swap, chat.css).
+  const lastSource = useRef(source?.value);
+  useEffect(() => {
+    const el = form.current;
+    if (!el || !source || lastSource.current === source.value) return;
+    lastSource.current = source.value;
+    el.classList.remove('swap');
+    void el.offsetWidth;
+    el.classList.add('swap');
+  }, [source]);
+
   return (
     <form
       className={gate === 'off' ? 'cmp off9' : 'cmp'}
       data-main={main ? '1' : undefined}
+      data-src={source?.value}
       id={id}
       onClick={(e) => {
         if (gate === 'off') {
@@ -222,6 +242,13 @@ export function Composer({
         value={value}
       />
       <div className="crow">
+        {source ? (
+          source.onChange ? (
+            <SourceSwitch disabled={busy} onChange={source.onChange} value={source.value} />
+          ) : (
+            <SourceTag onTap={source.onLockedTap} value={source.value} />
+          )
+        ) : null}
         {/* Hidden for now (user, 2026-11-30): the attachments +, the "Search markets / Watch" chip and the mic.
             Bring them back by restoring these three elements.
         <button aria-label="Add" className="ib" data-a="add" type="button">

@@ -4,6 +4,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import { db } from '@/agent/lib/db/client';
 import { threads } from '@/agent/lib/db/schema';
 import { upsertSessionContext } from '@/agent/lib/db/session-context';
+import { DATA_SOURCE_HEADER, parseDataSource } from '@/agent/lib/data-source';
 import { errorResponse, requireUser, type SessionUser } from '@/lib/server/auth';
 import { creditsNow } from '@/lib/server/limits';
 import { threadLimit } from '@/lib/server/threads';
@@ -80,9 +81,14 @@ export async function POST(req: Request, { params }: Params) {
       const outOfCredits = await creditsOut(user);
       if (outOfCredits) return outOfCredits;
       const clientKey = /^[A-Za-z0-9_-]{8,64}$/.test(req.headers.get('x-chat-key') ?? '') ? req.headers.get('x-chat-key') : null;
+      // The new-chat composer's Kite / NSE switch (`x-data-source`); absent or unknown = kite, today's
+      // behaviour. Fixed for the life of the chat: stored on the thread, re-sent from the row on follow-ups.
+      const rawSource = req.headers.get('x-data-source');
+      const dataSource = rawSource === null ? 'kite' : parseDataSource(rawSource);
+      if (!dataSource) return NextResponse.json({ error: 'Unknown data source.' }, { status: 400 });
       const upstream = await fetch(upstreamUrl(req, path), {
         method: 'POST',
-        headers: upstreamHeaders({ 'content-type': 'application/json' }),
+        headers: upstreamHeaders({ 'content-type': 'application/json', [DATA_SOURCE_HEADER]: dataSource }),
         body: JSON.stringify({ message: body.message.trim() }),
       });
       const payload = (await upstream.json().catch(() => null)) as
@@ -104,12 +110,14 @@ export async function POST(req: Request, { params }: Params) {
           eveSessionId: payload.sessionId,
           userId: user.userId,
           clientKey,
+          dataSource,
           // Title is filled by the persist hook from the first user message.
           continuationToken: payload.continuationToken ?? null,
         })
         .onConflictDoUpdate({
           target: threads.eveSessionId,
-          set: { userId: sql`coalesce(${threads.userId}, ${user.userId})`, clientKey: sql`coalesce(${threads.clientKey}, ${clientKey})` },
+          // The hook's early insert carries the column default; the user's choice wins.
+          set: { userId: sql`coalesce(${threads.userId}, ${user.userId})`, clientKey: sql`coalesce(${threads.clientKey}, ${clientKey})`, dataSource },
         });
       // The browser never sees the real continuation token — the proxy injects the stored one on every
       // follow-up. It gets a placeholder instead: eve's client refuses an approval-only send (the
@@ -142,7 +150,8 @@ export async function POST(req: Request, { params }: Params) {
       await upsertSessionContext(sessionId, user.userId);
       const upstream = await fetch(upstreamUrl(req, path), {
         method: 'POST',
-        headers: upstreamHeaders({ 'content-type': 'application/json' }),
+        // The stored source, never the client's: a chat cannot switch sources mid-way.
+        headers: upstreamHeaders({ 'content-type': 'application/json', [DATA_SOURCE_HEADER]: found.row.dataSource }),
         // Server-stored token wins — client tokens can silently fork.
         body: JSON.stringify({ ...(body as object), continuationToken: token }),
       });

@@ -70,6 +70,13 @@ export const threads = eve.table(
      * chats start within seconds of each other. Null for threads not started here.
      */
     clientKey: text('client_key'),
+    /**
+     * Where this chat's market data comes from, fixed at the first message:
+     * `kite` = the user's Kite session (the main MCP), `nse` = /markets' own NSE feed
+     * (the /nse MCP, 15 minutes delayed, no broker login). Picks the agent's tools,
+     * instructions and skill for the session (agent/lib/data-source.ts).
+     */
+    dataSource: text('data_source', { enum: ['kite', 'nse'] }).notNull().default('kite'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     /** Soft delete — the list and the proxy treat these rows as gone. */
