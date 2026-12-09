@@ -141,7 +141,7 @@ async function sendOtpEmail(email: string, code: string, returning: boolean, use
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      // Sender must be on the Resend-verified domain (codeongrass.com).
+      // Sender must be on a Resend-verified domain (slash.markets since 2026-12-09; codeongrass.com before).
       from: EMAIL_FROM,
       to: [email],
       ...otpEmail({ email, code, returning, userAgent, at: new Date() }),
