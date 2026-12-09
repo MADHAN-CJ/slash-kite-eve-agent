@@ -39,9 +39,9 @@ ALTER ROLE mcp_prod SET search_path = prod;
 ALTER ROLE eve_app  SET search_path = prod;
 
 -- Connection budget on the 25-connection cluster: MCP pool max 8, app pool (PgBouncer) ≤ 10 +
--- notification worker 2 direct; the rest stays free for doadmin/ops.
+-- notification worker 2 direct; nse_ingest 3 + nse_ro 4 (slash-api, schema nse, 2026-12-09); the rest stays free for doadmin/ops.
 ALTER ROLE mcp_prod CONNECTION LIMIT 10;
-ALTER ROLE eve_app  CONNECTION LIMIT 14;
+ALTER ROLE eve_app  CONNECTION LIMIT 10;
 
 -- doadmin must be a member of mcp_prod to hand objects to it and to keep administering `prod`.
 GRANT mcp_prod TO CURRENT_USER;
