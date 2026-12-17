@@ -110,6 +110,37 @@ plan; account reads still work. `InstrumentNotFound` — try
 `z.search_instruments`. `RateLimited` / `CallBudgetExceeded` — fetch less,
 batch more.
 
+## Open interest and market state
+
+Units: Kite's `oi` and `volume` are UNITS of the underlying; NSE's chain shows
+contracts. Divide by `lot_size` for contracts and name the unit every time.
+
+Open or closed: decide it in the script — `z.market_status()` or the last bar's
+`time` — never from the clock in your head, and give the data time ("as of
+14:05 IST, market open" / "Friday's close, 4 Dec"). Holidays are not
+modelled: a weekday with no fresh bars means "no trades yet today", not
+"market closed".
+
+Change in OI: Kite has no previous-day OI field. Compute it from candles with
+`oi` and say which baseline you used: "since yesterday's close" = the previous
+session's DAILY bar (`z.daily_candles(key, days_back=5)[-2]["oi"]` — the
+end-of-day figure NSE uses as base; never the last intraday bar), "since the
+open" = today's first intraday bar. Kite's OI is an intraday snapshot that can differ from
+NSE's end-of-day figures by a few percent; for a past day add "Kite's data;
+NSE's final figure may differ".
+
+Futures build-up for a day = price change and OI change over that day's
+CLOSED daily bar versus the previous one: price up + OI up = long build-up,
+down + up = short build-up, up + down = short covering, down + down = long
+unwinding. Give both numbers with the label.
+
+Reading OI (compliance): OI cannot tell writers from buyers. Describe the
+positioning and present support/resistance, "writers added", max pain and
+PCR as the usual market reading, not a fact the data confirms ("the usual
+reading is resistance; the data does not show who wrote it"). Never phrase
+them as price targets or predictions; say when PCR/max pain covers only the
+fetched strike window.
+
 ## How a run reads in this app
 
 Every script is shown to the user as a step with a receipt:
@@ -141,7 +172,8 @@ block; for one headline number a `ui:stat` block
 End EVERY answer with a `ui:followups` block holding two or three short
 follow-up questions as a JSON array of strings. The app renders these blocks
 as components. State prices exactly as returned, name the instrument (the NSE
-share, the front future, a contract) and whether the market is open.
+share, the front future, a contract) and whether the market is open, as
+`z.market_status()` or the data time says — never assumed.
 
 ## Watchers and trading
 
