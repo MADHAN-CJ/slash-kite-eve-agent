@@ -265,6 +265,18 @@ export function commentInCode(code: string): string {
   return m ? m[1].trim().replace(/\.$/, '') : '';
 }
 
+/**
+ * The row count a script reported in its `@@source` line. The model types it, and it wrote
+ * `"rows":0` under correct answers from contract lists, quotes and chains (Prefer, Dec 2026),
+ * which painted them "No market data found · 0 rows". A zero is believed only for candle
+ * datasets, where "nothing came back" means something; elsewhere it is treated as not counted.
+ */
+export function rowsOf(meta: SourceMeta | null): number | undefined {
+  if (typeof meta?.rows !== 'number') return undefined;
+  if (meta.rows > 0) return meta.rows;
+  return /history|candle/i.test(meta.dataset ?? '') ? 0 : undefined;
+}
+
 const isTokenExpired = (text: string): boolean => /TokenExpired|session (has )?expired|not connected|reconnect/i.test(text);
 
 function valuesFromOutput(stdout: string): [string, string][] {
@@ -299,7 +311,7 @@ function sourceFor(a: ToolActivity, n: number, fallbackAt: string): RunSource | 
       dataset: meta?.dataset ?? (a.state === 'error' ? 'Script failed' : 'Script'),
       symbol,
       interval: meta?.interval,
-      rows: meta?.rows,
+      rows: rowsOf(meta),
       range: meta?.range,
       ms,
       values: meta?.values?.length ? meta.values : a.state === 'ok' ? valuesFromOutput(output) : [],

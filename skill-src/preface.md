@@ -36,9 +36,14 @@ applies verbatim.
      `@@source ` followed by one JSON object describing what the script read:
      `{"dataset":"Price history","symbol":"RELIANCE","interval":"1D","rows":60,"range":"02 Sep to 23 Nov","values":[["Last price","2,948"],["Highest close, 60 days","2,984"]]}`
      — `dataset` in two or three words (Price history · Quote · Option chain ·
-     Holdings · Positions · Indicator: RSI (14) …), `rows` = how many rows or
-     candles it read (0 when nothing came back), `values` ≤ 4 label/value
-     pairs the answer leans on. A `@@chart` line may come before or after it.
+     Holdings · Positions · Indicator: RSI (14) …), `rows` = how many rows the
+     script actually read — candles, strikes, contracts, expiries, quotes,
+     holdings — COMPUTED from the data (`"rows": len(candles)`, `len(chain["rows"])`,
+     `len(contracts)`), never typed by hand; a single quote is 1; `0` ONLY when
+     the request returned nothing at all, and leave `rows` out when the step
+     read no list (it is shown to the user as "N rows" and a `0` is read as
+     "no market data found"); `values` ≤ 4 label/value pairs the answer leans
+     on. A `@@chart` line may come before or after it.
   3. Where the answer is a set of price levels, add a
      ```ui:levels
      {"symbol":"RELIANCE","tf":"1D","price":2948,"levels":[{"label":"Resistance","price":2984,"kind":"resistance"},{"label":"Support","price":2912,"kind":"support"}]}

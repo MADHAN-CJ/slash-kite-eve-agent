@@ -158,9 +158,13 @@ Every script is shown to the user as a step with a receipt:
    by one JSON object describing what the script read:
    `{"dataset":"Price history","symbol":"RELIANCE","interval":"1D","rows":60,"range":"02 Sep to 23 Nov","values":[["Last price","2,948"],["Highest close, 60 days","2,984"]]}`
    — `dataset` in two or three words (Price history · Quote · Option chain ·
-   Holdings · Positions · Indicator: RSI (14) …), `rows` = rows or candles
-   read (0 when nothing came back), `values` ≤ 4 label/value pairs the
-   answer leans on.
+   Holdings · Positions · Indicator: RSI (14) …), `rows` = how many rows the
+   script actually read — candles, strikes, contracts, expiries, quotes,
+   holdings — COMPUTED from the data (`"rows": len(candles)`, `len(chain["rows"])`,
+   `len(contracts)`), never typed by hand; a single quote is 1; `0` ONLY when
+   the request returned nothing at all, and leave `rows` out when the step
+   read no list (the user sees it as "N rows"; a `0` reads as "no market data
+   found"); `values` ≤ 4 label/value pairs the answer leans on.
 3. When a picture earns its place (a trend, levels, open-interest walls),
    also print `@@chart ` + one JSON object (before or after `@@source`):
    candles `{"type":"candles","title":"NSE:TCS 15m","interval":15,"rows":[…≤500 rows from z.intraday_candles/z.daily_candles…]}`

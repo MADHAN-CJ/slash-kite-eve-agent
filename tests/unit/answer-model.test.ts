@@ -211,3 +211,27 @@ describe('interim narration before a tool call (issue 9)', () => {
     expect(isInterimMessage({})).toBe(false);
   });
 });
+
+describe('a self-reported "rows":0 under a correct answer (Prefer, Dec 2026)', () => {
+  const run = (meta: Record<string, unknown>) => ({
+    callId: 'z1',
+    toolName: 'kite__run_python',
+    input: { code: '# Find the next Sensex expiry\nprint(z.option_expiries("SENSEX")[0])' },
+    output: { content: [{ type: 'text', text: `exit_code=0 duration=88ms\n--- stdout ---\n2026-12-18\n@@source ${JSON.stringify(meta)}\n--- stderr ---\n` }] },
+    state: 'ok' as const,
+    at: '12:32:00',
+  });
+  it('is not counted for contract lists, quotes or chains', () => {
+    const m = buildAnswer({ text: 'The next Sensex expiry is 18 Dec.', tools: [run({ dataset: 'Contracts', symbol: 'SENSEX', rows: 0, values: [['Next expiry', '18 Dec']] })], streaming: false });
+    expect(m.sources[0].rows).toBeUndefined();
+    expect(m.noData).toBe(false);
+    expect(statusLine(m)).toBe('Ran next to the data · 1 request · 88 ms');
+    const chain = buildAnswer({ text: 'PCR 0.87', tools: [run({ dataset: 'Option chain', symbol: 'NIFTY', rows: 0, values: [['PCR', '0.87']] })], streaming: false });
+    expect(chain.noData).toBe(false);
+  });
+  it('still means "no market data" for a candle dataset', () => {
+    const m = buildAnswer({ text: 'Nothing', tools: [run({ dataset: 'Price history', symbol: 'RELIANCE', interval: '5m', rows: 0 })], streaming: false });
+    expect(m.sources[0].rows).toBe(0);
+    expect(m.noData).toBe(true);
+  });
+});
