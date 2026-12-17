@@ -22,6 +22,8 @@ export interface ThreadSummary {
   busy: boolean;
   /** The browser key of the draft that started this thread, when it was started in this app. */
   clientKey: string | null;
+  /** Where the chat's market data comes from, fixed at its first message (agent/lib/data-source.ts). */
+  dataSource: 'kite' | 'nse';
 }
 
 const BUSY_STALE_MS = 10 * 60 * 1000;
@@ -61,6 +63,7 @@ function summarize(r: ThreadRowShape): ThreadSummary {
     updatedAt: r.updatedAt.toISOString(),
     busy: r.busySince !== null && Date.now() - r.busySince.getTime() < BUSY_STALE_MS,
     clientKey: r.clientKey,
+    dataSource: r.dataSource,
   };
 }
 

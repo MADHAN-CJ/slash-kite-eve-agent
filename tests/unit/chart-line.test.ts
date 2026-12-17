@@ -20,6 +20,13 @@ describe('@@chart protocol', () => {
     }
   });
 
+  it('accepts slashnse daily rows keyed by date (NSE chats)', () => {
+    const line = '@@chart {"type":"candles","title":"NIFTY 1D","rows":[{"date":"2026-12-07","open":1,"high":2,"low":0.5,"close":1.5},{"date":"2026-12-08","open":1.5,"high":2.5,"low":1,"close":2}]}';
+    const { chart } = extractChartLine(`NIFTY above SMA\n${line}`);
+    expect(chart?.type).toBe('candles');
+    if (chart?.type === 'candles') expect(chart.rows.map((r) => r.time)).toEqual(['2026-12-07', '2026-12-08']);
+  });
+
   it('parses an option chain spec with null sides', () => {
     const line = '@@chart {"type":"option_chain","underlying":"NIFTY","expiry":"2026-10-27","spot":24712.5,"strikes":[{"strike":24700,"ce":{"last_price":194,"oi":10,"iv":0.15},"pe":null},{"strike":24750,"ce":null,"pe":{"oi":5}}]}';
     const { chart } = extractChartLine(`answer\n${line}`);

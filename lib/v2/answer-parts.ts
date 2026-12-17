@@ -1,6 +1,6 @@
 import type { EveMessage, EveMessagePart } from 'eve/react';
 import type { MessagePart } from '@/agent/lib/db/types';
-import { buildAnswer, timeOf, type AnswerModel, type ToolActivity } from './answer-model';
+import { buildAnswer, timeOf, toolBase, type AnswerModel, type ToolActivity } from './answer-model';
 
 /**
  * Adapters from the two part shapes to the answer model: the live eve
@@ -12,19 +12,46 @@ import { buildAnswer, timeOf, type AnswerModel, type ToolActivity } from './answ
 export interface CallTimes {
   requested: Map<string, number>;
   resulted: Map<string, number>;
+  /** Tool calls the model is still writing (scripts/patch-eve.mjs `action.drafting`), by call id. */
+  drafting?: Map<string, DraftingCall>;
+}
+
+/** A tool call whose input is still streaming: known name, and the first line once it is in. */
+export interface DraftingCall {
+  toolName: string;
+  turnId: string;
+  preview?: string;
 }
 
 export function callTimes(events: readonly unknown[]): CallTimes {
   const requested = new Map<string, number>();
   const resulted = new Map<string, number>();
+  const drafting = new Map<string, DraftingCall>();
   for (const raw of events) {
-    const e = raw as { type?: string; meta?: { at?: string }; data?: { actions?: { callId?: string }[]; result?: { callId?: string } } };
+    const e = raw as {
+      type?: string;
+      meta?: { at?: string };
+      data?: { actions?: { callId?: string }[]; result?: { callId?: string }; callId?: string; toolName?: string; turnId?: string; preview?: string };
+    };
+    if (e.type === 'action.drafting' && e.data?.callId && e.data.toolName && e.data.turnId) {
+      const prev = drafting.get(e.data.callId);
+      drafting.set(e.data.callId, { toolName: e.data.toolName, turnId: e.data.turnId, preview: e.data.preview ?? prev?.preview });
+    }
     const at = e.meta?.at ? Date.parse(e.meta.at) : Number.NaN;
     if (!Number.isFinite(at)) continue;
     if (e.type === 'actions.requested') for (const a of e.data?.actions ?? []) if (a.callId) requested.set(a.callId, at);
     if (e.type === 'action.result' && e.data?.result?.callId) resulted.set(e.data.result.callId, at);
   }
-  return { requested, resulted };
+  return { requested, resulted, drafting };
+}
+
+/** The partial input a drafting call stands for: the streamed first line in the tool's first field. */
+function draftInput(toolName: string, preview: string | undefined): Record<string, string> {
+  if (!preview) return {};
+  const base = toolBase(toolName);
+  if (base === 'run_python') return { code: preview };
+  if (base === 'web_search') return { query: preview };
+  return {};
 }
 
 export function liveAnswer(message: EveMessage, opts: { streaming: boolean; stopped?: boolean; error?: string; times?: CallTimes }): AnswerModel {
@@ -61,6 +88,16 @@ export function liveAnswer(message: EveMessage, opts: { streaming: boolean; stop
         break;
       default:
         tools.push({ ...base, state: 'running' });
+    }
+  }
+  // Calls the model is still writing show as a running step right away (eve reports the call
+  // itself only once its whole input is written); the real part replaces it by call id.
+  const turnId = (message.metadata as { turnId?: string } | undefined)?.turnId;
+  if (opts.streaming && turnId && opts.times?.drafting) {
+    const seen = new Set(tools.map((t) => t.callId));
+    for (const [callId, d] of opts.times.drafting) {
+      if (d.turnId !== turnId || seen.has(callId)) continue;
+      tools.push({ callId, toolName: d.toolName, input: draftInput(d.toolName, d.preview), state: 'running', drafting: true });
     }
   }
   // A call parked for approval means the turn is waiting on the user: the answer is as done as it gets.

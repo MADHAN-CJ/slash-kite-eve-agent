@@ -1,12 +1,14 @@
 'use client';
 
-import { type ReactNode, type Ref, useCallback, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, type Ref, useCallback, useEffect, useRef, useState } from 'react';
 import { Mark, Word } from './brand';
 import { Composer, type ComposerHandle } from './composer';
 import { useFocusTrap } from './use-focus-trap';
 import { DepthBand } from './depth-band';
 import { ArrowRight, Icon } from './icons';
 import { setTheme, useTheme } from '@/lib/client/theme';
+import type { DataSource } from '@/lib/client/threads-api';
+import { SOURCE_COPY, SourceTag } from './source-switch';
 
 /**
  * The chat app's frame — sidebar, header, the empty screen, the docked
@@ -20,6 +22,8 @@ import { setTheme, useTheme } from '@/lib/client/theme';
 export interface ShellSession {
   id: string;
   title: string;
+  /** Where the chat's data comes from; NSE chats carry a small tag in the list. */
+  dataSource?: DataSource;
   /** ISO time of the last activity; shown as a date in search. */
   updatedAt: string;
   /** Extra text search may match (message content), when the caller has it. */
@@ -120,6 +124,13 @@ const EXAMPLES = [
   'What’s RSI saying on TCS?',
   'Scan for stocks with RSI under 30',
 ] as const;
+/** NSE chats: questions the delayed NSE feed can answer (no account, no MCX, no options). */
+const NSE_EXAMPLES = [
+  'How did NIFTY close vs yesterday?',
+  'Where’s support on Reliance?',
+  'What’s RSI saying on TCS?',
+  'BANKNIFTY futures: trend this week?',
+] as const;
 /** Behind the Kite gate the starters are led by "Surprise me" (connect-kite flow.js `setGate`). */
 export const GATED_EXAMPLES = ['Surprise me with what you can do', 'Where’s support on Reliance?', 'Crude mein aaj ka range kya hai?', 'Scan for stocks with RSI under 30'] as const;
 
@@ -162,7 +173,17 @@ function SessionRow({
     <div className={active ? 'ss on' : 'ss'} data-id={session.id}>
       <button className="t" onClick={onOpen} type="button">
         {session.busy && !active ? <i aria-label="Still working" className="run" title="Still working" /> : null}
-        {session.title}
+        {session.dataSource === 'nse' ? (
+          // The title truncates on its own so the tag is never clipped by the ellipsis.
+          <>
+            <span className="tt">{session.title}</span>
+            <small className="ss-src" title={SOURCE_COPY.nse.title}>
+              15M
+            </small>
+          </>
+        ) : (
+          session.title
+        )}
       </button>
       <button
         aria-label="Delete chat"
@@ -386,6 +407,11 @@ export interface ChatShellProps {
   readonly onAccount: () => void;
   readonly onConnectKite: () => void;
   readonly onShare?: () => Promise<void> | void;
+  /**
+   * The chat's data source. On a new chat `onChange` is set and the hero box shows the Kite / NSE
+   * switch; on an open chat it is fixed and shows as a tag in the header and on the docked box.
+   */
+  readonly source?: { readonly value: DataSource; readonly onChange?: (next: DataSource) => void; readonly onLockedTap?: () => void };
 }
 
 export function ChatShell(p: ChatShellProps) {
@@ -521,6 +547,14 @@ export function ChatShell(p: ChatShellProps) {
   // queued (tour/connect-kite `setGate`); a chip tapped behind the gate leaves the chips up.
   const [tappedStarter, setTappedStarter] = useState('');
   const hideStarters = gated && Boolean(p.waitingQuestion) && p.waitingQuestion !== tappedStarter;
+  // A source switch re-deals the starters with a short stagger (chat.css `.ex.swapped`).
+  const [deal, setDeal] = useState(0);
+  const dealtFor = useRef(p.source?.value);
+  useEffect(() => {
+    if (dealtFor.current === p.source?.value) return;
+    dealtFor.current = p.source?.value;
+    setDeal((n) => n + 1);
+  }, [p.source?.value]);
   const gateBannerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const banner = gateBannerRef.current;
@@ -679,6 +713,7 @@ export function ChatShell(p: ChatShellProps) {
               onRename={p.currentId && p.onRenameChat ? (t) => p.onRenameChat?.(p.currentId as string, t) : undefined}
               title={p.title}
             />
+            {p.source && !p.empty && view === 'chat' ? <SourceTag onTap={p.source.onLockedTap} value={p.source.value} /> : null}
             <span className="sp" />
             <button className="share" id="share" onClick={() => void share()} type="button">
               <Icon name="share" />
@@ -715,8 +750,17 @@ export function ChatShell(p: ChatShellProps) {
             </section>
             <div className="hero" id="hero">
               <DepthBand active={p.empty && view === 'chat'} />
-              <p className="eyebrow" id="eyebrow">
-                NSE · MCX · {p.auth === 'kite' ? 'Through Kite' : '15 minutes behind'}
+              <p className="eyebrow" data-src={p.source?.value} id="eyebrow">
+                {p.source ? (
+                  // Both lines stay mounted so a switch cross-fades between them (chat.css .eb).
+                  (['kite', 'nse'] as const).map((s) => (
+                    <span aria-hidden={p.source?.value !== s} className={p.source?.value === s ? 'eb on' : 'eb'} key={s}>
+                      {SOURCE_COPY[s].eyebrow}
+                    </span>
+                  ))
+                ) : (
+                  <>NSE · MCX · {p.auth === 'kite' ? 'Through Kite' : '15 minutes behind'}</>
+                )}
               </p>
               <h1>What do you want to know?</h1>
               <div className={p.waitingQuestion && gated ? 'on' : undefined} id="waitq">
@@ -747,15 +791,16 @@ export function ChatShell(p: ChatShellProps) {
                 id="form0"
                 initialValue={p.draft}
                 main
+                source={p.source}
                 onFocusGated={() => p.onGateTap?.()}
                 onSend={p.onAsk}
                 onStop={p.onStop}
                 placeholder={p.composerPlaceholder}
                 pulseKey={p.pulseKey}
               />
-              <div className="ex" id="ex">
-                {(hideStarters ? [] : (p.starters ?? (gated ? GATED_EXAMPLES : EXAMPLES))).map((t, i) => (
-                  <button className={i === 0 && (gated || t.startsWith('Surprise me')) ? 'sur' : undefined} key={t} onClick={() => {
+              <div className={deal ? 'ex swapped' : 'ex'} id="ex" key={deal}>
+                {(hideStarters ? [] : (p.starters ?? (gated ? GATED_EXAMPLES : p.source?.value === 'nse' ? NSE_EXAMPLES : EXAMPLES))).map((t, i) => (
+                  <button className={i === 0 && (gated || t.startsWith('Surprise me')) ? 'sur' : undefined} key={t} style={{ '--i': i } as CSSProperties} onClick={() => {
                     if (!gated) {
                       p.onAsk(t);
                       return;
@@ -795,6 +840,7 @@ export function ChatShell(p: ChatShellProps) {
                   handle={p.dockRef}
                   id="form1"
                   onFocusGated={() => p.onGateTap?.()}
+                  source={p.source ? { value: p.source.value, onLockedTap: p.source.onLockedTap } : undefined}
                   onSend={p.onAsk}
                   onStop={p.onStop}
                   placeholder={p.composerPlaceholder}

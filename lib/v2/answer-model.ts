@@ -63,6 +63,8 @@ export interface RunStep {
   ms?: number;
   /** The source this step produced, when it is one. */
   source?: RunSource;
+  /** Still being written by the model (the call has not been sent yet). */
+  drafting?: boolean;
 }
 
 export type AnswerStatus = 'planning' | 'running' | 'writing' | 'done' | 'stopped' | 'error';
@@ -131,6 +133,8 @@ export interface ToolActivity {
   at?: string;
   /** Wall time between request and result, when the stream clock gave it. */
   elapsedMs?: number;
+  /** The model is still writing this call's input (only the first line, if any, is known). */
+  drafting?: boolean;
 }
 
 const INTERNAL_TOOLS = new Set(['load_skill', 'connection_search', 'ask_question', 'todo']);
@@ -346,6 +350,20 @@ function stepFor(a: ToolActivity, source: RunSource | null): RunStep {
   return { callId: a.callId, label: source.dataset, detail: source.kind, status, ms, source };
 }
 
+/**
+ * A call the model is still writing: the label it will have (from the streamed first line,
+ * else a placeholder) and a "writing" detail. No source yet — that comes with the real call.
+ */
+function draftingStep(a: ToolActivity): RunStep {
+  const base = toolBase(a.toolName);
+  const input = (a.input ?? {}) as { code?: string; query?: string };
+  const step = (label: string, detail: string): RunStep => ({ callId: a.callId, label, detail, status: 'running', drafting: true });
+  if (base === 'run_python') return step(commentInCode(input.code ?? '') || 'Write a script for this question', 'python · writing the script');
+  if (base === 'web_search') return step(input.query ? `Search the web for “${input.query}”` : 'Search the web', 'search · preparing');
+  if (base === 'create_watcher') return step('Save the watcher', 'watcher · preparing');
+  return step(base.replace(/_/g, ' '), 'preparing');
+}
+
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 
 /** eve's ask_question input: `{ prompt, options?: (string | { id, label, style? })[], allowFreeform? }`. */
@@ -428,6 +446,11 @@ export function buildAnswer(input: {
   let question: AskedQuestion | null = null;
   for (const raw of input.tools) {
     const a = normalizeActivity(raw);
+    if (a.drafting) {
+      // Still being written: a running step only — no source, card or question until the call is real.
+      if (!isInternalTool(a.toolName)) steps.push(draftingStep(a));
+      continue;
+    }
     if (toolBase(a.toolName) === 'create_watcher') watcher = watcherCard(a, sources);
     if (toolBase(a.toolName) === 'ask_question') {
       // The question is neither a step nor a source: it becomes the card under the text.
@@ -493,7 +516,7 @@ export function statusLine(m: AnswerModel): string {
       return 'Making a plan…';
     case 'running': {
       const i = m.steps.findIndex((s) => s.status === 'running');
-      return `Step ${i + 1} of ${m.steps.length}…`;
+      return m.steps[i]?.drafting ? `Writing step ${i + 1}…` : `Step ${i + 1} of ${m.steps.length}…`;
     }
     case 'writing':
       return 'Writing the answer…';

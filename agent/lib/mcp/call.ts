@@ -12,17 +12,35 @@ import { resolveMcpToken } from './token.js';
  * one, else the raw MCP result with its `content` and `isError`), so the
  * answer model, the watcher-link hook and the tests read it unchanged.
  */
-const MCP_URL = `${(process.env.KITE_MCP_URL ?? 'https://mcp.slash.markets').replace(/\/$/, '')}/`;
+const MCP_BASE = (process.env.KITE_MCP_URL ?? 'https://mcp.slash.markets').replace(/\/$/, '');
 
-export async function callKiteTool(
-  ctx: { session: { id: string }; abortSignal?: AbortSignal },
+/**
+ * The MCP's two servers: `/` = Kite (the user's Zerodha session) and `/nse` =
+ * /markets' NSE data feed (no broker login). One OAuth grant serves both.
+ */
+const SERVER_URL = { kite: `${MCP_BASE}/`, nse: `${MCP_BASE}/nse` } as const;
+export type McpServer = keyof typeof SERVER_URL;
+
+type CallContext = { session: { id: string }; abortSignal?: AbortSignal };
+
+export function callKiteTool(ctx: CallContext, name: string, args: Record<string, unknown>, timeoutMs = 200_000): Promise<unknown> {
+  return callMcpTool('kite', ctx, name, args, timeoutMs);
+}
+
+export function callNseTool(ctx: CallContext, name: string, args: Record<string, unknown>, timeoutMs = 200_000): Promise<unknown> {
+  return callMcpTool('nse', ctx, name, args, timeoutMs);
+}
+
+async function callMcpTool(
+  server: McpServer,
+  ctx: CallContext,
   name: string,
   args: Record<string, unknown>,
-  timeoutMs = 200_000,
+  timeoutMs: number,
 ): Promise<unknown> {
   const token = await resolveMcpToken(ctx);
   const client = new Client({ name: 'slash-kite-eve-agent', version: '1' });
-  const transport = new StreamableHTTPClientTransport(new URL(MCP_URL), {
+  const transport = new StreamableHTTPClientTransport(new URL(SERVER_URL[server]), {
     requestInit: { headers: { authorization: `Bearer ${token}` } },
   });
   try {

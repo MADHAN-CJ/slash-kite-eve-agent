@@ -63,6 +63,10 @@ services:
       DEV_LOGIN_CODE: ${DEV_LOGIN_CODE:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       SWEEP_SECRET: local-dev-sweep-secret
+      # NSE data chats: the MCP's /nse server forwards to slash-api (zap/slash-api, `npm run dev:api`
+      # on the host). Both empty = /nse is not mounted and NSE chats fail with MCP_UNAVAILABLE.
+      SLASH_API_URL: ${SLASH_API_URL:-}
+      SLASH_API_JWT_SECRET: ${SLASH_API_JWT_SECRET:-}
     command: >
       bash -c "uv sync --frozen --no-dev --directory /src
       && exec uv run --directory /src zap-kite-mcp"

@@ -13,6 +13,7 @@ import { toast } from './toast';
 import { QuestionCard } from './question-card';
 import { WatcherConfirmCard } from './watcher-card';
 import { useWatchThis } from './use-watch-this';
+import { SOURCE_COPY } from './source-switch';
 import type { WatcherCard } from '@/lib/v2/answer-model';
 import type { TradeContext } from '@/lib/v2/trade';
 
@@ -86,9 +87,18 @@ export function Conversation({
   const resumed = Boolean(session);
   const chatKeyRef = useRef(chatKey);
   chatKeyRef.current = chatKey;
+  // The data source picked on the new-chat composer, read when the first message creates the
+  // session (the proxy stores it on the thread and ignores the header on follow-ups).
+  const sourceRef = useRef(shell.source?.value);
+  sourceRef.current = shell.source?.value;
+  const dataLabel = SOURCE_COPY[shell.source?.value ?? 'kite'].answerLabel;
   const agent = useEveAgent({
     host: '/api',
-    headers: () => ({ ...authHeaders(), ...(chatKeyRef.current ? { 'x-chat-key': chatKeyRef.current } : {}) }),
+    headers: () => ({
+      ...authHeaders(),
+      ...(chatKeyRef.current ? { 'x-chat-key': chatKeyRef.current } : {}),
+      ...(sourceRef.current ? { 'x-data-source': sourceRef.current } : {}),
+    }),
     maxReconnectAttempts: 20,
     onError: (error) => console.warn('[markets] stream error:', error),
     onSessionChange: (s) => {
@@ -292,6 +302,7 @@ export function Conversation({
         const model = storedModels.find(([id]) => id === m.id)?.[1];
         return model ? (
           <AnswerMessage
+            dataLabel={dataLabel}
             afterFirstParagraph={cardFor(model, questionBefore(i, flat))}
             afterText={questionFor(model, m.id === lastHistoryId && live.length === 0 && !pendingShown)}
             statusText={model.question && m.id === lastHistoryId && live.length === 0 && !pendingShown && !remoteBusy ? 'Waiting for your answer' : undefined}
@@ -313,6 +324,7 @@ export function Conversation({
         const model = models.get(m.id);
         return model ? (
           <AnswerMessage
+            dataLabel={dataLabel}
             afterFirstParagraph={cardFor(model, questionBefore(i, flat))}
             afterText={questionFor(model, m.id === lastId && !pendingShown)}
             statusText={model.question && m.id === lastId && !pendingShown && !busy ? 'Waiting for your answer' : undefined}
@@ -331,6 +343,7 @@ export function Conversation({
       {pendingShown ? <UserMessage index={index++} key="pending-user" text={pending ?? ''} /> : null}
       {(pendingShown || (busy && live.length > 0 && live[live.length - 1]?.role === 'user') || (remoteBusy && live.length === 0 && history[history.length - 1]?.role === 'user')) && !agent.error ? (
         <AnswerMessage
+          dataLabel={dataLabel}
           index={index++}
           key="pending-answer"
           model={buildAnswer({ text: '', tools: [], streaming: true })}
@@ -346,6 +359,7 @@ export function Conversation({
           the error, so it gets its own line — otherwise the question just sits there unanswered. */}
       {agent.error && !busy && live.length > 0 && live[live.length - 1]?.role === 'user' ? (
         <AnswerMessage
+          dataLabel={dataLabel}
           index={index++}
           key="send-error"
           model={buildAnswer({ text: '', tools: [], streaming: false, error: agent.error.message })}
