@@ -80,6 +80,8 @@ export interface WatcherCard {
   market: string;
   /** The value of the last dry run, when one is known. */
   now: string | null;
+  /** The market's hours as the MCP states them ("NFO 09:15-15:45 IST, Mon-Fri"), from the exchange calendar. */
+  hours: string | null;
   error?: string;
   approval?: { requestId: string; approveId: string; rejectId: string };
 }
@@ -114,8 +116,17 @@ export interface AnswerModel {
   noData: boolean;
   /** A tool said the Zerodha session is over. */
   kiteExpired: boolean;
+  /** Exchange state when the last script ran, from the MCP's `--- market ---` line (null before any run). */
+  market: MarketStamp | null;
   error?: string;
 }
+
+/**
+ * The `--- market ---` line the MCP puts on every run_python result: `now_ist`, `source`
+ * (`slash-api` = exchange calendar incl. holidays, `fallback` = built-in hours) and one short
+ * state per exchange ("open until 15:45", "closed (Christmas)", "closed (weekend)").
+ */
+export type MarketStamp = { now_ist?: string; source?: string } & Record<string, string | undefined>;
 
 /** The shape both the live parts and the persisted parts are reduced to first. */
 export interface ToolActivity {
@@ -149,6 +160,33 @@ export function timeOf(iso: string | undefined): string {
   const d = iso ? new Date(iso) : new Date();
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Asia/Kolkata' });
+}
+
+const MARKET_SECTION = '--- market ---';
+
+/** The `--- market ---` line of a run result (between the head and stdout), or null. */
+export function marketOf(text: string): MarketStamp | null {
+  const i = text.indexOf(MARKET_SECTION);
+  if (i < 0) return null;
+  const line = text.slice(i + MARKET_SECTION.length).replace(/^\n/, '').split('\n')[0]?.trim() ?? '';
+  try {
+    const o = JSON.parse(line) as unknown;
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+    const out: MarketStamp = {};
+    for (const [k, v] of Object.entries(o as Record<string, unknown>)) if (typeof v === 'string') out[k] = v;
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/** Short text for the receipt: "NSE closed · NFO open until 15:45 · MCX open until 23:55". */
+export function marketText(m: MarketStamp | null, exchanges: readonly string[] = ['NSE', 'NFO', 'MCX']): string {
+  if (!m) return '';
+  return exchanges
+    .filter((x) => typeof m[x] === 'string')
+    .map((x) => `${x} ${(m[x] as string).replace(/\s*\(hours [^)]*\)/, '')}`)
+    .join(' · ');
 }
 
 /** `exit_code=0 duration=142ms` → 142 (the head may follow an "Error executing tool" prefix). */
@@ -227,6 +265,18 @@ export function commentInCode(code: string): string {
   return m ? m[1].trim().replace(/\.$/, '') : '';
 }
 
+/**
+ * The row count a script reported in its `@@source` line. The model types it, and it wrote
+ * `"rows":0` under correct answers from contract lists, quotes and chains (Prefer, Dec 2026),
+ * which painted them "No market data found · 0 rows". A zero is believed only for candle
+ * datasets, where "nothing came back" means something; elsewhere it is treated as not counted.
+ */
+export function rowsOf(meta: SourceMeta | null): number | undefined {
+  if (typeof meta?.rows !== 'number') return undefined;
+  if (meta.rows > 0) return meta.rows;
+  return /history|candle/i.test(meta.dataset ?? '') ? 0 : undefined;
+}
+
 const isTokenExpired = (text: string): boolean => /TokenExpired|session (has )?expired|not connected|reconnect/i.test(text);
 
 function valuesFromOutput(stdout: string): [string, string][] {
@@ -261,7 +311,7 @@ function sourceFor(a: ToolActivity, n: number, fallbackAt: string): RunSource | 
       dataset: meta?.dataset ?? (a.state === 'error' ? 'Script failed' : 'Script'),
       symbol,
       interval: meta?.interval,
-      rows: meta?.rows,
+      rows: rowsOf(meta),
       range: meta?.range,
       ms,
       values: meta?.values?.length ? meta.values : a.state === 'ok' ? valuesFromOutput(output) : [],
@@ -374,7 +424,7 @@ function askedQuestion(a: ToolActivity): AskedQuestion {
 function watcherCard(a: ToolActivity, sources: RunSource[]): WatcherCard {
   const i = (a.input ?? {}) as { symbol?: unknown; label?: unknown; script?: unknown; check_every_minutes?: unknown; expires_in_days?: unknown; market?: unknown };
   const out = (a.output as { structuredContent?: unknown } | undefined)?.structuredContent ?? a.output;
-  const created = (out ?? {}) as { created?: boolean; error?: string | null; watcher?: { market?: string; dryRun?: { value?: unknown } } };
+  const created = (out ?? {}) as { created?: boolean; error?: string | null; watcher?: { market?: string; hours?: string; dryRun?: { value?: unknown } } };
   const dry = [...sources].reverse().find((s) => /dry run/i.test(s.dataset));
   const dryNow = created.watcher?.dryRun?.value ?? dry?.values[0]?.[1] ?? null;
   const state: WatcherCard['state'] =
@@ -389,6 +439,7 @@ function watcherCard(a: ToolActivity, sources: RunSource[]): WatcherCard {
     expiresDays: num(i.expires_in_days, 30),
     market: created.watcher?.market ?? (typeof i.market === 'string' && i.market !== 'auto' ? i.market : ''),
     now: dryNow === null || dryNow === undefined ? null : String(dryNow),
+    hours: typeof created.watcher?.hours === 'string' ? created.watcher.hours : null,
     error: state === 'failed' ? (a.error ?? created.error ?? 'The watcher was not created.') : undefined,
     approval: a.approval,
   };
@@ -426,6 +477,7 @@ export function buildAnswer(input: {
   let kiteExpired = false;
   let watcher: WatcherCard | null = null;
   let question: AskedQuestion | null = null;
+  let market: MarketStamp | null = null;
   for (const raw of input.tools) {
     const a = normalizeActivity(raw);
     if (toolBase(a.toolName) === 'create_watcher') watcher = watcherCard(a, sources);
@@ -445,8 +497,10 @@ export function buildAnswer(input: {
     steps.push(stepFor(a, source));
     const outText = a.output !== undefined ? (resultText(a.output) ?? JSON.stringify(a.output)) : (a.error ?? '');
     tokensSent += Math.round(outText.length / CHARS_PER_TOKEN);
-    if (!chart && toolBase(a.toolName) === 'run_python' && a.output !== undefined) {
-      chart = extractChartLine(extractSourceLine(stdoutOf(resultText(a.output) ?? '')).text).chart;
+    if (toolBase(a.toolName) === 'run_python' && a.output !== undefined) {
+      const rawOut = resultText(a.output) ?? '';
+      if (!chart) chart = extractChartLine(extractSourceLine(stdoutOf(rawOut)).text).chart;
+      market = marketOf(rawOut) ?? market;
     }
     if (a.state === 'error' && isTokenExpired(a.error ?? '')) kiteExpired = true;
     if (a.state === 'ok' && toolBase(a.toolName) === 'auth_status') {
@@ -482,9 +536,17 @@ export function buildAnswer(input: {
     asOf: sources.length ? sources[sources.length - 1].asOf : '',
     noData: reported.length > 0 && reported.every((s) => s.rows === 0) && sources.every((s) => s.status === 'ok'),
     kiteExpired,
+    market,
     error: input.error,
   };
 }
+
+/**
+ * The browser lost the event stream mid-turn while the server kept answering. Shown in place of the
+ * raw fetch error (Chrome's "network error", Safari's "Load failed"); the chat picks the turn back up
+ * from its thread, so the button under it reopens the thread instead of sending the question again.
+ */
+export const STREAM_DROPPED = 'Connection dropped. The answer is still being prepared.';
 
 /** The one-line status above an answer. */
 export function statusLine(m: AnswerModel): string {
@@ -501,6 +563,7 @@ export function statusLine(m: AnswerModel): string {
       return m.kiteExpired ? 'Answer interrupted' : 'Stopped';
     case 'error':
       if (m.kiteExpired) return 'Answer interrupted';
+      if (m.error === STREAM_DROPPED) return 'Connection dropped';
       return /timed? ?out|timeout/i.test(m.error ?? '') ? 'Answer timed out' : 'Couldn’t get an answer';
     default:
       if (m.noData) return `No market data found · ${m.rows} candles`;

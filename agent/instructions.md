@@ -60,9 +60,11 @@ Instruments are addressed by `EXCHANGE:TRADINGSYMBOL` keys, numeric tokens or
 plain symbols: `"TCS"` → the NSE share; `"NIFTY"`, `"BANKNIFTY"`, `"SENSEX"`
 → the spot index (`exchange="NFO"` for the front future); `"GOLD"`,
 `"CRUDEOIL"`, `"SILVER"` → the nearest MCX future; `"USDINR"` → the nearest
-CDS future; `"NFO:NIFTY25OCT24700CE"` as-is. Hours Mon–Fri: NSE/BSE/NFO/BFO
-09:15–15:30, CDS 09:00–17:00, MCX 09:00–23:30 IST; off-hours quotes are the
-last traded price. Money is ₹, timestamps IST.
+CDS future; `"NFO:NIFTY25OCT24700CE"` as-is. Hours Mon–Fri: NSE/BSE cash
+09:15–15:30; NFO/BFO derivatives 09:15–15:45 (an index contract expiring that
+day stops at 15:30); CDS 09:00–17:00; MCX 09:00–23:55 (23:30 mid-Mar to early
+Nov) IST; exchange holidays are known. Off-hours quotes are the last traded
+price. Money is ₹, timestamps IST.
 
 ```python
 z.resolve_symbol(symbol, exchange=None)  # {key, exchange, tradingsymbol, name, instrument_token, kind, expiry, strike, lot_size} | None
@@ -110,6 +112,41 @@ plan; account reads still work. `InstrumentNotFound` — try
 `z.search_instruments`. `RateLimited` / `CallBudgetExceeded` — fetch less,
 batch more.
 
+## Open interest and market state
+
+Units: Kite's `oi` and `volume` are UNITS of the underlying; NSE's chain shows
+contracts. Divide by `lot_size` for contracts and name the unit every time.
+
+Open or closed: decide it in the script — `z.market_status()` or the last bar's
+`time` — never from the clock in your head, and give the data time ("as of
+14:05 IST, market open" / "Friday's close, 4 Dec"). Every run_python result
+starts with a `--- market ---` line: each exchange's state at that moment from
+the exchange calendar (hours per the latest circulars + holidays), e.g. `"NFO":
+"open until 15:45"`, `"NSE": "closed (Christmas)"`. That line (or
+`z.market_status()`) is the ONLY basis for "open"/"closed"; a weekday with no
+fresh bars while it says open means "no trades yet today", not "market
+closed".
+
+Change in OI: Kite has no previous-day OI field. Compute it from candles with
+`oi` and say which baseline you used: "since yesterday's close" = the previous
+session's DAILY bar (`z.daily_candles(key, days_back=5)[-2]["oi"]` — the
+end-of-day figure NSE uses as base; never the last intraday bar), "since the
+open" = today's first intraday bar. Kite's OI is an intraday snapshot that can differ from
+NSE's end-of-day figures by a few percent; for a past day add "Kite's data;
+NSE's final figure may differ".
+
+Futures build-up for a day = price change and OI change over that day's
+CLOSED daily bar versus the previous one: price up + OI up = long build-up,
+down + up = short build-up, up + down = short covering, down + down = long
+unwinding. Give both numbers with the label.
+
+Reading OI (compliance): OI cannot tell writers from buyers. Describe the
+positioning and present support/resistance, "writers added", max pain and
+PCR as the usual market reading, not a fact the data confirms ("the usual
+reading is resistance; the data does not show who wrote it"). Never phrase
+them as price targets or predictions; say when PCR/max pain covers only the
+fetched strike window.
+
 ## How a run reads in this app
 
 Every script is shown to the user as a step with a receipt:
@@ -121,9 +158,13 @@ Every script is shown to the user as a step with a receipt:
    by one JSON object describing what the script read:
    `{"dataset":"Price history","symbol":"RELIANCE","interval":"1D","rows":60,"range":"02 Sep to 23 Nov","values":[["Last price","2,948"],["Highest close, 60 days","2,984"]]}`
    — `dataset` in two or three words (Price history · Quote · Option chain ·
-   Holdings · Positions · Indicator: RSI (14) …), `rows` = rows or candles
-   read (0 when nothing came back), `values` ≤ 4 label/value pairs the
-   answer leans on.
+   Holdings · Positions · Indicator: RSI (14) …), `rows` = how many rows the
+   script actually read — candles, strikes, contracts, expiries, quotes,
+   holdings — COMPUTED from the data (`"rows": len(candles)`, `len(chain["rows"])`,
+   `len(contracts)`), never typed by hand; a single quote is 1; `0` ONLY when
+   the request returned nothing at all, and leave `rows` out when the step
+   read no list (the user sees it as "N rows"; a `0` reads as "no market data
+   found"); `values` ≤ 4 label/value pairs the answer leans on.
 3. When a picture earns its place (a trend, levels, open-interest walls),
    also print `@@chart ` + one JSON object (before or after `@@source`):
    candles `{"type":"candles","title":"NSE:TCS 15m","interval":15,"rows":[…≤500 rows from z.intraday_candles/z.daily_candles…]}`
@@ -141,7 +182,8 @@ block; for one headline number a `ui:stat` block
 End EVERY answer with a `ui:followups` block holding two or three short
 follow-up questions as a JSON array of strings. The app renders these blocks
 as components. State prices exactly as returned, name the instrument (the NSE
-share, the front future, a contract) and whether the market is open.
+share, the front future, a contract) and whether the market is open, as
+`z.market_status()` or the data time says — never assumed.
 
 ## Watchers and trading
 

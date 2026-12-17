@@ -175,3 +175,63 @@ describe('watchers start at once (2026-11-30)', () => {
     expect(m.watcher?.error).toBe('dry run broke the contract');
   });
 });
+
+describe('interim narration before a tool call (issue 9)', () => {
+  it('liveAnswer drops text from steps that went on to call a tool', async () => {
+    const { liveAnswer } = await import('@/lib/v2/answer-parts');
+    const message = {
+      id: 'm1',
+      role: 'assistant',
+      parts: [
+        { type: 'step-start', stepIndex: 0 },
+        { type: 'text', text: 'Use the key/token and explicit dates.', state: 'done', stepIndex: 0 },
+        { type: 'dynamic-tool', toolCallId: 'c1', toolName: 'kite__run_python', state: 'output-available', input: { code: '# Option chain\n' }, output: 'ok', stepIndex: 0 },
+        { type: 'step-start', stepIndex: 1 },
+        { type: 'text', text: 'Nifty 26000 CE OI is 1,36,25,560 units.', state: 'done', stepIndex: 1 },
+      ],
+    };
+    // biome-ignore lint/suspicious/noExplicitAny: minimal eve message shape
+    const m = liveAnswer(message as any, { streaming: false });
+    expect(m.text).toBe('Nifty 26000 CE OI is 1,36,25,560 units.');
+    expect(m.text).not.toContain('Use the key/token');
+  });
+
+  it('liveAnswer keeps text when no step index is known (legacy streams)', async () => {
+    const { liveAnswer } = await import('@/lib/v2/answer-parts');
+    const message = { id: 'm1', role: 'assistant', parts: [{ type: 'text', text: 'Plain reply.', state: 'done' }] };
+    // biome-ignore lint/suspicious/noExplicitAny: minimal eve message shape
+    const m = liveAnswer(message as any, { streaming: false });
+    expect(m.text).toBe('Plain reply.');
+  });
+
+  it('isInterimMessage flags only finishReason tool-calls', async () => {
+    const { isInterimMessage } = await import('@/agent/lib/db/mirror');
+    expect(isInterimMessage({ finishReason: 'tool-calls' })).toBe(true);
+    expect(isInterimMessage({ finishReason: 'stop' })).toBe(false);
+    expect(isInterimMessage({})).toBe(false);
+  });
+});
+
+describe('a self-reported "rows":0 under a correct answer (Prefer, Dec 2026)', () => {
+  const run = (meta: Record<string, unknown>) => ({
+    callId: 'z1',
+    toolName: 'kite__run_python',
+    input: { code: '# Find the next Sensex expiry\nprint(z.option_expiries("SENSEX")[0])' },
+    output: { content: [{ type: 'text', text: `exit_code=0 duration=88ms\n--- stdout ---\n2026-12-18\n@@source ${JSON.stringify(meta)}\n--- stderr ---\n` }] },
+    state: 'ok' as const,
+    at: '12:32:00',
+  });
+  it('is not counted for contract lists, quotes or chains', () => {
+    const m = buildAnswer({ text: 'The next Sensex expiry is 18 Dec.', tools: [run({ dataset: 'Contracts', symbol: 'SENSEX', rows: 0, values: [['Next expiry', '18 Dec']] })], streaming: false });
+    expect(m.sources[0].rows).toBeUndefined();
+    expect(m.noData).toBe(false);
+    expect(statusLine(m)).toBe('Ran next to the data · 1 request · 88 ms');
+    const chain = buildAnswer({ text: 'PCR 0.87', tools: [run({ dataset: 'Option chain', symbol: 'NIFTY', rows: 0, values: [['PCR', '0.87']] })], streaming: false });
+    expect(chain.noData).toBe(false);
+  });
+  it('still means "no market data" for a candle dataset', () => {
+    const m = buildAnswer({ text: 'Nothing', tools: [run({ dataset: 'Price history', symbol: 'RELIANCE', interval: '5m', rows: 0 })], streaming: false });
+    expect(m.sources[0].rows).toBe(0);
+    expect(m.noData).toBe(true);
+  });
+});

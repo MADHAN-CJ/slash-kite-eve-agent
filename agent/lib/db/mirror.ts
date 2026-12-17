@@ -379,11 +379,21 @@ async function linkWatcher(sessionId: string, watcherId: string | null): Promise
   await db().insert(watcherLinks).values({ watcherId, userId: row.userId, threadId: row.id }).onConflictDoNothing();
 }
 
+/**
+ * `message.completed` fires once per model step, so a turn that calls tools
+ * emits interim narration ("Use the key/token…") with `finishReason:
+ * "tool-calls"` before its real reply. Only terminal text belongs in the answer.
+ */
+export function isInterimMessage(data: { finishReason?: string }): boolean {
+  return data.finishReason === 'tool-calls';
+}
+
 export async function onMessageCompleted(
   sessionId: string,
-  data: { turnId: string; sequence: number; message: string | null },
+  data: { turnId: string; sequence: number; message: string | null; finishReason?: string },
 ): Promise<void> {
   if (!data.message || !data.message.trim()) return;
+  if (isInterimMessage(data)) return;
   const buf = buffers.get(bufferKey(sessionId, data.turnId));
   if (!buf) return appendDurable(sessionId, data.sequence, { text: data.message });
   buf.texts.push(data.message);

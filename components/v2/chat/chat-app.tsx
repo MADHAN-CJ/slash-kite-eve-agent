@@ -89,6 +89,9 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
   /** V10: the carried-over summary shown above the next new chat's box. */
   const [carry, setCarry] = useState<string | null>(null);
   const [adopted, setAdopted] = useState<string | null>(null);
+  // Bumped when a dropped stream hands a turn back to its thread, so the conversation remounts on the thread
+  // even when its id and stream cursor have not changed yet.
+  const [resumeNonce, setResumeNonce] = useState(0);
   /** Per-tab salt so two tabs opened at the same millisecond never share a draft key. */
   const [draftSalt] = useState(() => Math.random().toString(36).slice(2, 8));
   const [notice, setNotice] = useState<string | null>(null);
@@ -322,6 +325,36 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
       cancelled = true;
     };
   }, [view, onSessionLost]);
+
+  // The browser lost a turn's stream ("network error") while the server kept answering. Before, Try again
+  // sent the question into a NEW session — a second chat with the same title — and the first answer finished
+  // out of sight. The turn still runs under its thread: open that thread and follow its stored history (the
+  // same path as a chat opened mid-turn); the hook remounts on the thread with its real session cursor.
+  const onStreamDropped = useCallback(async (): Promise<boolean> => {
+    let id: string | undefined;
+    if (view.kind === 'thread') id = view.id;
+    else if (view.kind === 'draft' && chatKey) {
+      // The proxy stamped this draft's key on the thread row before the first event; the sidebar may just
+      // not have refreshed yet.
+      let list = threadsRef.current;
+      id = list.find((t) => t.clientKey === chatKey)?.id;
+      if (!id) {
+        try {
+          list = await listThreads();
+          setThreads(list);
+        } catch (e) {
+          onSessionLost(e);
+          return false;
+        }
+        id = list.find((t) => t.clientKey === chatKey)?.id;
+      }
+    }
+    if (!id) return false;
+    detailCache.current.delete(id);
+    setResumeNonce((n) => n + 1);
+    setView({ kind: 'thread', id });
+    return true;
+  }, [view, chatKey, onSessionLost]);
 
   // --- Connect Kite: one dialog for the first connection and every reconnect ---
   const wasEnded = useRef(false);
@@ -723,8 +756,9 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
             history={detail.messages}
             // While a turn runs in the background the history is polled into place; the hook is
             // remounted with the final stream cursor once the turn settles.
-            key={`thread:${detail.id}:${detail.busy ? 'live' : detail.streamIndex}`}
+            key={`thread:${detail.id}:${resumeNonce}:${detail.busy ? 'live' : detail.streamIndex}`}
             onKiteExpired={refreshBroker}
+            onStreamDropped={onStreamDropped}
             onSent={dismissNote}
             onTurnSettled={settled}
             onPrefilled={clearPrefill}
@@ -748,6 +782,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
           history={[]}
           key={`draft:${draftKey}`}
           onKiteExpired={refreshBroker}
+          onStreamDropped={onStreamDropped}
           onQueuedSent={clearQueued}
           chatKey={chatKey}
           onSent={onDraftSent}
