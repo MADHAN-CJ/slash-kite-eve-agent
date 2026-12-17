@@ -166,7 +166,7 @@ export function WatchDemo({ sample }: { readonly sample?: boolean }) {
   const color = view.hit ? 'var(--mint)' : 'var(--ink)';
 
   return <>
-    <div className="sbar"><i />{sample ? 'Sample watcher' : 'Watcher'}<span>every minute · emails you</span></div>
+    <div className="sbar"><i />{sample ? 'Sample watcher' : 'Watcher'}<span>on your schedule · emails you</span></div>
     <div className="sbd">
       <div className="wc"><div className="wt">RELIANCE falls below <b>1,386</b></div><span className="wn">checks today {view.checks}</span>
         <div className={view.hit ? 'ws hit' : 'ws'}><i /><span>{view.hit && last !== undefined ? `hit at ${price(last)} · ${view.time}` : `watching · checked ${view.time}`}</span></div>
