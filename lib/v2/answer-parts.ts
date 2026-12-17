@@ -30,8 +30,13 @@ export function callTimes(events: readonly unknown[]): CallTimes {
 export function liveAnswer(message: EveMessage, opts: { streaming: boolean; stopped?: boolean; error?: string; times?: CallTimes }): AnswerModel {
   const tools: ToolActivity[] = [];
   const texts: string[] = [];
-  for (const part of message.parts as readonly EveMessagePart[]) {
-    if (part.type === 'text') texts.push(part.text);
+  const parts = message.parts as readonly EveMessagePart[];
+  // A step that went on to call a tool only narrated ("Use the key/token…"):
+  // that text is interim, not the reply. Keep text from tool-less steps only.
+  const toolSteps = new Set<number>();
+  for (const part of parts) if (part.type === 'dynamic-tool' && part.stepIndex !== undefined) toolSteps.add(part.stepIndex);
+  for (const part of parts) {
+    if (part.type === 'text' && !(part.stepIndex !== undefined && toolSteps.has(part.stepIndex))) texts.push(part.text);
     if (part.type !== 'dynamic-tool') continue;
     const req = opts.times?.requested.get(part.toolCallId);
     const res = opts.times?.resulted.get(part.toolCallId);

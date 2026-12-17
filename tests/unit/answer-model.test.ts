@@ -175,3 +175,39 @@ describe('watchers start at once (2026-11-30)', () => {
     expect(m.watcher?.error).toBe('dry run broke the contract');
   });
 });
+
+describe('interim narration before a tool call (issue 9)', () => {
+  it('liveAnswer drops text from steps that went on to call a tool', async () => {
+    const { liveAnswer } = await import('@/lib/v2/answer-parts');
+    const message = {
+      id: 'm1',
+      role: 'assistant',
+      parts: [
+        { type: 'step-start', stepIndex: 0 },
+        { type: 'text', text: 'Use the key/token and explicit dates.', state: 'done', stepIndex: 0 },
+        { type: 'dynamic-tool', toolCallId: 'c1', toolName: 'kite__run_python', state: 'output-available', input: { code: '# Option chain\n' }, output: 'ok', stepIndex: 0 },
+        { type: 'step-start', stepIndex: 1 },
+        { type: 'text', text: 'Nifty 26000 CE OI is 1,36,25,560 units.', state: 'done', stepIndex: 1 },
+      ],
+    };
+    // biome-ignore lint/suspicious/noExplicitAny: minimal eve message shape
+    const m = liveAnswer(message as any, { streaming: false });
+    expect(m.text).toBe('Nifty 26000 CE OI is 1,36,25,560 units.');
+    expect(m.text).not.toContain('Use the key/token');
+  });
+
+  it('liveAnswer keeps text when no step index is known (legacy streams)', async () => {
+    const { liveAnswer } = await import('@/lib/v2/answer-parts');
+    const message = { id: 'm1', role: 'assistant', parts: [{ type: 'text', text: 'Plain reply.', state: 'done' }] };
+    // biome-ignore lint/suspicious/noExplicitAny: minimal eve message shape
+    const m = liveAnswer(message as any, { streaming: false });
+    expect(m.text).toBe('Plain reply.');
+  });
+
+  it('isInterimMessage flags only finishReason tool-calls', async () => {
+    const { isInterimMessage } = await import('@/agent/lib/db/mirror');
+    expect(isInterimMessage({ finishReason: 'tool-calls' })).toBe(true);
+    expect(isInterimMessage({ finishReason: 'stop' })).toBe(false);
+    expect(isInterimMessage({})).toBe(false);
+  });
+});

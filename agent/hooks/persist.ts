@@ -96,7 +96,7 @@ export default defineHook({
       await guard('action.result', onActionResult(ctx.session.id, d));
     },
     async 'message.completed'(event, ctx) {
-      const d = event.data as { turnId: string; sequence: number; message: string | null };
+      const d = event.data as { turnId: string; sequence: number; message: string | null; finishReason?: string };
       await guard('message.completed', onMessageCompleted(ctx.session.id, d));
     },
     'step.completed'(event, ctx) {
