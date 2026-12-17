@@ -4,7 +4,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useEveAgent, type EveMessage } from 'eve/react';
 import { authHeaders } from '@/lib/client/settings';
 import type { ApiMessage } from '@/lib/client/threads-api';
-import { type AnswerModel, buildAnswer } from '@/lib/v2/answer-model';
+import { STREAM_DROPPED, type AnswerModel, buildAnswer } from '@/lib/v2/answer-model';
 import { callTimes, liveAnswer, storedAnswer } from '@/lib/v2/answer-parts';
 import { AnswerMessage, UserMessage } from './answer';
 import { ChatShell, type ChatShellProps } from './chat-shell';
@@ -24,6 +24,17 @@ import type { TradeContext } from '@/lib/v2/trade';
  * All eve traffic goes through the app proxy (`host: "/api"`), which owns
  * the MCP grant and continuation tokens.
  */
+
+/**
+ * The browser lost the event stream mid-turn: Chrome reports it as a TypeError "network error", Safari as
+ * "Load failed", Firefox as "NetworkError…". eve's own reconnect only recognises abort/disconnect/socket
+ * wording, so these surface as a turn error and the hook forgets the session — while the server keeps
+ * answering under the same thread. A send the server refused (ClientError with an HTTP status) is NOT a drop.
+ */
+function isDroppedStream(e: Error): boolean {
+  if (typeof (e as { status?: unknown }).status === 'number') return false;
+  return e.name === 'TypeError' || /network ?error|load failed|failed to fetch|abort|cancel|disconnect|premature|socket|terminated|reset/i.test(e.message);
+}
 
 type ShellPassthrough = Omit<
   ChatShellProps,
@@ -49,8 +60,16 @@ export function Conversation({
   prefillText,
   onPrefilled,
   onTrade,
+  onStreamDropped,
   ...shell
 }: ShellPassthrough & {
+  /**
+   * The live stream broke while the turn is still running server-side: the app opens the turn's thread
+   * (found by this draft's `chatKey`, or the open thread) and follows its stored history, as it does for
+   * a chat opened mid-turn, instead of sending again. Resolves false when no thread exists for the turn
+   * (the send itself never reached the server) — then Try again keeps its old meaning.
+   */
+  readonly onStreamDropped?: () => Promise<boolean>;
   /** Put into the box once on mount (Fix it in chat, Watch again). */
   readonly prefillText?: string;
   readonly onPrefilled?: () => void;
@@ -86,6 +105,8 @@ export function Conversation({
   const resumed = Boolean(session);
   const chatKeyRef = useRef(chatKey);
   chatKeyRef.current = chatKey;
+  const onDropped = useRef(onStreamDropped);
+  onDropped.current = onStreamDropped;
   const agent = useEveAgent({
     host: '/api',
     headers: () => ({ ...authHeaders(), ...(chatKeyRef.current ? { 'x-chat-key': chatKeyRef.current } : {}) }),
@@ -100,6 +121,22 @@ export function Conversation({
     initialSession: session ? { sessionId: session.sessionId, continuationToken: 'proxy-managed', streamIndex: session.streamIndex } : undefined,
   });
   const busy = agent.status === 'submitted' || agent.status === 'streaming';
+  // A dropped stream is not a failed answer: the turn goes on under its thread, so the chat is handed back
+  // to that thread (once per error) and the footer offers to reopen it rather than to ask again — asking
+  // again would start a second chat with the same title while the first still answers. (The hook cannot
+  // tell us the session id mid-turn — it reports it only once the turn settles — so the app finds the
+  // thread by this draft's chat key instead.)
+  const [droppedError, setDroppedError] = useState<Error | null>(null);
+  const dropped = Boolean(agent.error && agent.error === droppedError);
+  const droppedFor = useRef<Error | null>(null);
+  useEffect(() => {
+    const err = agent.error;
+    if (!err || droppedFor.current === err || !isDroppedStream(err) || !onDropped.current) return;
+    droppedFor.current = err;
+    void onDropped.current().then((handed) => {
+      if (handed) setDroppedError(err);
+    });
+  }, [agent.error]);
   const [pulseKey, setPulseKey] = useState(0);
   const [stoppedIds, setStoppedIds] = useState<Set<string>>(() => new Set());
   const dock = useRef<ComposerHandle>(null);
@@ -164,11 +201,11 @@ export function Conversation({
       if (m.role !== 'assistant') continue;
       const streaming = m.id === lastId && busy;
       const stopped = stoppedIds.has(m.id) || (!streaming && m.metadata?.status === 'streaming');
-      const error = m.id === lastId && agent.error ? agent.error.message : m.metadata?.status === 'failed' ? 'The answer failed.' : undefined;
+      const error = m.id === lastId && agent.error ? (dropped ? STREAM_DROPPED : agent.error.message) : m.metadata?.status === 'failed' ? 'The answer failed.' : undefined;
       out.set(m.id, liveAnswer(m, { streaming, stopped: stopped && !error, error, times }));
     }
     return out;
-  }, [live, lastId, busy, stoppedIds, agent.error, times]);
+  }, [live, lastId, busy, stoppedIds, agent.error, dropped, times]);
 
   // A tool said the Zerodha session is over: tell the app once per answer.
   const expiredSeen = useRef<Set<string>>(new Set());
@@ -189,6 +226,11 @@ export function Conversation({
   const empty = history.length === 0 && live.length === 0 && !pendingShown && !loading;
 
   const lastQuestion = [...live].reverse().find((m) => m.role === 'user')?.parts.find((p) => p.type === 'text')?.text ?? [...history].reverse().find((m) => m.role === 'user')?.content ?? '';
+  // Try again re-sends — except after a dropped stream, where it reopens the thread the turn is still running in.
+  const retry = () => {
+    if (dropped && onDropped.current) void onDropped.current();
+    else ask(lastQuestion);
+  };
 
   const share = async () => {
     const lines: string[] = [];
@@ -301,7 +343,7 @@ export function Conversation({
             onEditQuestion={() => dock.current?.setValue(lastQuestion)}
             onFollowup={askAndCloseWatch}
             onReconnect={shell.onConnectKite}
-            onRetry={() => ask(lastQuestion)}
+            onRetry={retry}
             onTrade={(symbol) => onTrade?.({ symbol, from: 'answer', label: questionBefore(i, flat) })}
             onWatch={(sym) => watchFrom(model, sym)}
           />
@@ -322,7 +364,7 @@ export function Conversation({
             onEditQuestion={() => dock.current?.setValue(lastQuestion)}
             onFollowup={askAndCloseWatch}
             onReconnect={shell.onConnectKite}
-            onRetry={() => ask(lastQuestion)}
+            onRetry={retry}
             onTrade={(symbol) => onTrade?.({ symbol, from: 'answer', label: questionBefore(i, flat) })}
             onWatch={(sym) => watchFrom(model, sym)}
           />
@@ -348,11 +390,11 @@ export function Conversation({
         <AnswerMessage
           index={index++}
           key="send-error"
-          model={buildAnswer({ text: '', tools: [], streaming: false, error: agent.error.message })}
+          model={buildAnswer({ text: '', tools: [], streaming: false, error: dropped ? STREAM_DROPPED : agent.error.message })}
           onEditQuestion={() => dock.current?.setValue(lastQuestion)}
           onFollowup={askAndCloseWatch}
           onReconnect={shell.onConnectKite}
-          onRetry={() => ask(lastQuestion)}
+          onRetry={retry}
           onTrade={() => {}}
           onWatch={() => {}}
         />

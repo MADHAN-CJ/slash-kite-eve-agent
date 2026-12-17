@@ -486,6 +486,13 @@ export function buildAnswer(input: {
   };
 }
 
+/**
+ * The browser lost the event stream mid-turn while the server kept answering. Shown in place of the
+ * raw fetch error (Chrome's "network error", Safari's "Load failed"); the chat picks the turn back up
+ * from its thread, so the button under it reopens the thread instead of sending the question again.
+ */
+export const STREAM_DROPPED = 'Connection dropped. The answer is still being prepared.';
+
 /** The one-line status above an answer. */
 export function statusLine(m: AnswerModel): string {
   switch (m.status) {
@@ -501,6 +508,7 @@ export function statusLine(m: AnswerModel): string {
       return m.kiteExpired ? 'Answer interrupted' : 'Stopped';
     case 'error':
       if (m.kiteExpired) return 'Answer interrupted';
+      if (m.error === STREAM_DROPPED) return 'Connection dropped';
       return /timed? ?out|timeout/i.test(m.error ?? '') ? 'Answer timed out' : 'Couldn’t get an answer';
     default:
       if (m.noData) return `No market data found · ${m.rows} candles`;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { type AnswerModel, type RunSource, type RunStep, statusLine } from '@/lib/v2/answer-model';
+import { type AnswerModel, type RunSource, type RunStep, STREAM_DROPPED, statusLine } from '@/lib/v2/answer-model';
 import { ChartPane } from './chart-pane';
 import { Icon } from './icons';
 import { escapeHtml, highlightPython, renderMarkdown } from './markdown';
@@ -327,7 +327,7 @@ export function AnswerMessage({
           <div className="err">
             {footer.message && !/timed? ?out/i.test(footer.message) ? `${footer.message.replace(/\.?$/, '.')} ` : 'Couldn’t get an answer. '}
             <button className="ib" data-a="retry" onClick={onRetry} style={{ padding: '0 12px' }} type="button">
-              Try again
+              {footer.message === STREAM_DROPPED ? 'Pick it back up' : 'Try again'}
             </button>
           </div>
         </div>
