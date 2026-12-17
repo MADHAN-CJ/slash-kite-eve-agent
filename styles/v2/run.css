@@ -66,9 +66,7 @@ body.gated #form0 .in{cursor:not-allowed}
 
 .help,.helpp{display:none!important}
 .fbk{right:16px}
-/* mockup only: room under the input so the state picker doesn't cover the credits bar */
-.dock-wrap{padding-bottom:62px}
-.hero .legal{bottom:62px!important}
+/* The prototype's state picker (.pick) is never rendered in the app, so the dock keeps chat.css's own bottom padding. */
 @keyframes obin{from{opacity:0;transform:translateY(10px)}}
 /* Kite ring on the avatar: how much of today's session is left */
 .av{position:relative}
@@ -268,8 +266,7 @@ body.gated #form0 .in{cursor:not-allowed}
   .pick{left:8px;right:8px;bottom:8px}.pick .lb{display:none}.seg{flex:1;overflow-x:auto}.seg button{flex:1;padding:0 8px;white-space:nowrap}
   .fbk{left:8px;right:8px;width:auto;bottom:54px}
   .toast2{left:50%}
-  .dock-wrap{padding-bottom:104px}
-  .hero .legal{bottom:104px}
+  .dock-wrap .legal,.hero .legal{padding-right:48px}
   .act{flex-wrap:wrap}
 }
 /* thread history still loading (chat-app → Conversation loading): the same status line a run shows */

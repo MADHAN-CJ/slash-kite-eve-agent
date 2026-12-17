@@ -153,7 +153,7 @@
   .ob-copy p{font-size:15px}
   .ob-act{margin-top:20px}.ob-act .kb{display:none}
   .onb .dp,.onb .brk2{display:none}
-  .tour-help .help{right:12px;bottom:100px}.tour-help .helpp{right:12px;bottom:144px}
+  .tour-help .help{right:12px;bottom:12px}.tour-help .helpp{right:12px;bottom:56px}
 }
 @media(max-width:520px){.tick .dl{flex-basis:100%;margin-left:0}.onb .code{font-size:10.5px}.onb .ans{font-size:16px}}
 .tour-help .help{display:grid!important}
