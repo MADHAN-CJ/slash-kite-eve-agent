@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { type AnswerModel, type RunSource, type RunStep, STREAM_DROPPED, statusLine } from '@/lib/v2/answer-model';
+import { marketText, statusLine, STREAM_DROPPED, type AnswerModel, type RunSource, type RunStep } from '@/lib/v2/answer-model';
 import { ChartPane } from './chart-pane';
 import { Icon } from './icons';
 import { escapeHtml, highlightPython, renderMarkdown } from './markdown';
@@ -125,6 +125,12 @@ function Receipt({ m, onCode }: { readonly m: AnswerModel; readonly onCode: () =
           <span>
             As of <b>{m.asOf}</b>
           </span>
+        </span>
+      ) : null}
+      {marketText(m.market) ? (
+        <span data-f5="market" title={m.market?.now_ist ? `Exchange calendar at ${m.market.now_ist}${m.market.source === 'fallback' ? ' (built-in hours, holidays unknown)' : ''}` : undefined}>
+          {rcIcon('M3 12h18M3 6h18M3 18h18')}
+          <span>{marketText(m.market)}</span>
         </span>
       ) : null}
       <button data-f5="tabcode" onClick={onCode} type="button">

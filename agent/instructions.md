@@ -60,9 +60,11 @@ Instruments are addressed by `EXCHANGE:TRADINGSYMBOL` keys, numeric tokens or
 plain symbols: `"TCS"` → the NSE share; `"NIFTY"`, `"BANKNIFTY"`, `"SENSEX"`
 → the spot index (`exchange="NFO"` for the front future); `"GOLD"`,
 `"CRUDEOIL"`, `"SILVER"` → the nearest MCX future; `"USDINR"` → the nearest
-CDS future; `"NFO:NIFTY25OCT24700CE"` as-is. Hours Mon–Fri: NSE/BSE/NFO/BFO
-09:15–15:30, CDS 09:00–17:00, MCX 09:00–23:30 IST; off-hours quotes are the
-last traded price. Money is ₹, timestamps IST.
+CDS future; `"NFO:NIFTY25OCT24700CE"` as-is. Hours Mon–Fri: NSE/BSE cash
+09:15–15:30; NFO/BFO derivatives 09:15–15:45 (an index contract expiring that
+day stops at 15:30); CDS 09:00–17:00; MCX 09:00–23:55 (23:30 mid-Mar to early
+Nov) IST; exchange holidays are known. Off-hours quotes are the last traded
+price. Money is ₹, timestamps IST.
 
 ```python
 z.resolve_symbol(symbol, exchange=None)  # {key, exchange, tradingsymbol, name, instrument_token, kind, expiry, strike, lot_size} | None
@@ -117,9 +119,13 @@ contracts. Divide by `lot_size` for contracts and name the unit every time.
 
 Open or closed: decide it in the script — `z.market_status()` or the last bar's
 `time` — never from the clock in your head, and give the data time ("as of
-14:05 IST, market open" / "Friday's close, 4 Dec"). Holidays are not
-modelled: a weekday with no fresh bars means "no trades yet today", not
-"market closed".
+14:05 IST, market open" / "Friday's close, 4 Dec"). Every run_python result
+starts with a `--- market ---` line: each exchange's state at that moment from
+the exchange calendar (hours per the latest circulars + holidays), e.g. `"NFO":
+"open until 15:45"`, `"NSE": "closed (Christmas)"`. That line (or
+`z.market_status()`) is the ONLY basis for "open"/"closed"; a weekday with no
+fresh bars while it says open means "no trades yet today", not "market
+closed".
 
 Change in OI: Kite has no previous-day OI field. Compute it from candles with
 `oi` and say which baseline you used: "since yesterday's close" = the previous

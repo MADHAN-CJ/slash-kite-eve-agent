@@ -10,15 +10,23 @@ import type { WatcherCard as Card } from '@/lib/v2/answer-model';
  * shows Start / Change it, so it can be finished.
  */
 
+/** Fallback only: the card prefers `card.hours`, which the MCP takes from the exchange calendar (nse.sessions). */
 const HOURS: Record<string, string> = {
   NSE: '09:15 to 15:30',
   BSE: '09:15 to 15:30',
-  NFO: '09:15 to 15:30',
-  BFO: '09:15 to 15:30',
+  NFO: '09:15 to 15:45',
+  BFO: '09:15 to 15:45',
   CDS: '09:00 to 17:00',
   BCD: '09:00 to 17:00',
-  MCX: '09:00 to 23:30',
+  MCX: '09:00 to 23:55',
 };
+
+/** "NFO 09:15-15:45 IST, Mon-Fri" (MCP) → "NFO hours, 09:15 to 15:45". */
+function hoursText(hours: string | null | undefined, market: string): string {
+  const m = hours ? /^(\w+)\s+(\d{2}:\d{2})-(\d{2}:\d{2})/.exec(hours) : null;
+  if (m) return `${m[1]} hours, ${m[2]} to ${m[3]}`;
+  return HOURS[market] ? `${market} hours, ${HOURS[market]}` : '';
+}
 
 function everyText(m: number): string {
   if (m >= 60 && m % 60 === 0) return `${m / 60} hour${m === 60 ? '' : 's'}`;
@@ -88,7 +96,7 @@ export function WatcherConfirmCard({
         <dd>
           Every {everyText(card.everyMinutes)}
           {/candle/i.test(card.label) ? ', at the candle close' : ''}
-          {HOURS[market] ? ` · ${market} hours, ${HOURS[market]}` : ''}
+          {hoursText(card.hours, market) ? ` · ${hoursText(card.hours, market)}` : ''}
         </dd>
         {card.now ? (
           <>
