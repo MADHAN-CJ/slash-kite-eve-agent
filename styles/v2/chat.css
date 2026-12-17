@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 textarea:focus-visible,input:focus-visible{outline:0}
 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-.app{display:grid;grid-template-columns:var(--sw) minmax(0,1fr);height:100svh;transition:grid-template-columns .26s cubic-bezier(.4,0,.2,1)}
+.app{display:grid;grid-template-columns:var(--sw) minmax(0,1fr);height:var(--vvh,100svh);transition:grid-template-columns .26s cubic-bezier(.4,0,.2,1)}
 
 /* ---------- sidebar ---------- */
 .side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;overflow:hidden;z-index:30}
@@ -66,7 +66,7 @@ html.rail .nav{padding:6px 12px}html.rail .nv{justify-content:center;padding:0}
 html.rail .s-bot{flex-direction:column;padding:12px 0 14px;border:0}
 
 /* ---------- main ---------- */
-.main{display:flex;flex-direction:column;min-width:0;height:100svh;position:relative}
+.main{display:flex;flex-direction:column;min-width:0;height:var(--vvh,100svh);position:relative}
 .top{flex:none;height:var(--tb);display:flex;align-items:center;gap:4px;padding:0 12px;border-bottom:1px solid var(--line)}
 .ctitle{margin-left:6px;min-width:0;max-width:min(560px,100%);padding:6px 10px;border-radius:6px;color:var(--ink);font-size:15.5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s}
 .ctitle:hover{background:var(--hover)}

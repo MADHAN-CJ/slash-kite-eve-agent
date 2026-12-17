@@ -4,6 +4,7 @@ import { type ReactNode, type Ref, useCallback, useEffect, useRef, useState } fr
 import { Mark, Word } from './brand';
 import { Composer, type ComposerHandle } from './composer';
 import { useFocusTrap } from './use-focus-trap';
+import { useViewportHeight } from './use-viewport-height';
 import { DepthBand } from './depth-band';
 import { ArrowRight, Icon } from './icons';
 import { setTheme, useTheme } from '@/lib/client/theme';
@@ -391,6 +392,7 @@ export interface ChatShellProps {
 export function ChatShell(p: ChatShellProps) {
   const view = p.view ?? 'chat';
   const theme = useTheme();
+  useViewportHeight();
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
   const [stuck, setStuck] = useState(true);
