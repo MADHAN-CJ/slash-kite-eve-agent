@@ -47,12 +47,21 @@ html.rail .s-top .word{display:none}
 .grp{padding:20px 10px 8px;display:flex;align-items:center;justify-content:space-between;color:var(--mute);font:400 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding-left:20px}
 .sess{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:0 10px;overflow-y:auto;min-height:0}
 .ss{display:flex;align-items:center;height:38px;min-width:0;padding:0 6px 0 10px;border-radius:6px;color:var(--ink);font-size:15px;position:relative}
-.ss:hover,.ss.on{background:var(--hover)}
+.ss.on{background:var(--hover)}
 .ss .t{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 0}
 .ss .x{opacity:0;height:28px;min-width:28px;display:grid;place-items:center;border-radius:8px;color:var(--mute);transition:color .15s,background .15s}
 .ss .x .i{width:16px;height:16px}
-.ss .x:hover{background:var(--hover);color:var(--ink)}
-.ss:hover .x,.ss .x.ask{opacity:1}.ss .x.ask,.ss .x.ask:hover{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
+.ss .x.ask{opacity:1;color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
+/* Hover-reveal only where a real pointer exists: on touch screens iOS applies :hover on the first tap and,
+   because the row's content changes (the trash icon appears), swallows the click — opening a chat took two
+   taps and deleting three. Phones get an always-visible, muted icon; arm-then-confirm remains the guard. */
+@media(hover:hover){
+  .ss:hover{background:var(--hover)}
+  .ss .x:hover{background:var(--hover);color:var(--ink)}
+  .ss:hover .x{opacity:1}
+  .ss .x.ask:hover{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
+}
+@media(hover:none){.ss .x{opacity:.55}.ss.on .x{opacity:.8}}
 .none{padding:6px 20px;color:var(--mute);font-size:14.5px}
 .s-bot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 12px 14px 14px;border-top:1px solid var(--line)}
 .av{width:30px;height:30px;border-radius:6px;background:var(--raised);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);font-size:13px;font-weight:500;flex:none}
