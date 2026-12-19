@@ -22,7 +22,7 @@ const FAQ: readonly [string, string][] = [
   ['Can I disconnect?', 'Yes, any time, from your profile. Your access ends straight away.'],
 ];
 const RING_C = 2 * Math.PI * 42;
-const DONE_CLOSE_MS = 2400;
+const DONE_CLOSE_MS = 1500;
 
 const Kite = () => (
   <svg aria-hidden="true" viewBox="0 0 22 16">
@@ -267,7 +267,7 @@ export function KiteDialog({
   readonly onReportBlocked: () => void;
   readonly onNotNow: () => void;
   readonly onClose: () => void;
-  /** The Done screen has shown for its 2.4 s. */
+  /** The Done screen has shown for its 1.5 s. */
   readonly onDone: () => void;
   readonly onHelp?: () => void;
 }) {
