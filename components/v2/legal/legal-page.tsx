@@ -36,11 +36,14 @@ export function LegalPage({
   title,
   intro,
   sections,
+  lastUpdated = legal.lastUpdated,
 }: {
   readonly path: (typeof PAGES)[number][0];
   readonly title: string;
   readonly intro: ReactNode;
   readonly sections: readonly LegalSection[];
+  /** Set when one page was revised after the others; defaults to the shared date. */
+  readonly lastUpdated?: string;
 }) {
   return (
     <main className="lg2">
@@ -60,7 +63,7 @@ export function LegalPage({
       <article className="legal">
         <h1>{title}</h1>
         <p className="legal-meta">
-          Effective {legal.effectiveDate} · Last updated {legal.lastUpdated}
+          Effective {legal.effectiveDate} · Last updated {lastUpdated}
         </p>
         <div className="legal-intro">{intro}</div>
         <nav aria-label="Contents" className="legal-toc">

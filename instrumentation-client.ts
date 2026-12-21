@@ -73,5 +73,6 @@ if (key) {
     },
   });
   const user = getUser();
-  if (user) posthog.identify(user.id);
+  // Email as a person property only (never the distinct id): names the account in the user report.
+  if (user) posthog.identify(user.id, user.email ? { email: user.email } : undefined);
 }

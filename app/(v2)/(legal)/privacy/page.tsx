@@ -96,9 +96,20 @@ const sections: readonly LegalSection[] = [
             started a chat, or that an assistant reply took a number of steps and cost a number of
             tokens — and the pages you open (without query strings), linked to a random account
             identifier. We send these to PostHog to understand how the Service is used. They never
-            include your email, your messages, the assistant’s answers, your holdings or any other
-            Zerodha data. We do not record your screen or sessions, and we do not capture clicks
-            automatically.
+            include your messages, the assistant’s answers, your holdings or any other Zerodha data.
+            We do not record your screen or sessions, and we do not capture clicks automatically.
+          </li>
+          <li>
+            Your email address, stored in PostHog against that account identifier, so that we can
+            tell which account a usage record belongs to.
+          </li>
+          <li>
+            A topic label for each chat: a category (for example “backtest” or “options analysis”)
+            and one short sentence describing what the chat is about. The label is written by an AI
+            model from Anthropic, the provider that also answers the chat, and only the label is
+            sent to PostHog. It can name an index, stock or commodity you asked about. It is written
+            to leave out quantities you hold, amounts of money and personal details, and it never
+            contains your messages or the assistant’s answers.
           </li>
           <li>
             Error reports: when a page or our servers hit an unexpected error, we send PostHog the
@@ -392,7 +403,7 @@ const sections: readonly LegalSection[] = [
 
 export default function PrivacyPage() {
   return (
-    <LegalPage path="/privacy"
+    <LegalPage lastUpdated={legal.privacyLastUpdated} path="/privacy"
       intro={
         <>
           <p>

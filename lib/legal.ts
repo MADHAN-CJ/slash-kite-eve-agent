@@ -19,6 +19,8 @@ export const legal = {
   openSourceUrl: "https://github.com/MADHAN-CJ/zap-kite-mcp",
   effectiveDate: "22 October 2026",
   lastUpdated: "22 October 2026",
+  /** The Privacy Policy changed after the Terms (PostHog: email + chat topic labels). */
+  privacyLastUpdated: "21 December 2026",
 } as const;
 
 export const legalPlaceholders = Object.entries(legal)

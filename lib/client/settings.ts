@@ -34,7 +34,7 @@ export function getUser(): SessionUser | null {
 export function setSession(token: string, user: SessionUser): void {
   localStorage.setItem(TOKEN_STORAGE, token);
   localStorage.setItem(USER_STORAGE, JSON.stringify(user));
-  identifyUser(user.id);
+  identifyUser(user.id, user.email);
 }
 
 /**
