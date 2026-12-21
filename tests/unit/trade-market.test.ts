@@ -59,6 +59,7 @@ describe('ticket market reads', () => {
       expect(mocks.broker).toHaveBeenCalledWith('user-a');
       expect(mocks.token).toHaveBeenCalledWith('user-a');
       expect(mocks.call.mock.calls[0][0].name).toBe('run_python');
+      expect(mocks.call.mock.calls[0][0].arguments.channel).toBe('kite');
       expect(await res.json()).not.toHaveProperty('token');
     } finally {
       if (before === undefined) delete process.env.AUTH_JWT_SECRET;

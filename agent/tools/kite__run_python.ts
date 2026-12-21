@@ -1,6 +1,7 @@
 import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 import { callKiteTool } from '#lib/mcp/call.js';
+import { KITE_CHANNEL } from '#lib/mcp/channel.js';
 
 /** Direct tool for the Kite MCP's run_python (see agent/lib/mcp/call.ts). */
 export default defineTool({
@@ -15,7 +16,7 @@ export default defineTool({
     timeout_seconds: z.number().int().min(1).max(180).optional().describe('Wall-clock limit (default 60, max 180).'),
   }),
   async execute({ code, timeout_seconds }, ctx) {
-    const args: Record<string, unknown> = { code };
+    const args: Record<string, unknown> = { code, channel: KITE_CHANNEL };
     if (timeout_seconds) args.timeout_seconds = timeout_seconds;
     return callKiteTool(ctx, 'run_python', args, ((timeout_seconds ?? 60) + 20) * 1000);
   },

@@ -3,6 +3,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { eq } from 'drizzle-orm';
 import { db } from '@/agent/lib/db/client';
 import { users } from '@/agent/lib/db/mcp-schema';
+import { KITE_CHANNEL } from '@/agent/lib/mcp/channel';
 import { accessTokenFor, mcpIssuer } from '@/agent/lib/mcp/oauth';
 import { stdoutOf } from '@/components/charts/chart-line';
 
@@ -62,9 +63,9 @@ export interface RunResult {
   isError: boolean;
 }
 
-/** `run_python(code)` → stdout (the `--- stdout ---` block) + the raw tool text. */
+/** `run_python(code)` on the Kite channel → stdout (the `--- stdout ---` block) + the raw tool text. */
 export async function runPython(client: Client, code: string, timeoutSeconds = 60): Promise<RunResult> {
-  const result = await client.callTool({ name: 'run_python', arguments: { code, timeout_seconds: timeoutSeconds } });
+  const result = await client.callTool({ name: 'run_python', arguments: { code, channel: KITE_CHANNEL, timeout_seconds: timeoutSeconds } });
   const raw = textOf(result);
   const isError = Boolean((result as { isError?: boolean }).isError);
   return { stdout: stdoutOf(raw).trim(), raw, isError };

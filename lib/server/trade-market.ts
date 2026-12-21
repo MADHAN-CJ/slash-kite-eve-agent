@@ -1,6 +1,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { z } from 'zod';
+import { KITE_CHANNEL } from '@/agent/lib/mcp/channel';
 import { accessTokenFor, mcpIssuer } from '@/agent/lib/mcp/oauth';
 import { stdoutOf } from '@/components/charts/chart-line';
 import { EXCHANGES } from '@/lib/client/kite-publisher';
@@ -89,7 +90,10 @@ export async function tradeMarket(userId: string, input: z.infer<typeof marketIn
       }),
     );
     const result = await client.callTool(
-      { name: 'run_python', arguments: { code: tradeMarketScript(input), timeout_seconds: 30 } },
+      {
+        name: 'run_python',
+        arguments: { code: tradeMarketScript(input), channel: KITE_CHANNEL, timeout_seconds: 30 },
+      },
       undefined,
       { timeout: 45_000 },
     );

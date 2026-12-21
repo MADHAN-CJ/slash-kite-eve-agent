@@ -2,6 +2,7 @@ import { defineTool } from 'eve/tools';
 // import { always } from 'eve/tools/approval'; // see `approval` below
 import { z } from 'zod';
 import { callKiteTool } from '#lib/mcp/call.js';
+import { KITE_CHANNEL } from '#lib/mcp/channel.js';
 
 /**
  * Creates the watcher at once (user decision 2026-11-30 — replaces plan-v2 D8's
@@ -29,7 +30,12 @@ export default defineTool({
   }),
   // approval: always(), // plan-v2 D8 confirm card — off since 2026-11-30 (starts immediately)
   async execute(input, ctx) {
-    const args: Record<string, unknown> = { symbol: input.symbol, label: input.label, script: input.script };
+    const args: Record<string, unknown> = {
+      symbol: input.symbol,
+      label: input.label,
+      script: input.script,
+      channel: KITE_CHANNEL,
+    };
     if (input.check_every_minutes) args.check_every_minutes = input.check_every_minutes;
     if (input.expires_in_days) args.expires_in_days = input.expires_in_days;
     if (input.market) args.market = input.market;
