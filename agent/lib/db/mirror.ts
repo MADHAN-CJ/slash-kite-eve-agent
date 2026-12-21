@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { db } from './client';
 import { messages, sessionContext, threads, watcherLinks } from './schema';
 import { costForUsage } from './pricing';
 import type { MessagePart, Usage } from './types';
-import { trackServer } from '../analytics';
+import { analyticsEnabled, trackServer } from '../analytics';
+import { MAX_MESSAGES, chatTopicEnabled, classifyChat } from '../chat-topic';
 import { safeErrorMessage } from '../safe-error';
 
 /**
@@ -437,6 +438,36 @@ export async function onTurnEnded(
     `[credits] ${JSON.stringify({ at: new Date().toISOString(), sessionId, turnId, threadId: buf.threadId, steps: buf.steps, ...buf.usage, costUsd: cost?.total ?? null, model: cost?.model ?? null })}`,
   );
   await trackTurn(buf, outcome, cost?.total ?? null, cost?.model ?? null);
+  if (outcome === 'completed') await trackTopic(buf);
+}
+
+/**
+ * PostHog `chat_topic` (user decision 2026-12-21): a category and one model-written line for the
+ * chat so far, re-sent after each turn. Only the label leaves for PostHog, never the messages.
+ * Skipped when analytics or the classifier is off; never throws.
+ */
+async function trackTopic(buf: TurnBuffer): Promise<void> {
+  if (!analyticsEnabled() || !chatTopicEnabled()) return;
+  try {
+    const [row] = await db().select({ userId: threads.userId }).from(threads).where(eq(threads.id, buf.threadId));
+    if (!row?.userId) return;
+    const rows = await db()
+      .select({ content: messages.content })
+      .from(messages)
+      .where(and(eq(messages.threadId, buf.threadId), eq(messages.role, 'user')))
+      .orderBy(desc(messages.turnSequence))
+      .limit(MAX_MESSAGES);
+    const label = await classifyChat(rows.map((r) => r.content).reverse());
+    if (!label) return;
+    await trackServer(row.userId, 'chat_topic', {
+      chat_id: buf.threadId,
+      topic: label.topic,
+      intent_summary: label.intent_summary,
+      turn_number: buf.turnSequence,
+    });
+  } catch (e) {
+    console.warn('[analytics] topic event failed:', safeErrorMessage(e));
+  }
 }
 
 /** PostHog `chat_turn_completed` (go-live 4.2): counts, durations, tool names and cost — no content. */

@@ -1,5 +1,5 @@
 import { PostHog } from 'posthog-node';
-import type { AnalyticsEvent, AnalyticsEvents } from './analytics-events';
+import type { AnalyticsEvent, AnalyticsEvents, PersonProperties } from './analytics-events';
 import { safeErrorMessage, sanitizedError } from './safe-error';
 
 /**
@@ -31,16 +31,27 @@ function client(): PostHog | null {
   return globalForPosthog.__slashPosthog;
 }
 
+/** True when server-side analytics is configured (callers skip work that only feeds PostHog). */
+export function analyticsEnabled(): boolean {
+  return client() !== null;
+}
+
 export async function trackServer<E extends AnalyticsEvent>(
   userId: string | null | undefined,
   event: E,
   properties: AnalyticsEvents[E],
+  /** Person properties to set alongside the event (`$set`), e.g. the email at login. */
+  person?: PersonProperties,
 ): Promise<void> {
   const ph = client();
   if (!ph || !userId) return;
   try {
     await Promise.race([
-      ph.captureImmediate({ distinctId: userId, event, properties: { ...properties, source: 'server' } }),
+      ph.captureImmediate({
+        distinctId: userId,
+        event,
+        properties: { ...properties, source: 'server', ...(person ? { $set: person } : {}) },
+      }),
       new Promise((resolve) => setTimeout(resolve, CAPTURE_TIMEOUT_MS)),
     ]);
   } catch (e) {

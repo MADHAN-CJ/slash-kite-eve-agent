@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     }
     const user = await verifyOtp(body.email, body.code);
     const token = await signSessionJwt({ userId: user.userId, email: user.email });
-    after(() => trackServer(user.userId, user.isNewAccount ? 'signed_up' : 'logged_in', {}));
+    after(() => trackServer(user.userId, user.isNewAccount ? 'signed_up' : 'logged_in', {}, { email: user.email }));
     return Response.json({ token, isNewAccount: user.isNewAccount, user: { id: user.userId, email: user.email } });
   } catch (e) {
     return errorResponse(e, req);

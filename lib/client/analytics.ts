@@ -14,9 +14,18 @@ export function track<E extends AnalyticsEvent>(event: E, properties: AnalyticsE
   if (ready()) posthog.capture(event, properties);
 }
 
-/** Link this browser to our internal user id (never the email). */
-export function identifyUser(userId: string): void {
-  if (ready() && posthog.get_distinct_id() !== userId) posthog.identify(userId);
+/** Person properties already sent from this page load, so a re-identify does not repeat them. */
+let emailSentFor: string | null = null;
+
+/**
+ * Link this browser to our internal user id. The email is never the distinct id; it is set as a
+ * person property (user decision 2026-12-21) so the PostHog user report can name the account.
+ */
+export function identifyUser(userId: string, email?: string): void {
+  if (!ready()) return;
+  const person = email && emailSentFor !== userId ? { email } : undefined;
+  if (posthog.get_distinct_id() !== userId || person) posthog.identify(userId, person);
+  if (person) emailSentFor = userId;
 }
 
 /**

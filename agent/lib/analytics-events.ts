@@ -5,7 +5,30 @@
  * Rules (user decisions 2026-11-30): explicit events only — no autocapture, no session replay;
  * distinct id = our internal user UUID, never the email. Properties are counts, enums and
  * durations ONLY: never message text, tickers, holdings, amounts, emails or Kite ids.
+ *
+ * Two exceptions (user decision 2026-12-21, so the user-activity report needs no database):
+ * the account email is a PERSON property (`PersonProperties`, never an event property or the
+ * distinct id), and `chat_topic` carries a model-written category + one-line intent for a chat
+ * (see chat-topic.ts: never the message itself, never holdings, quantities or amounts).
  */
+export const CHAT_TOPICS = [
+  'options_analysis',
+  'backtest',
+  'portfolio',
+  'technicals',
+  'screening',
+  'market_data',
+  'alerts',
+  'exploring',
+  'other',
+] as const;
+export type ChatTopic = (typeof CHAT_TOPICS)[number];
+
+/** PostHog person properties (`$set`): the only place the email goes. */
+export interface PersonProperties {
+  email?: string;
+}
+
 export interface AnalyticsEvents {
   /** Browser, anonymous until login: the user asked for a login code. */
   login_code_requested: { existing_account: boolean };
@@ -46,6 +69,11 @@ export interface AnalyticsEvents {
     cost_usd: number | null;
     model: string | null;
   };
+  /**
+   * Agent: what a chat is about, re-sent after every turn (the latest per `chat_id` wins).
+   * `chat_id` is our internal thread UUID; `intent_summary` is one model-written line.
+   */
+  chat_topic: { chat_id: string; topic: ChatTopic; intent_summary: string; turn_number: number; backfilled?: boolean };
   /** Server: pause / resume / cancel from the watchers screen. */
   watcher_updated: { action: 'pause' | 'resume' | 'cancel' };
   /** Browser: the Trade-on-Kite ticket was opened. */
