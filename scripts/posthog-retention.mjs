@@ -25,13 +25,15 @@ try {
     throw new Error('Project does not match NEXT_PUBLIC_POSTHOG_KEY; no keys are printed.');
   }
   const state = await get('events_retention/');
+  // A project-level setting overrides the organization default.
+  const effective = state.project_retention_months ?? state.retention_months;
   console.log(JSON.stringify({ project, projectName: projectInfo.name,
     retentionMonths: state.retention_months, projectOverrideMonths: state.project_retention_months,
     allowedMonths: state.retention_months_choices, nextDeletionOn: state.next_deletion_on,
     nextDeletionBefore: state.next_deletion_before, nextMonthlyCleanupOn: state.next_monthly_cleanup_on,
-    matchesPolicy: state.retention_months === 12,
+    effectiveMonths: effective, matchesPolicy: effective === 12,
   }, null, 2));
-  if (state.retention_months !== 12) process.exitCode = 2;
+  if (effective !== 12) process.exitCode = 2;
 } catch (error) {
   // Do not print response bodies, credentials or request headers.
   console.error(error instanceof Error && /^(PostHog returned HTTP|Project does not match)/.test(error.message)
