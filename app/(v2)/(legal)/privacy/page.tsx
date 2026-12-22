@@ -238,9 +238,9 @@ const sections: readonly LegalSection[] = [
           </li>
           <li>
             <strong>Service providers that host and operate the Service</strong>, acting on our
-            instructions under contract: Neon (database hosting, Singapore), Vercel (website and
-            account application hosting, United States), DigitalOcean (connector and watcher
-            servers, Bangalore, India), Resend (email delivery, United States), and PostHog (product
+            instructions under contract: DigitalOcean (database hosting, Singapore; connector and
+            watcher servers, Bangalore, India), Vercel (website and account application hosting,
+            United States), Resend (email delivery, United States), and PostHog (product
             analytics and error reports, United States).
           </li>
           <li>
