@@ -238,7 +238,7 @@ const sections: readonly LegalSection[] = [
           </li>
           <li>
             <strong>Service providers that host and operate the Service</strong>, acting on our
-            instructions under contract: DigitalOcean (database hosting, Singapore; connector and
+            instructions under contract: DigitalOcean (database hosting and connector and
             watcher servers, Bangalore, India), Vercel (website and account application hosting,
             United States), Resend (email delivery, United States), and PostHog (product
             analytics and error reports, United States).
@@ -261,9 +261,9 @@ const sections: readonly LegalSection[] = [
     title: "Where your data is stored",
     body: (
       <p>
-        Account, connection and watcher records are stored in a database in Singapore. The connector
-        and watcher servers that run programs and hold the encrypted session token in memory are in
-        Bangalore, India. The website and account application are served from the United States and
+        Account, connection, watcher and web-chat records are stored in a database in Bangalore,
+        India. The connector and watcher servers that run programs and hold the encrypted session
+        token in memory are also in Bangalore. The website and account application are served from the United States and
         from edge locations near you. Emails are sent from the United States. Web-application chats
         are processed by Anthropic, web-search queries by Tavily and analytics by PostHog, all in
         the United States. By using the Service
