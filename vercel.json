@@ -3,6 +3,10 @@
   "framework": "nextjs",
   "crons": [
     {
+      "path": "/api/ops/retention",
+      "schedule": "15 2 * * *"
+    },
+    {
       "path": "/api/notifications/run",
       "schedule": "30 2 * * *"
     },

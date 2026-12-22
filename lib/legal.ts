@@ -20,7 +20,7 @@ export const legal = {
   effectiveDate: "22 October 2026",
   lastUpdated: "22 October 2026",
   /** The Privacy Policy changed after the Terms (PostHog: email + chat topic labels). */
-  privacyLastUpdated: "21 December 2026",
+  privacyLastUpdated: "22 December 2026",
 } as const;
 
 export const legalPlaceholders = Object.entries(legal)

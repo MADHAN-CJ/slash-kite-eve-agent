@@ -10,6 +10,10 @@ const P = ({ children }: { readonly children: string }) => (
   <span className="placeholder">{children}</span>
 );
 
+// Keep public wording aligned with activation of the daily cleanup job.
+export const dynamic = 'force-dynamic';
+const contentCleanupEnabled = () => process.env.RETENTION_CLEANUP_ENABLED === 'true';
+
 const sections: readonly LegalSection[] = [
   {
     id: "scope",
@@ -72,6 +76,14 @@ const sections: readonly LegalSection[] = [
             and one-way hashes of the access and refresh tokens we issue to it.
           </li>
         </ul>
+        <h3>Chats in our web application</h3>
+        <p>
+          When you chat on our website, we store your messages, assistant replies, titles and tool
+          activity in our application database so you can reopen conversations. Replies and tool
+          results may include your connected account data. The agent runtime also holds workflow
+          state used to continue conversations. This differs from the external AI connector, whose
+          printed results are returned to the AI provider as described above.
+        </p>
         <h3>Watchers</h3>
         <ul>
           <li>
@@ -86,7 +98,8 @@ const sections: readonly LegalSection[] = [
             the Service, kept for up to 30 days for security and troubleshooting.
           </li>
           <li>
-            Email delivery metadata (address, subject, delivery status) held by our email provider.
+            Email content and delivery metadata (address, subject, delivery status) held by Resend,
+            and notification content and delivery records held in our application database.
           </li>
         </ul>
         <h3>Product analytics</h3>
@@ -151,6 +164,11 @@ const sections: readonly LegalSection[] = [
                 <td>Your consent, given when you log in to Zerodha through the Service</td>
               </tr>
               <tr>
+                <td>Answering chats in our web application</td>
+                <td>Messages, replies, tool results, web-search queries</td>
+                <td>Performance of our agreement with you</td>
+              </tr>
+              <tr>
                 <td>Running the programs your AI assistant sends</td>
                 <td>Programs, workspace files, connector tokens</td>
                 <td>Performance of our agreement with you</td>
@@ -169,6 +187,15 @@ const sections: readonly LegalSection[] = [
                 <td>Preventing abuse and keeping the Service available</td>
                 <td>Server logs, request counts</td>
                 <td>Legitimate interest; legal obligation</td>
+              </tr>
+              <tr>
+                <td>Understanding usage and improving product reliability, beyond answering your requests</td>
+                <td>PostHog usage events, account identifier and email, chat-topic labels, sanitized error reports</td>
+                <td>
+                  Our legitimate interest in understanding how the Service is used and fixing
+                  faults. This processing is not needed to answer your requests; you may object
+                  to it or request erasure by contacting us
+                </td>
               </tr>
             </tbody>
           </table>
@@ -194,6 +221,20 @@ const sections: readonly LegalSection[] = [
             conversation with that provider. This can include positions, holdings, funds, order
             history and market data. We do not control how your AI Provider stores or uses it;
             review its policy and settings.
+          </li>
+          <li>
+            <strong>Anthropic, for chats in our web application.</strong> When you chat on our
+            website, your messages, the conversation so far and the results of the tools the
+            assistant runs are sent to Anthropic (United States), whose AI model writes the
+            replies and the chat-topic labels. This can include positions, holdings, funds, order
+            history and market data from your connected account. Anthropic processes this as our
+            service provider under its commercial terms.
+          </li>
+          <li>
+            <strong>Tavily, for web search in our web application.</strong> When the assistant
+            looks up news or background on the web, the search query it writes is sent to Tavily
+            (United States). A query can name a stock, index or topic you asked about. We do not
+            send Tavily your email, account identifier or Zerodha data.
           </li>
           <li>
             <strong>Service providers that host and operate the Service</strong>, acting on our
@@ -223,7 +264,9 @@ const sections: readonly LegalSection[] = [
         Account, connection and watcher records are stored in a database in Singapore. The connector
         and watcher servers that run programs and hold the encrypted session token in memory are in
         Bangalore, India. The website and account application are served from the United States and
-        from edge locations near you. Emails are sent from the United States. By using the Service
+        from edge locations near you. Emails are sent from the United States. Web-application chats
+        are processed by Anthropic, web-search queries by Tavily and analytics by PostHog, all in
+        the United States. By using the Service
         you consent to this processing outside India, which we carry out under contracts that
         require our providers to protect your data.
       </p>
@@ -244,7 +287,7 @@ const sections: readonly LegalSection[] = [
           <tbody>
             <tr>
               <td>Account (email)</td>
-              <td>Until you ask us to delete your account, or 12 months after your last sign-in</td>
+              <td>While your account exists; deletion requests are handled within 30 days. We do not currently automatically delete inactive accounts.</td>
             </tr>
             <tr>
               <td>Sign-in code hashes</td>
@@ -255,6 +298,14 @@ const sections: readonly LegalSection[] = [
               <td>
                 Replaced on each login; erased when you disconnect, when Zerodha reports the session
                 ended, or when your account is deleted
+              </td>
+            </tr>
+            <tr>
+              <td>Zerodha client ID and display name</td>
+              <td>
+                While your account exists, including after you disconnect, so the account page can
+                show which Zerodha account was linked. Erased when your account is deleted or on
+                an erasure request.
               </td>
             </tr>
             <tr>
@@ -272,6 +323,14 @@ const sections: readonly LegalSection[] = [
               </td>
             </tr>
             <tr>
+              <td>Connector registration (assistant name and redirect addresses)</td>
+              <td>
+                Kept while the connector may still be used; it is not removed automatically when
+                its tokens expire. It identifies the AI assistant application, not you, and holds
+                no account data. We remove it on request.
+              </td>
+            </tr>
+            <tr>
               <td>Watchers and alert history</td>
               <td>
                 Until you cancel the watcher and we purge finished watchers, or account deletion
@@ -280,6 +339,45 @@ const sections: readonly LegalSection[] = [
             <tr>
               <td>Server logs</td>
               <td>Up to 30 days</td>
+            </tr>
+            <tr>
+              <td>PostHog usage events, chat-topic labels and error reports</td>
+              <td>
+                12-month event retention on the Free plan. Expired events are removed through
+                PostHog’s monthly cleanup, rather than immediately at expiry; physical deletion
+                can take up to about two additional months. Person profiles follow the separate
+                rule below.
+              </td>
+            </tr>
+            <tr>
+              <td>PostHog person profiles (account identifier and email)</td>
+              <td>
+                Until your account is deleted or you request erasure. We handle requests within
+                30 days and request deletion of the profile and associated events. Event expiry
+                alone does not delete a profile.
+              </td>
+            </tr>
+            <tr>
+              <td>Web-app conversation history</td>
+              <td>
+                Until you delete the conversation or your account. Deleting a conversation hides
+                it immediately. <ChatCleanupRetention /> The runtime’s workflow state is a
+                separate copy; contact us to request erasure of all copies rather than only hiding
+                a conversation.
+              </td>
+            </tr>
+            <tr>
+              <td>Transactional email content and delivery logs at Resend</td>
+              <td>
+                30 days on Resend’s standard Free, Pro and Scale plans. This covers sent emails,
+                not support inbox conversations. For an earlier erasure request we contact Resend
+                where provider assistance is required.
+              </td>
+            </tr>
+            <tr>
+              <td>Notification content in our application database</td>
+              <td><MailCleanupRetention /> Minimal scheduling and delivery records remain while
+                needed to prevent duplicate notifications, until account deletion or an erasure request.</td>
             </tr>
           </tbody>
         </table>
@@ -347,10 +445,26 @@ const sections: readonly LegalSection[] = [
           </li>
           <li>
             <strong>Delete your account:</strong> email <P>{legal.privacyEmail}</P> from your
-            account email. We delete your account, connection, watchers and workspace within 30 days
+            account email. We handle erasure of your account, connection, watchers, workspace,
+            web-chat records and associated analytics profiles and events within 30 days,
+            subject to records we must retain by law,
             and confirm by email.
           </li>
+          <li>
+            <strong>Analytics questions or erasure:</strong> email <P>{legal.privacyEmail}</P>.
+            There is currently no in-app analytics opt-out switch. Hiding a chat does not itself
+            delete its previously collected analytics events or topic labels. Erasure removes
+            previously collected records; later use of the Service can create new analytics records.
+          </li>
         </ul>
+        <p>
+          Deletion from active systems does not immediately remove existing disaster-recovery
+          backups. Those copies expire on the provider’s backup schedule and are not used for
+          ordinary product access. PostHog describes about two weeks for event backups and about
+          12 months for its application-data backups; Resend describes seven days. Other hosting
+          backups follow their configured recovery windows. We apply erasure requests again if
+          affected data is restored.
+        </p>
       </>
     ),
   },
@@ -401,16 +515,30 @@ const sections: readonly LegalSection[] = [
   },
 ];
 
+function ChatCleanupRetention() {
+  return contentCleanupEnabled()
+    ? <>The copy of the conversation content in our application database is scrubbed by a daily job after 30 days (normally within 31 days); a minimal deleted-session marker remains to prevent reopening it.</>
+    : <>Automatic physical cleanup of hidden conversations is not yet enabled; the content remains until we process an erasure request or account deletion.</>;
+}
+
+function MailCleanupRetention() {
+  return contentCleanupEnabled()
+    ? <>Email bodies, charts and content payloads are scrubbed by a daily job 30 days after the later of the notification’s expiry or send time (normally within 31 days). </>
+    : <>Automatic content expiry is not yet enabled; these records remain until we process an erasure request or account deletion. </>;
+}
+
 export default function PrivacyPage() {
   return (
     <LegalPage lastUpdated={legal.privacyLastUpdated} path="/privacy"
       intro={
         <>
           <p>
-            In short: we keep your email, an encrypted Zerodha session token, and the watchers your
-            AI sets up. Programs your AI sends are kept for a day; what they print goes back to your
-            AI, not into our database. We never see your Zerodha password. We do not sell data or
-            run ads. You can disconnect, cancel watchers or delete your account whenever you like.
+            We keep account and connection details, watchers and, when you use our web app, your
+            conversations. We also use PostHog for product analytics and error reports, including
+            your account email and short chat-topic labels. Analytics events have 12-month
+            retention on the Free plan, with a later provider cleanup; profiles require separate
+            deletion. We never see your Zerodha password, sell personal data or use it for ads.
+            You can contact us to request erasure.
           </p>
           <p>The full policy below is what actually applies.</p>
         </>
