@@ -21,7 +21,7 @@ import { otpEmail } from './notifications/otp';
  * the MCP's deploy script makes); any other address there is ignored.
  */
 
-export const REVIEWER_LOGIN_EMAIL = 'test@slash.markets';
+export const REVIEWER_LOGIN_EMAIL = 'mcp-review@theaicompany.org';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_COOLDOWN_MS = Number(process.env.OTP_COOLDOWN_SECONDS ?? 30) * 1000;

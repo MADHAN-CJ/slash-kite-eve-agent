@@ -23,11 +23,11 @@ describe('fixed-code login', () => {
   it('accepts only the reviewer address in production', () => {
     const production = { NODE_ENV: 'production', DEV_LOGIN_CODE: '123456' };
     expect(devLogin(env({ ...production, DEV_LOGIN_EMAIL: REVIEWER_LOGIN_EMAIL }))).toEqual({
-      email: 'test@slash.markets',
+      email: 'mcp-review@theaicompany.org',
       code: '123456',
     });
-    expect(devLogin(env({ ...production, DEV_LOGIN_EMAIL: 'someone@slash.markets' }))).toBeNull();
-    expect(devLogin(env({ ...production, DEV_LOGIN_EMAIL: 'test@slash.markets.evil.example' }))).toBeNull();
+    expect(devLogin(env({ ...production, DEV_LOGIN_EMAIL: 'mcp-review@theaicompany.org.evil.example' }))).toBeNull();
+    expect(devLogin(env({ ...production, DEV_LOGIN_EMAIL: 'test@slash.markets' }))).toBeNull();
     expect(devLogin(env({ NODE_ENV: 'production', DEV_LOGIN_EMAIL: REVIEWER_LOGIN_EMAIL }))).toBeNull();
   });
 });
