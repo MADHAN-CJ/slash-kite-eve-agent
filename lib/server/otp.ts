@@ -15,9 +15,13 @@ import { otpEmail } from './notifications/otp';
  * exactly as the MCP hashes them, and a verified login upserts the MCP's
  * `users` row — logging in here IS logging in to the MCP (plan D15). Without a
  * RESEND_API_KEY the code is logged to the server console (dev only).
- * Dev login: when DEV_LOGIN_EMAIL + DEV_LOGIN_CODE are set (and NODE_ENV is
- * not production) that address accepts that fixed code and is never emailed.
+ * Dev login: when DEV_LOGIN_EMAIL + DEV_LOGIN_CODE are set that address accepts
+ * that fixed code and is never emailed. In production this works for the
+ * directory reviewers' account only (REVIEWER_LOGIN_EMAIL, the same exception
+ * the MCP's deploy script makes); any other address there is ignored.
  */
+
+export const REVIEWER_LOGIN_EMAIL = 'test@slash.markets';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_COOLDOWN_MS = Number(process.env.OTP_COOLDOWN_SECONDS ?? 30) * 1000;
@@ -31,11 +35,12 @@ const OTP_MAX_ATTEMPTS = Math.max(1, Number(process.env.OTP_MAX_ATTEMPTS ?? 5));
 const OTP_ATTEMPT_PENALTY_S = OTP_TTL_MS / 1000 / OTP_MAX_ATTEMPTS;
 const OTP_MAX_PER_HOUR = Math.max(1, Number(process.env.OTP_MAX_PER_HOUR ?? 5));
 
-function devLogin(): { email: string; code: string } | null {
-  if (process.env.NODE_ENV === 'production') return null;
-  const email = process.env.DEV_LOGIN_EMAIL?.trim().toLowerCase();
-  const code = process.env.DEV_LOGIN_CODE?.trim();
-  return email && code ? { email, code } : null;
+export function devLogin(env: NodeJS.ProcessEnv = process.env): { email: string; code: string } | null {
+  const email = env.DEV_LOGIN_EMAIL?.trim().toLowerCase();
+  const code = env.DEV_LOGIN_CODE?.trim();
+  if (!email || !code) return null;
+  if (env.NODE_ENV === 'production' && email !== REVIEWER_LOGIN_EMAIL) return null;
+  return { email, code };
 }
 
 const normalize = (email: string) => email.trim().toLowerCase();
