@@ -48,9 +48,10 @@ export function LegalPage({
   return (
     <main className="lg2">
       <header className="lg2-top">
-        <Link aria-label={`${legal.productName} home`} className="lg2-home" href="/">
+        {/* A plain link: the sign-in page has its own stylesheet, so it needs a full page load. */}
+        <a aria-label={`${legal.productName} home`} className="lg2-home" href="/">
           <Word />
-        </Link>
+        </a>
         <nav aria-label="Legal pages">
           {PAGES.map(([href, label]) => (
             <Link aria-current={href === path ? 'page' : undefined} href={href} key={href}>

@@ -134,7 +134,7 @@ export function AccountLab({ state }: { readonly state: string }) {
           toast('Kite disconnected. Chat and watchers are paused.', 3200);
         }}
         onSignOut={() => {
-          window.location.href = '/lab/homepage?s=open';
+          window.location.href = '/lab/signup?s=email&mode=signin';
         }}
       />
     </>

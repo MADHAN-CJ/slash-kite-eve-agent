@@ -29,7 +29,10 @@ interface RawFlow {
 const order = read<Order>(join(HERO, 'ux', 'flows.json'));
 const sourceCommit = execFileSync('git', ['-C', HERO, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
 
-const flows = order.flows.map((id) => {
+/** Built elsewhere: the homepage is slash-dashboard's (slash.markets), not this app's. */
+const NOT_OURS = new Set(['homepage']);
+
+const flows = order.flows.filter((id) => !NOT_OURS.has(id)).map((id) => {
   const f = read<RawFlow>(join(HERO, 'ux', 'flows', id, 'flow.json'));
   return {
     id: f.id,

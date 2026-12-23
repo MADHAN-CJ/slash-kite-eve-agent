@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import '@/styles/v2/tokens.css';
 import { THEME_BOOT } from '@/lib/v2/theme-boot';
-import { HOME_BOOT } from '@/lib/v2/home-boot';
+import { AUTH_BOOT } from '@/lib/v2/auth/boot';
 
 /**
  * Root layout of the v2 UI (plan-v2-ui). It is a SEPARATE root from `(v1)`:
@@ -23,8 +23,8 @@ export default function V2RootLayout({ children }: { readonly children: ReactNod
   return (
     <html data-theme="dark" lang="en" suppressHydrationWarning>
       <head>
-        {/* Before first paint, as the prototype's boot.js does: restore the collapsed sidebar, on /chat the theme, and on / send a signed-in visitor to the chat. */}
-        <script dangerouslySetInnerHTML={{ __html: RAIL_BOOT + THEME_BOOT + HOME_BOOT }} />
+        {/* Before first paint, as the prototype's boot.js does: restore the collapsed sidebar, on /chat the theme, and on the sign-in pages send a signed-in visitor to the chat. */}
+        <script dangerouslySetInnerHTML={{ __html: RAIL_BOOT + THEME_BOOT + AUTH_BOOT }} />
       </head>
       <body>{children}</body>
     </html>

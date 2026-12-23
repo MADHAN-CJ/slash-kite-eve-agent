@@ -1,70 +1,10 @@
 {
-  "sourceCommit": "f8652c0",
+  "sourceCommit": "956274f",
   "flows": [
-    {
-      "id": "homepage",
-      "title": "Homepage",
-      "summary": "The /markets homepage: depth book hero, sample answers, the Split sections, and the nav per state (signed out, waitlist, signed in). Sign up opens the sheet.",
-      "shell": "home",
-      "default": "open",
-      "group": "Before the app",
-      "states": [
-        {
-          "id": "open",
-          "label": "Signed out",
-          "note": "The final homepage. Sign up and Sign in open the sheet.",
-          "screenshot": true
-        },
-        {
-          "id": "wait",
-          "label": "Waitlist",
-          "note": "Sign up becomes Join waitlist.",
-          "screenshot": true
-        },
-        {
-          "id": "in",
-          "label": "Signed in",
-          "note": "Nav shows Open chat; a Continue strip.",
-          "screenshot": true
-        }
-      ],
-      "exits": [
-        {
-          "on": "Start the tour → after a new sign-up",
-          "to": "tour",
-          "state": "new"
-        },
-        {
-          "on": "Start the tour → after a new sign-up with a homepage question",
-          "to": "tour",
-          "state": "q"
-        },
-        {
-          "on": "Open chat → after a returning sign-in, or when signed in",
-          "to": "ask",
-          "state": "empty"
-        },
-        {
-          "on": "Watching card when signed in",
-          "to": "watchers",
-          "state": "active"
-        }
-      ],
-      "events": [
-        {
-          "name": "sheet-open",
-          "when": "The sign-up sheet opened"
-        },
-        {
-          "name": "signed-in",
-          "when": "The code was right; the sheet shows the next step"
-        }
-      ]
-    },
     {
       "id": "signup",
       "title": "Sign up",
-      "summary": "The email and six-digit code sheet, including send, recovery and returning-account states. The demo code changes after resend.",
+      "summary": "The sign-up and login page: a split page in the homepage v2 look (the email and six-digit code form on the left, benefits or Welcome back with ASCII art on the right), including send, recovery and returning-account states. The demo code changes after resend.",
       "shell": "home",
       "default": "email",
       "group": "Before the app",
@@ -72,7 +12,7 @@
         {
           "id": "email",
           "label": "Email",
-          "note": "Make an account, email field.",
+          "note": "Make an account, email field. ?mode=signin shows the login version.",
           "screenshot": true
         },
         {
@@ -96,7 +36,7 @@
         {
           "id": "code",
           "label": "Code sent",
-          "note": "Six boxes, a still of the email. 417302 works.",
+          "note": "Masked address, an inbox card showing the email (with a provider accent for big providers), six boxes with an autofill hint, an Open mail button, resend timer. 000000 works (shown in a small dev note).",
           "screenshot": true
         },
         {
@@ -144,17 +84,17 @@
       ],
       "exits": [
         {
-          "on": "Start the tour → (new account)",
+          "on": "Moves on to the tour by itself (new account)",
           "to": "tour",
           "state": "new"
         },
         {
-          "on": "Open chat → (returning)",
+          "on": "Moves on to the chat by itself (returning)",
           "to": "ask",
           "state": "empty"
         },
         {
-          "on": "Open chat with a waiting question",
+          "on": "Moves on to the chat with a waiting question",
           "to": "ask",
           "state": "draft"
         }
@@ -309,6 +249,12 @@
       "default": "empty",
       "group": "In the app",
       "states": [
+        {
+          "id": "new",
+          "label": "Blank slate",
+          "note": "A fresh start for the app page in the homepage v2 look. Only the question box so far.",
+          "screenshot": true
+        },
         {
           "id": "empty",
           "label": "Empty",

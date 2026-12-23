@@ -1,0 +1,338 @@
+/* auth.css: the sign-in and sign-up pages. Ported from markets-hero ux/flows/signup/flow.css (minus its review drawer and developer note). */
+/* signup v2: the look of homepage v2. White page, Timeless Sans, thin #EBEBEB rails with rounded joins (r = 16), black pill buttons.
+   Form on the left, what you get on the right. Colours come from the colour guide: ink #0A0A0A, body #5C5C5C, quiet #6F6F6F,
+   up #14693A, down #B3282F, focus ring Ask blue #2F6BE5. No Light/Dark switch: this page is white only. */
+:root{--bg:#fff;--ink:#0A0A0A;--body:#5C5C5C;--quiet:#6F6F6F;--line:#EBEBEB;--field:#8A8A8A;--field-hover:#5C5C5C;--soft:#F5F5F5;--ask:#2F6BE5;--alert:#E5642A;--up:#14693A;--down:#B3282F;--ring:rgba(47,107,229,.18);--frame:calc(100% - 24px);--jr:16px;--lw:40%}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--body);font-family:TS,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+
+/* the frame: one block that runs rail to rail with a divider down the middle. The logo is top left of the form side, the Sign in pill top right of the info side. */
+.toplink{position:absolute;top:calc(var(--tt) - 5.5px);right:var(--px);z-index:4;margin:0;font:400 14px/23px TS,system-ui,sans-serif;color:var(--body)}
+.toplink{display:flex;align-items:center;gap:10px}
+.toplink a{display:inline-flex;align-items:center;height:34px;padding:0 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-weight:500;text-decoration:none}
+.toplink a:hover{border-color:var(--field)}
+.grid{position:relative;width:var(--frame);margin:12px auto 0;display:grid;grid-template-columns:var(--lw) minmax(0,1fr);min-height:calc(100vh - 24px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+/* rails and the four rounded corners: the ring is 1px #EBEBEB, white outside the curve, transparent inside */
+.grid::before{content:"";position:absolute;inset:-1px 0;z-index:3;pointer-events:none;
+  background:
+    radial-gradient(circle at 100% 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 0 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 100% 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 100% 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 0 100%/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 100% 100%/var(--jr) var(--jr) no-repeat,
+    linear-gradient(var(--line),var(--line)) 0 0/1px 100% no-repeat,
+    linear-gradient(var(--line),var(--line)) 100% 0/1px 100% no-repeat}
+/* the divider: a straight line with a curve on each side where it meets the top and bottom lines */
+.grid::after{content:"";position:absolute;left:var(--lw);top:0;bottom:0;z-index:3;width:calc(var(--jr) * 2);margin-left:calc(var(--jr) * -1);pointer-events:none;
+  background:
+    radial-gradient(circle at 0 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 0 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 100% 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 100% 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 0 100%/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 100% 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 100% 100%/var(--jr) var(--jr) no-repeat,
+    linear-gradient(var(--line),var(--line)) calc(var(--jr) - .5px) var(--jr)/1px calc(100% - var(--jr) * 2) no-repeat}
+.logo{position:absolute;top:var(--tt);left:var(--px);height:23px;width:auto}
+.side-form{--px:clamp(20px,2.8vw,40px);--tt:calc(var(--px) + 5.5px);position:relative;display:flex;align-items:stretch;justify-content:center;padding:max(120px,30vh) clamp(24px,5vw,72px) var(--px);min-width:0}   /* the form is pinned to a fixed height, not centred, so it never shifts when an error line opens or the step changes */
+.side-info{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:24px;padding:clamp(32px,6vw,72px) clamp(24px,5vw,72px);min-width:0}
+
+.title,.side-info h2,.form h1{margin:0;padding-bottom:.08em;font:500 clamp(34px,3.8vw,52px)/1.04 TS,system-ui,sans-serif;letter-spacing:-.04em;background:linear-gradient(100deg,#292929 30%,#77777f);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}   /* the homepage v2 title style */
+.side-info h2{max-width:15ch}
+.qcard{max-width:38ch;border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px;display:grid;gap:4px}
+.qcard small{font:500 12px/1.2 TS,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--quiet)}
+.qcard span{color:var(--ink);font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+
+/* the form: plain on white, no card */
+.form{width:min(420px,100%);display:flex;flex-direction:column;gap:0}
+.form.form.form>*+*{margin-top:16px}   /* spacing by margin, not grid gap, so a hidden error line can take no room at all */
+.form>*{min-width:0}  /* grid items may shrink, so a long one-line preview cannot widen the page */
+.form h1:focus{outline:0}
+.pill-mail{display:inline-block;max-width:100%;margin-left:4px;padding:3px 12px;border:1px solid var(--line);border-radius:999px;background:var(--soft,#F5F5F5);color:var(--ink);font-weight:500;line-height:1;word-break:break-all;vertical-align:baseline}
+.form .sub,.form p{margin:0;font-size:16px;line-height:1.5;color:var(--body)}
+.fld{width:100%;height:52px;padding:0 22px;border:1px solid var(--field);border-radius:999px;background:#fff;color:var(--ink);font:400 16px TS,system-ui,sans-serif}
+.fld::placeholder{color:var(--quiet);opacity:1}
+.fld:hover{border-color:var(--field-hover)}
+.fld:focus{outline:0;border-color:var(--ask);box-shadow:0 0 0 4px var(--ring)}
+.fld[aria-invalid=true]{border-color:var(--down)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:500 16px TS,system-ui,sans-serif;letter-spacing:-.01em;text-decoration:none;cursor:pointer}
+.btn:hover{background:#1A1A1A}
+.btn:disabled{background:var(--line);color:var(--quiet);cursor:default}
+.btn:focus-visible,a:focus-visible,.link:focus-visible{outline:2px solid var(--ask);outline-offset:3px}
+.err-line,.form .err-line,.err{color:var(--down);font-size:14px;line-height:20px;max-height:48px;overflow:hidden;transition:max-height .28s cubic-bezier(.2,.7,.2,1),opacity .28s,margin-top .28s cubic-bezier(.2,.7,.2,1)}
+/* an error line that is not showing takes no room, so it slides open instead of making the button jump */
+.form.form.form>.err-line[hidden],.form.form.form>.err:empty{display:block;max-height:0;opacity:0;margin-top:0;visibility:hidden}
+.spinner{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fineprint,.form .fineprint{font-size:14px;line-height:1.5;color:var(--quiet);text-wrap:balance}
+.form a{color:var(--ink)}
+.form a.btn{color:#fff;text-decoration:none}  /* the button's own colour must win over the link colour */
+.form a.btn.ghost{color:var(--ink)}
+
+/* phone: one column, the form first. The joins and the divider are hidden. */
+@media(max-width:860px){
+  .side-info{position:relative}   /* relative, so the rings canvas covers only the right-side block and not the form above it */
+  .side-form{--px:16px;padding-top:84px}
+  .form.form.form>.in-wrap{margin-top:32px}
+  .toplink span{display:none}
+  .side-form{flex-direction:column;align-items:flex-start;justify-content:flex-start}
+  .grid{grid-template-columns:minmax(0,1fr);min-height:0;margin-top:0;border-top:0;border-bottom:0}
+  .grid::before,.grid::after{display:none}
+  .side-form{padding-bottom:32px;padding-left:16px;padding-right:16px}
+  .side-info{padding:8px 16px 32px;gap:16px}
+  .side-info h2{font-size:clamp(28px,8vw,36px)}
+}
+
+/* code step */
+.status{color:var(--ink)}
+.codes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.codes input{width:100%;min-width:0;height:60px;padding:0;border:1px solid var(--field);border-radius:14px;background:#fff;color:var(--ink);text-align:center;font:500 24px TS,system-ui,sans-serif}
+.codes input:hover{border-color:var(--field-hover)}
+.codes input:focus{outline:0;border-color:var(--ask);box-shadow:0 0 0 4px var(--ring)}
+.codes input:disabled{opacity:.5}
+.codes.bad input{border-color:var(--down)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--field-hover);background:#fff}
+.links2{display:flex;justify-content:space-between;gap:12px}
+.link{padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+.link:disabled{color:var(--quiet);text-decoration:none;cursor:default}
+
+/* signed in */
+
+
+
+
+
+/* error lines: a small alert icon before the text */
+.err-line::before,.err:not(:empty)::before{content:"";display:inline-block;width:16px;height:16px;margin:-2px 8px 0 0;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M8%201a7%207%200%201%200%200%2014A7%207%200%200%200%208%201Zm-.75%203.5h1.5v4.25h-1.5V4.5Zm.75%207.5a.9.9%200%201%201%200-1.8.9.9%200%200%201%200%201.8Z%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M8%201a7%207%200%201%200%200%2014A7%207%200%200%200%208%201Zm-.75%203.5h1.5v4.25h-1.5V4.5Zm.75%207.5a.9.9%200%201%201%200-1.8.9.9%200%200%201%200%201.8Z%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+
+/* the email as it will look in the inbox, at the bottom of the form; the provider's colour is only an edge and a dot */
+.in-wrap{min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:#fff}   /* the column may shrink, so the one-line preview cannot widen the page */
+.form .in-cap{font-size:14px;color:var(--ink)}
+.in-img{flex:none;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;padding:20px;background:#fff;border-bottom:1px solid var(--line);position:relative;overflow:hidden}   /* a small mock of the mail app: its name, two faint rows, and our email */
+.in-body{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}
+.in-body .in-cap{flex:1;min-width:0}
+.in-body .btn{flex:none;width:auto;height:44px;padding:0 20px}
+.inbox{display:flex;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left}
+.in-t{min-width:0;flex:1}
+.in-r{display:flex;gap:8px;align-items:baseline;font-size:14px;color:var(--ink)}
+.in-r b{font-weight:500}
+.in-r em{margin-left:auto;font-style:normal;font-size:14px;color:var(--quiet)}
+.in-s{margin-top:2px;font-size:14px;color:var(--ink)}
+.in-s b{font:500 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+.in-p{margin-top:2px;font-size:14px;color:var(--quiet);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the inbox card sits at the bottom of the panel, away from the form */
+.form.form.form>.in-wrap{margin-top:auto}
+.links2{margin-bottom:24px}
+.in-img .in-p{display:none}   /* keep the strip short: sender and subject are enough to recognise the email */
+.inbox .av{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;background:#C0399B}   /* Build magenta behind a white logomark */
+.inbox .av img{display:block;height:20px;width:auto;filter:invert(1)}
+
+/* the card: the animated ASCII art from the Shape ASCII tool sits behind the email, which drops in like a new message */
+.in-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.in-img .inbox{position:relative;box-shadow:0 8px 24px rgba(10,10,10,.08)}
+@media(prefers-reduced-motion:no-preference){
+  .in-wrap{animation:in-rise .5s cubic-bezier(.2,.7,.2,1) both}
+  .in-img .inbox{animation:in-drop .7s cubic-bezier(.2,.8,.2,1) .45s both}
+  .in-body{animation:in-fade .5s ease .9s both}
+}
+@keyframes in-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes in-drop{from{opacity:0;transform:translateY(-26px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes in-fade{from{opacity:0}to{opacity:1}}
+@media(max-width:420px){.in-body{flex-direction:column;align-items:stretch}.in-body .btn{width:100%}}
+
+/* notices: a check for "sent", an info mark for "already has an account" */
+.status,.notice{font-size:14px;line-height:20px;color:var(--body)}
+.status::before,.notice::before{content:"";display:inline-block;width:16px;height:16px;margin:-2px 8px 0 0;vertical-align:middle;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M8%201a7%207%200%201%200%200%2014A7%207%200%200%200%208%201Zm3.2%204.9-3.9%204.4a.75.75%200%200%201-1.1.03L4.4%208.5l1.05-1.05%201.25%201.25%203.4-3.85%201.1.05Z%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M8%201a7%207%200%201%200%200%2014A7%207%200%200%200%208%201Zm3.2%204.9-3.9%204.4a.75.75%200%200%201-1.1.03L4.4%208.5l1.05-1.05%201.25%201.25%203.4-3.85%201.1.05Z%27%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+.status::before{color:var(--up);background:var(--up)}
+.notice::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M8%201a7%207%200%201%200%200%2014A7%207%200%200%200%208%201Zm-.75%206h1.5v4.5h-1.5V7Zm.75-2.9a.9.9%200%201%201%200%201.8.9.9%200%200%201%200-1.8Z%27%2F%3E%3C%2Fsvg%3E");mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20fill%3D%27black%27%20d%3D%27M8%201a7%207%200%201%200%200%2014A7%207%200%200%200%208%201Zm-.75%206h1.5v4.5h-1.5V7Zm.75-2.9a.9.9%200%201%201%200%201.8.9.9%200%200%201%200-1.8Z%27%2F%3E%3C%2Fsvg%3E");background:var(--ask)}
+
+/* the animated pattern fills the right panel behind the content, and fades out under the heading so the text stays clear */
+.side-info{align-items:center;justify-content:center;text-align:center}
+.side-info h2{max-width:16ch}
+.side-info>.bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}   /* the blooming flower (bloom.js) */
+.side-info>:not(.bg){position:relative;z-index:1}
+
+/* signed in: the two panels stay. The left side shows the tick, the title and the bar; the right side is a faint field of floating chips. */
+.tick{width:56px;height:56px;margin-bottom:4px;fill:none;stroke:var(--up);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tick circle{stroke-opacity:.22}
+.go-bar{height:3px;width:min(240px,100%);margin-top:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.go-bar i{display:block;height:100%;width:100%;transform-origin:left;background:linear-gradient(90deg,#2F6BE5,#E5642A,#C0399B)}
+@media(prefers-reduced-motion:no-preference){
+  .tick circle{stroke-dasharray:132;stroke-dashoffset:132;animation:tk-draw .45s cubic-bezier(.3,.7,.2,1) .1s forwards}
+  .tick path{stroke-dasharray:40;stroke-dashoffset:40;animation:tk-draw .3s ease-out .45s forwards}
+  .go-bar i{transform:scaleX(0);animation:go-fill 2.4s linear .2s forwards}
+}
+@keyframes tk-draw{to{stroke-dashoffset:0}}
+@keyframes go-fill{to{transform:none}}
+@media(max-width:860px){.side-info.is-chips{display:none}}
+
+/* the chips field (chips.js) */
+.side-info.is-chips{--sky:#2F6BE5;--pf:color-mix(in srgb,#2F6BE5 2.5%,#fff);padding:0;background:var(--pf)}
+@keyframes chips-in{from{opacity:0}}
+.side-info>.in-chips{position:absolute;inset:0;z-index:0;overflow:hidden;isolation:isolate;pointer-events:none}
+.in-chips::before,.in-chips::after{content:"";position:absolute;left:0;right:0;z-index:6;pointer-events:none}
+.in-chips::before{top:0;height:120px;background:linear-gradient(var(--pf),transparent)}
+.in-chips::after{bottom:0;height:70px;background:linear-gradient(transparent,var(--pf))}
+.in-chips canvas.sl{position:absolute;inset:0;width:100%;height:100%}
+.in-chips .chip{position:absolute;left:0;top:0;z-index:1;display:inline-flex;align-items:baseline;gap:8px;padding:8px 14px;border-radius:999px;box-sizing:border-box;background:#fff;border:1px solid color-mix(in srgb,var(--sky) 22%,#fff);box-shadow:0 6px 18px -8px color-mix(in srgb,var(--sky) 40%,transparent);font:400 13px/1 TS,system-ui,sans-serif;color:var(--ink);white-space:nowrap;will-change:transform;scale:var(--s,1);transition:opacity .6s ease,scale .6s cubic-bezier(.4,0,.2,1),background .35s ease,border-color .35s ease}
+.in-chips .chip b{font-weight:500}
+.in-chips .chip span{color:var(--body)}
+.in-chips .chip i{font-style:normal;font-size:12px;color:var(--sky)}
+.in-chips .chip.dn i{color:var(--quiet)}
+.in-chips .chip.gone{scale:calc(var(--s,1)*.2)}
+.in-chips .chip.hit{background:color-mix(in srgb,var(--sky) 14%,#fff);border-color:var(--sky)}
+.in-chips .chip .more{display:none}
+.side-info.is-chips>:not(.in-chips){pointer-events:none;animation:info-out .45s ease forwards}
+@keyframes info-out{to{opacity:0;visibility:hidden}}
+
+/* signed in: the left content is centred, like the tour that follows */
+.side-form{transition:padding .5s ease}
+.side-form.is-in{align-items:center;padding-top:var(--px)}
+
+/* the carried question: a strip along the bottom, as in the tour. The divider stops on its top line and curves into it. */
+.qdock{--qh:72px;position:absolute;z-index:4;left:1px;right:1px;bottom:0;height:var(--qh);display:flex;align-items:center;gap:16px;padding:12px 24px;border-top:1px solid var(--line);border-radius:0 0 15px 15px;background:var(--soft);font-family:TS,system-ui,sans-serif}
+.qdock .qi2{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,#2F6BE5 12%,transparent);color:#2F6BE5}
+.qdock .qi2 svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.qdock .ql{flex:none;font:500 13px/1 TS,system-ui,sans-serif;color:#2F6BE5}
+.qdock .qt{flex:1;min-width:0;font:500 18px/1.3 TS,system-ui,sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qdock .qtick{flex:none;display:flex;align-items:center;gap:8px;padding-left:16px;border-left:1px solid var(--line)}
+.qdock .qtick .mono{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;font:600 13px TS,system-ui,sans-serif;font-style:normal}
+.qdock .qtick b{font:500 14px/1.2 TS,system-ui,sans-serif;color:var(--ink)}
+.qdock .qtick .px{font-size:16px}
+.qdock .qtick .chg{padding:2px 7px;border-radius:999px;font:500 12px/1.3 TS,system-ui,sans-serif}
+.qdock .qtick .chg.up{background:color-mix(in srgb,var(--up) 12%,transparent);color:var(--up)}
+.qdock .qtick .chg.dn{background:color-mix(in srgb,var(--down) 12%,transparent);color:var(--down)}
+.qdock .qst{flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--body);font:500 13px/1 TS,system-ui,sans-serif}
+.qdock .qst svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.grid.has-q::after{bottom:72px}
+.grid.has-q .side-form{padding-bottom:calc(var(--px) + 72px)}
+.grid.has-q .side-info{padding-bottom:calc(clamp(32px,6vw,72px) + 72px)}
+.grid.has-q .side-info>.in-chips{bottom:72px}
+@media(max-width:860px){
+  .qdock{position:fixed;z-index:5;left:0;right:0;border-radius:16px 16px 0 0;height:auto;flex-wrap:wrap;gap:8px 12px;padding:12px 16px}
+  .qdock .qt{flex-basis:100%;order:3;white-space:normal;font-size:16px}
+  .qdock .qtick{display:none}.qdock .qst{margin-left:auto}
+  .grid.has-q .side-form{padding-bottom:190px}
+}
+/* the joins where the strip's top line meets the frame's side lines: a curve on each side, like the divider's */
+.qdock::before,.qdock::after{content:"";position:absolute;top:calc(var(--jr) * -1);width:var(--jr);height:var(--jr);pointer-events:none}
+.qdock::before{left:-.5px;background:radial-gradient(circle at 100% 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px))}
+.qdock::after{right:-.5px;background:radial-gradient(circle at 0 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px))}
+@media(max-width:860px){.qdock::before,.qdock::after{display:none}}
+
+/* the colour that grows from the centre when the example changes (pixfill.js); under the rings, behind everything */
+.side-info>.pxbg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.side-info>.bg{z-index:0}
+.side-info.is-chips>.pxbg{display:none}
+
+.side-info{transition:background .7s ease}
+
+.grid.leaving #form,.grid.leaving .in-chips{opacity:0;transition:opacity .3s ease}
+
+/* phone: the signed-in screen keeps room under the logo (its tick sat on top of it), and the right panel's pattern no longer runs behind the heading */
+@media(max-width:860px){
+  .side-form.is-in{padding-top:92px}
+}
+@media(max-width:860px){
+  .side-info>.bg{opacity:.4}
+}
+
+/* phone: no right panel (sign up screens on phones are just the form) */
+@media(max-width:860px){
+  .side-info{display:none}
+  .grid.has-q .side-form{padding-bottom:190px}
+}
+/* phone: the form sits in the middle of the screen, top to bottom (the logo stays pinned at the top) */
+@media(max-width:860px){
+  /* the page is exactly the visible screen height (dvh follows the address bar), so it does not scroll, but the browser's pull-to-refresh still works */
+  .grid{height:100vh;height:100dvh;min-height:0;margin-top:0}
+  .side-form,.side-form.is-in{height:100%;min-height:0;overflow:visible;box-sizing:border-box;justify-content:center;align-items:flex-start;padding-top:84px;padding-bottom:84px}
+  .form.form.form>.in-wrap{margin-top:24px}
+  .grid.has-q .side-form{padding-bottom:190px}
+}
+/* phone: the email sits on its own row under "We sent a 6-digit code to", flush left; a very long address wraps inside the box */
+@media(max-width:860px){
+  .pill-mail{display:block;width:fit-content;max-width:100%;margin:8px 0;padding:8px 14px;border-radius:14px;line-height:1.3;overflow-wrap:anywhere}
+}
+/* phone: a compact inbox card, pinned to the bottom of the screen; the form is centred in the space above it */
+@media(max-width:860px){
+  .side-form:has(.in-wrap){padding-bottom:16px}
+  .form:has(.in-wrap){flex:1}
+  .form:has(.in-wrap)>:first-child{margin-top:auto}
+  .form:has(.in-wrap)>.links2{margin-bottom:auto}
+  .form.form.form>.in-wrap{margin-top:auto;border-radius:16px}
+  .in-img{padding:12px}
+  .in-body{gap:10px;padding:10px 14px}
+  .form .in-cap{font-size:13px;line-height:1.3}
+  .in-body .btn{height:38px;padding:0 14px;font-size:14px;white-space:nowrap}
+}
+/* phone: the signed-in screen is centred and uses the full width */
+@media(max-width:860px){
+  .side-form.is-in{align-items:stretch}
+  .side-form.is-in .form{align-items:center;text-align:center;width:100%}
+  .side-form.is-in .tick{width:72px;height:72px;margin-bottom:12px}
+  .side-form.is-in .pill-mail{margin:10px auto}
+  .side-form.is-in .go-bar{width:100%;margin-top:20px}
+}
+
+/* PHONE RAILS: same frame as the homepage. Two rails 8px from the edges, a top and a bottom line with rounded corners, and one line under the logo row that joins the rails with a curve above and below (r = 16). */
+@media(max-width:860px){
+  .grid{--ly:80px;width:auto;margin:8px 8px;height:calc(100vh - 16px);height:calc(100dvh - 16px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .grid::before{display:block}
+  .side-form,.side-form.is-in{--px:24px;padding-left:24px;padding-right:24px}
+  .side-form,.side-form.is-in{padding-top:calc(var(--ly) + 40px)}
+  .grid::after{display:block;content:"";position:absolute;left:0;right:0;top:calc(var(--ly) - var(--jr));width:auto;height:calc(var(--jr) * 2 + 1px);margin:0;z-index:3;pointer-events:none;
+    background:
+      linear-gradient(var(--line),var(--line)) 0 0/1px 100% no-repeat,
+      linear-gradient(var(--line),var(--line)) 100% 0/1px 100% no-repeat,
+      linear-gradient(var(--line),var(--line)) calc(var(--jr) - 1px) var(--jr)/calc(100% - var(--jr) * 2 + 2px) 1px no-repeat,
+      radial-gradient(circle at 100% 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 1px 0/var(--jr) var(--jr) no-repeat,
+      radial-gradient(circle at 100% 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 1px calc(var(--jr) + 1px)/var(--jr) var(--jr) no-repeat,
+      radial-gradient(circle at 0 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) calc(100% - 1px) 0/var(--jr) var(--jr) no-repeat,
+      radial-gradient(circle at 0 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) calc(100% - 1px) calc(var(--jr) + 1px)/var(--jr) var(--jr) no-repeat}
+}
+
+/* PHONE: a line under "resend / use a different email", above the inbox card. It runs rail to rail and joins each rail with a curve above and below (r = 16). */
+@media(max-width:860px){
+  .form:has(.in-wrap)::after{content:"";order:1;flex:none;margin:12px -24px 0;height:calc(var(--jr) * 2 + 1px);
+    background:
+      linear-gradient(var(--line),var(--line)) 0 0/1px 100% no-repeat,
+      linear-gradient(var(--line),var(--line)) 100% 0/1px 100% no-repeat,
+      linear-gradient(var(--line),var(--line)) calc(var(--jr) - 1px) var(--jr)/calc(100% - var(--jr) * 2 + 2px) 1px no-repeat,
+      radial-gradient(circle at 100% 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 1px 0/var(--jr) var(--jr) no-repeat,
+      radial-gradient(circle at 100% 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 1px calc(var(--jr) + 1px)/var(--jr) var(--jr) no-repeat,
+      radial-gradient(circle at 0 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) calc(100% - 1px) 0/var(--jr) var(--jr) no-repeat,
+      radial-gradient(circle at 0 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) calc(100% - 1px) calc(var(--jr) + 1px)/var(--jr) var(--jr) no-repeat}
+  .form.form.form>.in-wrap{order:2;margin-top:0;margin-bottom:auto}
+  .form:has(.in-wrap)>.links2{margin-bottom:0}
+}
+@media(max-width:860px) and (max-height:700px){
+  .side-form,.side-form.is-in{padding-top:calc(var(--ly) + 20px)}
+  .form:has(.in-wrap)::after{margin-top:0}
+}
+
+/* the code step: the email is bold text in one sentence, not a pill. "Enter the code below." is gone; the boxes say it. */
+.pill-mail.em-b,.side-form .pill-mail.em-b{display:inline;width:auto;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font-weight:500;word-break:normal;overflow-wrap:break-word}
+.form .notice{margin-top:0}
+.side-form.is-in .pill-mail.em-b{margin:0}
+
+/* PHONE: logo and Sign in centred between the top line and the header line (48.5px from the screen top) */
+@media(max-width:860px){
+  .logo{top:calc(var(--tt) - 2px);overflow:visible}
+  .toplink{top:calc(var(--tt) - 7px)}
+}
+
+/* PHONE: the question is a chip next to the top-right link. Tap it for the question and what happens to it. The bottom strip steps aside. */
+.qchip,.qpop{display:none}
+@media(max-width:860px){
+  .qdock{display:none!important}
+  .grid.has-q .side-form,.grid.has-q .side-info{padding-bottom:var(--px)}
+  .grid.has-q::after{bottom:auto}
+  .qchip{display:inline-flex;position:absolute;z-index:9;top:calc(var(--tt) - 7px);align-items:center;gap:6px;height:34px;padding:0 13px 0 11px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #DCDCDC;font:500 14px/1 TS,system-ui,sans-serif;color:#0A0A0A;border:0;cursor:pointer}
+  .qchip svg{width:16px;height:16px;fill:none;stroke:#2F6BE5;stroke-width:1.5;stroke-linejoin:round}
+  .qchip[aria-expanded="true"]{box-shadow:inset 0 0 0 1.5px #2F6BE5}
+  .qpop:not([hidden]){display:grid;gap:10px;position:absolute;z-index:30;left:24px;right:24px;top:calc(var(--ly,80px) + 10px);padding:16px 18px 18px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #E2E2E2,0 14px 40px rgba(0,0,0,.14);text-align:left}
+  .qph{display:flex;align-items:center;gap:8px;font:500 14px/20px TS,system-ui,sans-serif;color:#2F6BE5}
+  .qph svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+  .qpt{font:500 18px/26px TS,system-ui,sans-serif;color:#0A0A0A;letter-spacing:-.2px}
+  .qpc{padding-top:10px;border-top:1px solid #EAEAEA;font:400 14px/21px TS,system-ui,sans-serif;color:#6F6F6F}
+}
+@media(max-width:380px){.qchip span{display:none}.qchip{padding:0 11px}}

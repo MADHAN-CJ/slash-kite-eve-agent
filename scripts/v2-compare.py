@@ -46,6 +46,8 @@ SEED = ("let s=42;const __R=()=>((s=(s*16807)%2147483647)/2147483647);const __RA
         # Next/React dev internals draw a few randoms at module evaluation; they must not shift our seeded sequence.
         "Math.random=()=>{const c=(new Error().stack||'').split('\\n')[2]||'';return /_next_dist_|next-devtools/.test(c)?__RAW():__R()};")
 STILL = "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}nextjs-portal{display:none!important}"
+# Left out of the app on purpose: the prototype's developer code note and the made-up quote beside a carried question.
+STILL += ".devnote,.qtick{display:none!important}"
 
 
 def shoot(browser, project, url, path, clear=False):

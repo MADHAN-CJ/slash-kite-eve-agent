@@ -21,6 +21,7 @@ import { TradeDialog } from './trade-dialog';
 import type { TradeContext } from '@/lib/v2/trade';
 import { prefillFromParams } from '@/lib/client/kite-publisher';
 import { type OnboardingState, type TourMarket, tourStarters } from '@/lib/v2/tour';
+import { SIGN_IN, signInUrl } from '@/lib/v2/auth/routes';
 import { Tour } from '@/components/v2/tour/tour';
 import { TourHelp } from '@/components/v2/tour/tour-help';
 import { TourQuestion } from '@/components/v2/tour/tour-demo';
@@ -65,7 +66,7 @@ export function ChatApp({ connectorUrl }: { readonly connectorUrl: string }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!isLoggedIn()) {
-      window.location.replace(`/?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      window.location.replace(signInUrl(window.location.pathname + window.location.search));
       return;
     }
     setReady(true);
@@ -181,13 +182,13 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
 
   const signOut = useCallback(() => {
     setSigningOut(true);
-    void logout().finally(() => window.location.replace('/'));
+    void logout().finally(() => window.location.replace(SIGN_IN));
   }, []);
   const onSessionLost = useCallback((e: unknown) => {
     if (e instanceof SessionExpiredError) {
       clearSession();
       const returnTo = loginReturn.current;
-      window.location.replace(returnTo.includes('trade=') ? `/?returnTo=${encodeURIComponent(returnTo)}` : '/');
+      window.location.replace(signInUrl(returnTo.includes('trade=') ? returnTo : null));
       return true;
     }
     return false;
