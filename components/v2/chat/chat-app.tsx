@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type BrokerStatus, consumeKiteReturn, disconnectBroker, getBrokerStatus, SessionExpiredError } from '@/lib/client/broker';
-import { authHeaders, clearSession, getUser, isLoggedIn, logout } from '@/lib/client/settings';
+import { authHeaders, clearSession, getUser, isLoggedIn, logout, syncSignedInCookies } from '@/lib/client/settings';
 import { deleteThread, getThread, listThreads, renameThread, type ThreadDetail, type ThreadSummary } from '@/lib/client/threads-api';
 import { listWatches, mutateWatch, type WatchSummary } from '@/lib/client/watches';
 import { toW8, type W8 } from '@/lib/v2/watcher-view';
@@ -65,6 +65,7 @@ function authOf(b: BrokerStatus | null): ShellAuth {
 export function ChatApp({ connectorUrl }: { readonly connectorUrl: string }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    syncSignedInCookies();
     if (!isLoggedIn()) {
       window.location.replace(signInUrl(window.location.pathname + window.location.search));
       return;

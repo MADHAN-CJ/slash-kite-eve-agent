@@ -7,6 +7,7 @@
  */
 
 import { identifyUser, resetAnalytics, track } from './analytics';
+import { writeSignedInCookies } from './signed-in-cookie';
 
 export const TOKEN_STORAGE = 'slash_kite.token';
 const USER_STORAGE = 'slash_kite.user';
@@ -34,6 +35,7 @@ export function getUser(): SessionUser | null {
 export function setSession(token: string, user: SessionUser): void {
   localStorage.setItem(TOKEN_STORAGE, token);
   localStorage.setItem(USER_STORAGE, JSON.stringify(user));
+  writeSignedInCookies({ token, email: user.email });
   identifyUser(user.id, user.email);
 }
 
@@ -55,7 +57,14 @@ export async function logout(): Promise<void> {
 export function clearSession(): void {
   localStorage.removeItem(TOKEN_STORAGE);
   localStorage.removeItem(USER_STORAGE);
+  writeSignedInCookies(null);
   resetAnalytics();
+}
+
+/** Sessions from before the homepage cookie existed get it when the app opens; without a session it is removed. */
+export function syncSignedInCookies(): void {
+  const token = getToken();
+  writeSignedInCookies(token ? { token, email: getUser()?.email ?? '' } : null);
 }
 
 export function isLoggedIn(): boolean {
