@@ -119,12 +119,15 @@ with sync_playwright() as p:
     # a starter behind the gate saves the question and opens the dialog
     page.click("#ex button >> nth=1")
     page.wait_for_selector("#kv.is-on", timeout=10_000)
-    check("tapping a starter opens the dialog with the question saved", page.locator("#kv .qcard").count() == 1 and "Reliance" in page.locator("#kv .qcard span").last.text_content())
+    check("tapping a starter opens the dialog with the question saved", "Reliance" in page.locator("#qdock .qt").text_content() and page.locator("#qdock .qst").text_content() == "runs after Kite")
     check("the preview plays the three steps", page.locator("#pv .c4fr.is-on").count() == 1)
     page.click("#ksafe")
-    check("Is it safe? opens the FAQ with the first answer open", page.locator(".c4faq details[open]").count() == 1 and "password" in page.locator(".c4faq details[open] p").text_content())
+    check("Is it safe? opens the FAQ with the first answer open", page.locator(".c4q.is-on").count() == 1 and "password" in page.locator(".c4q.is-on p").text_content())
+    page.click(".c4q button >> nth=1")
+    check("another question opens its answer and its picture", "place, change or cancel" in page.locator(".c4q.is-on p").text_content() and page.locator("#ka .bu-ticket").count() == 1)
     page.click("#kbk")
-    check("back returns to How connecting works", page.locator("#ka h3").text_content() == "How connecting works")
+    check("Back returns to Connect Kite", page.locator("#ks h2").text_content() == "Connect Kite")
+    check("Not now does not promise delayed prices the app does not have", page.locator("#klater").text_content() == "Not now")
 
     # the real pop-up login
     with page.expect_popup(timeout=15_000) as pop:
@@ -132,11 +135,11 @@ with sync_playwright() as p:
     popup = pop.value
     page.wait_for_selector("#wct", timeout=10_000)
     check("Log in with Kite opens a pop-up and the dialog waits with a countdown", page.locator("#wct").text_content().startswith("4:5") or page.locator("#wct").text_content() == "5:00")
-    check("step 1 done, step 2 running", page.locator(".c4steps .is-ok").count() == 1 and page.locator(".c4steps .is-now").count() == 1)
+    check("step 1 done, step 2 running", page.locator("#pvp .is-ok").count() == 1 and page.locator("#pvp .is-on").count() == 1)
     popup.wait_for_event("close", timeout=30_000)
     check("the pop-up closed itself after the callback", popup.is_closed())
-    page.wait_for_selector(".c4big.is-ok", timeout=15_000)
-    check("this tab shows Kite connected with all three steps ticked", page.locator(".c4steps .is-ok").count() == 3 and "Running your question now" in page.locator(".c4keep").text_content())
+    page.wait_for_selector(".c4win", timeout=15_000)
+    check("this tab shows Kite connected with all three steps ticked", page.locator("#pvp .is-ok").count() == 3 and "Running your question now" in page.locator("#ks .c4st").text_content() and "Reliance" in page.locator(".bu-next").text_content())
     page.wait_for_function("!document.querySelector('#kv').classList.contains('is-on')", timeout=10_000)
     check("the dialog hands over to the chat", page.locator("#app").get_attribute("data-auth") == "kite" and page.locator("#form0 .in, #form1 .in").first.get_attribute("readonly") is None)
     check("the mint strip shows the session end", "Kite connected until 6:00 AM" in page.locator("#kok").text_content() and "read-only" in page.locator("#kok").text_content())
@@ -159,9 +162,9 @@ with sync_playwright() as p:
     popup = pop.value
     page.wait_for_selector("#wct", timeout=10_000)
     popup.close()
-    page.wait_for_selector(".c4big.is-bad", timeout=15_000)
-    check("closing Kite's window early shows Kite didn't connect", "didn't connect" in page.locator("#ka h3").text_content() and "Nothing was shared" in page.locator(".c4err").text_content())
-    check("step 2 marked Login not finished", "Login not finished" in page.locator(".c4steps .is-bad").text_content())
+    page.wait_for_selector("#ks .c4how", timeout=15_000)
+    check("closing Kite's window early shows Kite didn't connect", "window closed" in page.locator("#ks h2").text_content() and "Nothing was shared" in page.locator(".c4lk").text_content())
+    check("step 2 is marked as the one that failed", "Log in on Kite" in page.locator("#pvp .is-bad").text_content())
     page.click("#kc")
     page.wait_for_function("!document.querySelector('#kv').classList.contains('is-on')", timeout=5_000)
     check("Not now closes the dialog and the gate stays", page.locator("#form0 .in, #form1 .in").first.get_attribute("readonly") is not None)

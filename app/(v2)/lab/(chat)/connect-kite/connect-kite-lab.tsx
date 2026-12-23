@@ -129,7 +129,7 @@ export function ConnectKiteLab({ state }: { readonly state: string }) {
         waitingQuestion={pending}
       />
       <KiteDialog
-        kiteUntil={kiteUntil}
+        delayedData
         mode={kite.mode as KiteMode}
         onBack={() => dispatch({ type: 'back' })}
         onCancel={() => {

@@ -1,6 +1,7 @@
-/* kite.css: the Connect Kite dialog and the next-morning states — markets-hero ux/flows/connect-kite/flow.css
-   then ux/flows/morning/flow.css, copied as they are. One ring only: the morning file's solid box-shadow ring on
-   the avatar is left out (the conic arc from run.css shows time left; its dashed 'ended' outline stays). */
+/* kite.css: the Connect Kite page and the next-morning states. markets-hero ux/flows/connect-kite/flow.css (white
+   redesign), then ux/flows/morning/flow.css, copied as they are (without the mockup's own review controls). One ring
+   only: the morning file's solid box-shadow ring on the avatar is left out (the conic arc from run.css shows time
+   left; its dashed 'ended' outline stays). */
 /* connect-kite: Connect Kite. Styles for this flow only. */
 /* ===== flow 04 v2: connect Kite, checkout style (summary left, action right) ===== */
 #astate{display:none}
@@ -35,36 +36,6 @@ body.gated #form0 .in{cursor:not-allowed}
 .helpp button:hover{background:var(--hover);color:var(--ink)}
 .helpp button.rp{color:var(--sky)}
 
-/* mockup chrome: state picker + feedback */
-.pick{position:fixed;left:calc(var(--sw) + 16px);bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;padding:6px;border-radius:6px;border:1px solid var(--line2);background:rgba(15,17,20,.92);backdrop-filter:blur(14px);box-shadow:0 10px 24px rgba(0,0,0,.45);font-size:12.5px}
-.pick .lb{font:400 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:0 4px 0 6px}
-.seg{display:flex;gap:2px;background:color-mix(in srgb,#0F1114 86%,#fff);border-radius:4px;padding:2px}
-.seg button{height:26px;padding:0 10px;border-radius:3px;color:var(--body);font-size:12.5px;white-space:nowrap}
-.seg button.on{background:color-mix(in srgb,#0F1114 76%,#fff);color:var(--ink)}
-.fbk{position:fixed;right:64px;bottom:16px;z-index:60;width:340px;border-radius:6px;border:1px solid var(--line2);background:rgba(15,17,20,.96);backdrop-filter:blur(14px);box-shadow:0 10px 24px rgba(0,0,0,.45);font-size:13px}
-.fbk .hd{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}
-.fbk .hd b{font-weight:500;color:var(--ink);font-size:13px}
-.fbk .hd .n{font:400 10.5px var(--mono);color:var(--mute)}
-.fbk .hd .chev{margin-left:auto;width:14px;height:14px;color:var(--mute);transition:transform .2s var(--ease)}
-.fbk.open .hd .chev{transform:rotate(180deg)}
-.fbk .bd{display:none;padding:0 10px 10px;gap:8px}
-.fbk.open .bd{display:grid}
-.fbk small{font:400 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.fbk small b{color:var(--sky);font-weight:400}
-.fbk textarea{width:100%;min-height:74px;resize:vertical;border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,#0F1114 91%,#fff);color:var(--ink);font:400 13.5px/1.45 var(--sans);padding:7px 9px}
-.fbk textarea::placeholder{color:var(--mute)}
-.fbk .tg{display:flex;gap:4px}
-.fbk .tg button{height:22px;padding:0 8px;border-radius:4px;border:1px solid var(--line);color:var(--mute);font:400 10.5px var(--mono)}
-.fbk .tg button.on[data-t=keep]{color:var(--mint);background:rgba(126,226,168,.14)}
-.fbk .tg button.on[data-t=change]{color:var(--peach);background:rgba(242,195,139,.14)}
-.fbk .tg button.on[data-t=cut]{color:var(--down);background:rgba(255,122,119,.14)}
-.fbk .sc{display:flex;align-items:center;gap:8px;color:var(--mute)}
-.fbk .sc input{flex:1;accent-color:var(--slash)}
-.fbk .sc b{font:400 12px var(--mono);color:var(--ink);width:38px;text-align:right}
-.fbk .row{display:flex;gap:6px}
-.fbk .row button{flex:1;height:30px;border-radius:4px;font-size:12.5px}
-.fbk .cp{background:#fff;color:#0B0D10;font-weight:500}
-.fbk .cl{border:1px solid var(--line2);color:var(--body)}
 .toast2{position:fixed;left:calc(50% + var(--sw)/2);top:64px;transform:translateX(-50%);z-index:70;background:rgba(15,17,20,.96);border:1px solid rgba(140,184,255,.45);color:#cfe0ff;font:400 12px var(--mono);padding:8px 12px;border-radius:6px;display:none;max-width:calc(100vw - 32px)}
 
 .help,.helpp{display:none!important}
@@ -209,6 +180,715 @@ body.gated #form0 .in{cursor:not-allowed}
   .toast2{left:50%}
 }
 
+/* ===== connect-kite v2: the homepage v2 look. A white framed page, two panels (the summary on the left, the steps on the right on a quiet blue tint with floating chips),
+   a question strip along the bottom. The same boxes, divider and joins as sign-up and the tour. The chat app behind it is untouched (it shows once Kite is connected). ===== */
+.kdlg{--ink:#0A0A0A;--body:#5C5C5C;--mute:#6F6F6F;--quiet:#6F6F6F;--line:#EBEBEB;--line2:#CFCFCF;--surface:#fff;--raised:#F5F5F5;--hover:#F5F5F5;--soft:#F5F5F5;--sky:#2F6BE5;--mint:#14693A;--down:#B3282F;--btn:#0A0A0A;--btn-ink:#fff;--btn-hover:#262626;--mono:TS,system-ui,sans-serif;--sans:TS,system-ui,sans-serif;--serif:TS,system-ui,sans-serif;
+  display:none;position:fixed;inset:0;z-index:55;padding:0;place-items:initial;place-content:initial;grid-template-columns:none;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:hidden;font-family:TS,system-ui,sans-serif;color:var(--body);-webkit-font-smoothing:antialiased}
+.kdlg.is-on{display:block}
+.kdlg .kd{--jr:16px;--lw:40%;--pf:color-mix(in srgb,#2F6BE5 2.5%,#fff);--qh:0px;position:absolute;left:12px;right:12px;top:12px;bottom:12px;width:auto;display:grid;grid-template-columns:var(--lw) minmax(0,1fr);padding-bottom:var(--qh);border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:#fff;box-shadow:none;overflow:visible;animation:none}
+.kdlg .kd.has-q{--qh:72px}
+.kdlg .kd.c4pulse{animation:none}
+.kd::before{content:"";position:absolute;inset:-1px 0;z-index:3;pointer-events:none;
+  background:
+    radial-gradient(circle at 100% 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 0 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 100% 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 100% 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 0 100%/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 100% 100%/var(--jr) var(--jr) no-repeat,
+    linear-gradient(var(--line),var(--line)) 0 0/1px 100% no-repeat,
+    linear-gradient(var(--line),var(--line)) 100% 0/1px 100% no-repeat}
+.kd::after{content:"";position:absolute;left:var(--lw);top:0;bottom:var(--qh);z-index:7;width:calc(var(--jr) * 2);margin-left:calc(var(--jr) * -1);pointer-events:none;
+  background:
+    radial-gradient(circle at 0 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 0 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 100% 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 100% 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 0 100%/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 100% 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 100% 100%/var(--jr) var(--jr) no-repeat,
+    linear-gradient(var(--line),var(--line)) calc(var(--jr) - .5px) var(--jr)/1px calc(100% - var(--jr) * 2) no-repeat}
+
+/* left: the summary */
+.kdlg .c4s{position:relative;z-index:1;justify-content:center;gap:20px;padding:clamp(32px,6vh,72px) clamp(24px,5vw,72px);background:#fff;border:0}
+.kdlg .c4pair span{border-radius:12px;border-color:var(--line);background:#fff}
+.kdlg .c4s h2{font:500 clamp(34px,3.6vw,50px)/1.04 TS,system-ui,sans-serif;letter-spacing:-.04em;padding-bottom:.08em;background:linear-gradient(100deg,#292929 30%,#77777f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kdlg .c4s>p{font-size:16px;margin-top:-10px}
+.kdlg .c4sum{background:#fff;border-radius:16px}
+.kdlg .c4ring{background:conic-gradient(var(--c) calc(var(--p)*360deg),#EBEBEB 0)}
+.kdlg .c4safe{color:var(--ink);text-decoration-color:var(--line2)}
+.kdlg .c4s .c4ft{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--mute)}
+
+/* right: the steps, on a quiet blue tint with chips floating behind */
+.kdlg .c4chips{position:absolute;left:var(--lw);right:0;top:0;bottom:var(--qh);z-index:0;overflow:hidden;isolation:isolate;pointer-events:none;background:var(--pf);--sky:#2F6BE5}
+.c4chips::before,.c4chips::after{content:"";position:absolute;left:0;right:0;z-index:6;pointer-events:none}
+.c4chips::before{top:0;height:120px;background:linear-gradient(var(--pf),transparent)}
+.c4chips::after{bottom:0;height:70px;background:linear-gradient(transparent,var(--pf))}
+.c4chips canvas.sl{position:absolute;inset:0;width:100%;height:100%}
+.c4chips .chip{position:absolute;left:0;top:0;z-index:1;display:inline-flex;align-items:baseline;gap:8px;padding:8px 14px;border-radius:999px;box-sizing:border-box;background:#fff;border:1px solid color-mix(in srgb,var(--sky) 22%,#fff);box-shadow:0 6px 18px -8px color-mix(in srgb,var(--sky) 40%,transparent);font:400 13px/1 TS,system-ui,sans-serif;color:var(--ink);white-space:nowrap;will-change:transform;scale:var(--s,1);transition:opacity .6s ease,scale .6s cubic-bezier(.4,0,.2,1),background .35s ease,border-color .35s ease}
+.c4chips .chip b{font-weight:500}
+.c4chips .chip span{color:var(--body)}
+.c4chips .chip i{font-style:normal;font-size:12px;color:var(--sky)}
+.c4chips .chip.dn i{color:var(--quiet)}
+.c4chips .chip.gone{scale:calc(var(--s,1)*.2)}
+.c4chips .chip.hit{background:color-mix(in srgb,var(--sky) 14%,#fff);border-color:var(--sky)}
+.c4chips .chip .more{display:none}
+.kdlg .c4a{position:relative;z-index:1;justify-content:center;align-items:center;gap:16px;min-height:0;padding:clamp(32px,6vh,72px) clamp(24px,4vw,64px)}
+.kdlg .c4a>:not(.kxb){width:min(520px,100%)}
+.kdlg .c4a .kxb{top:16px;right:16px;border:1px solid var(--line);border-radius:50%;background:#fff;width:34px;height:34px}
+.kdlg .c4a h3{font:500 clamp(24px,2.4vw,32px)/1.1 TS,system-ui,sans-serif;letter-spacing:-.03em;color:var(--ink)}
+.kdlg .c4go{margin-top:6px;border-radius:999px;height:48px;font-size:16px}
+.kdlg .c4fine{margin-top:-4px}
+.kdlg .c4br{border-radius:16px;border-color:var(--line);background:#fff;box-shadow:0 22px 40px -30px rgba(0,0,0,.28)}
+.kdlg .c4br .c4bar{background:#F5F5F5;border-bottom-color:var(--line)}
+.kdlg .c4fr .c4mb{border-radius:999px}
+.kdlg .c4pl button{border-color:var(--line);background:#fff}
+.kdlg .c4pl button.is-on{border-color:var(--sky)}
+.kdlg .c4pl button.is-on i{background:var(--sky);border-color:var(--sky);color:#fff}
+.kdlg .c4pl button.is-ok i{color:var(--mint);border-color:var(--mint)}
+.kdlg .c4cap{margin-top:-6px}
+.kdlg .c4faq{border-top-color:var(--line)}
+.kdlg .c4faq details{border-bottom-color:var(--line)}
+.kdlg .c4big .bgc{stroke:#EBEBEB}
+.kdlg .c4steps{background:#fff;border-radius:16px}
+.kdlg .c4steps .is-ok i,.kdlg .c4steps .is-bad i{color:#fff}
+.kdlg .c4err{border-radius:16px;background:#fff;border-color:color-mix(in srgb,var(--down) 30%,#fff)}
+.kdlg .c4links{margin-top:6px}
+
+/* the question strip along the bottom (as in sign-up and the tour): the divider ends on its top line and curves into it */
+.kd .qdock{display:none;position:absolute;z-index:8;left:1px;right:1px;bottom:0;height:72px;align-items:center;gap:16px;padding:12px 24px;border-top:1px solid var(--line);border-radius:0 0 15px 15px;background:var(--soft);font-family:TS,system-ui,sans-serif}
+.kd.has-q .qdock{display:flex}
+.qdock .qi2{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,#2F6BE5 12%,transparent);color:#2F6BE5}
+.qdock .qi2 svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.qdock .ql{flex:none;font:500 13px/1 TS,system-ui,sans-serif;color:#2F6BE5}
+.qdock .qt{flex:1;min-width:0;font:500 18px/1.3 TS,system-ui,sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qdock .qtick{flex:none;display:flex;align-items:center;gap:8px;padding-left:16px;border-left:1px solid var(--line)}
+.qdock .qtick .mono{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;font:600 13px TS,system-ui,sans-serif;font-style:normal}
+.qdock .qtick b{font:500 14px/1.2 TS,system-ui,sans-serif;color:var(--ink)}
+.qdock .qtick .px{font-size:16px}
+.qdock .qtick .chg{padding:2px 7px;border-radius:999px;font:500 12px/1.3 TS,system-ui,sans-serif}
+.qdock .qtick .chg.up{background:color-mix(in srgb,var(--up,#14693A) 12%,transparent);color:#14693A}
+.qdock .qtick .chg.dn{background:color-mix(in srgb,var(--down) 12%,transparent);color:var(--down)}
+.qdock .qst{flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 12px 6px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--body);font:500 13px/1 TS,system-ui,sans-serif}
+.qdock .qst svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.qdock::before,.qdock::after{content:"";position:absolute;top:calc(var(--jr) * -1);width:var(--jr);height:var(--jr);pointer-events:none}
+.qdock::before{left:-.5px;background:radial-gradient(circle at 100% 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px))}
+.qdock::after{right:-.5px;background:radial-gradient(circle at 0 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px))}
+
+@media(max-width:899px){
+  .kdlg{overflow:auto}
+  .kdlg .kd{position:relative;inset:auto;left:auto;right:auto;margin:12px 12px 0;min-height:calc(100svh - 24px);grid-template-columns:minmax(0,1fr);max-height:none;overflow:visible;border-radius:0;padding-bottom:var(--qh)}
+  .kdlg .kd.has-q{--qh:96px}
+  .kd::after,.kdlg .c4chips{display:none}
+  .kdlg .c4a{order:-1;background:var(--pf);padding:56px 16px 24px}
+  .kdlg .c4s{border-top:1px solid var(--line);padding:24px 16px}
+  .kdlg .c4s h2{font-size:30px}
+  .kdlg .c4pg{height:212px}
+  .kd .qdock{position:fixed;left:12px;right:12px;bottom:12px;height:auto;min-height:72px;flex-wrap:wrap;gap:8px 12px;padding:12px 16px;border-radius:16px 16px 0 0}
+  .qdock .qt{flex-basis:100%;order:3;white-space:normal;font-size:16px}
+  .qdock .qtick{display:none}.qdock .qst{margin-left:auto}
+  .qdock::before,.qdock::after{display:none}
+}
+/* a soft veil in the panel's own tint, so the chips fade out behind the steps instead of crossing their text */
+.kdlg .c4a::before{content:"";position:absolute;left:50%;top:50%;width:min(680px,100%);height:min(100%,820px);transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,var(--pf) 58%,transparent 76%);z-index:-1;pointer-events:none}
+.kdlg .c4links{margin-top:6px!important}
+.kdlg .c4big{background:#fff;border-radius:50%}
+
+/* v2.1 the action is on the left (copy, access / lasts / cost, button); the right is the steps above the browser example, with Kite-shaped rings of "/" behind */
+.kdlg .c4a::before{display:none}
+.kdlg .c4chips .c4bg{position:absolute;inset:0;width:100%;height:100%}
+.kdlg .c4act{display:grid;gap:12px;margin-top:4px}
+.kdlg .c4act .c4go{margin:0}
+.kdlg .c4act .c4fine{margin:-4px 0 0;text-align:left}
+.kdlg .c4act .c4links{margin:0!important}
+.kdlg .c4pl{background:transparent}
+@media(max-width:899px){
+  .kdlg .c4a{order:0;border-top:1px solid var(--line);padding:32px 16px 24px}
+  .kdlg .c4s{padding:56px 16px 24px}
+}
+
+/* the browser example is the tour's window: 28px corners, a ring and soft shadow, a tinted top bar with the address and an "Example" tag */
+.kdlg .c4br{border:0;border-radius:28px;background:#fff;box-shadow:0 0 0 1px rgba(10,10,10,.12),0 18px 40px -18px rgba(10,10,10,.28)}
+.kdlg .c4br .c4bar{height:56px;padding:0 20px;gap:12px;background:color-mix(in srgb,#2F6BE5 10%,#fff);border-bottom:1px solid var(--line)}
+.kdlg .c4url{flex:1;max-width:300px;height:32px;padding:0 14px;font:400 13px TS,system-ui,sans-serif;color:var(--body)}
+.kdlg .c4bar .ex-tag{margin-left:auto;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,#2F6BE5 30%,#fff);background:#fff;color:#2F6BE5;font:500 12px/1 TS,system-ui,sans-serif}
+.kdlg .c4pg{height:292px;background:#fff}
+.kdlg .c4fr h5{font:500 20px TS,system-ui,sans-serif}
+
+/* the /markets logo top left and Skip top right of the left panel, as in sign-up and the tour */
+.kdlg .kd{--px:clamp(20px,2.8vw,40px);--tt:calc(var(--px) + 5.5px)}
+.kdlg .c4logo{position:absolute;z-index:9;top:var(--tt);left:var(--px);height:23px;width:auto}
+.kdlg .c4skip{position:absolute;z-index:9;top:calc(var(--tt) - 5.5px);left:calc(var(--lw) - var(--px));transform:translateX(-100%);height:34px;padding:0 16px;font:400 14px TS,system-ui,sans-serif;color:var(--body);background:#fff;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.kdlg .c4skip:hover{color:var(--ink);border-color:var(--line2)}
+.kdlg .c4skip[hidden]{display:none}
+@media(max-width:899px){.kdlg .c4skip{left:auto;right:var(--px);transform:none}}
+
+/* the three steps: one segmented bar, the same width as the example window */
+.kdlg .c4pl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px rgba(10,10,10,.12)}
+.kdlg .c4pl button{justify-content:center;gap:8px;height:40px;padding:0 10px 0 6px;border:0;border-radius:999px;background:transparent;font:500 14px TS,system-ui,sans-serif;color:var(--mute);white-space:nowrap;transition:background .25s ease,color .25s ease}
+.kdlg .c4pl button i{width:24px;height:24px;border-color:var(--line2);font:500 12px TS,system-ui,sans-serif;background:#fff}
+.kdlg .c4pl button.is-on{background:color-mix(in srgb,#2F6BE5 10%,#fff);color:#2F6BE5}
+.kdlg .c4pl button.is-on i{background:#2F6BE5;border-color:#2F6BE5;color:#fff}
+.kdlg .c4pl button.is-ok{color:var(--ink)}
+.kdlg .c4pl button.is-ok i{background:var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/14px 14px no-repeat;border-color:var(--mint);color:transparent;font-size:0}
+@media(max-width:520px){.kdlg .c4pl button{font-size:12.5px;gap:5px;padding:0 6px 0 4px}.kdlg .c4pl button i{width:20px;height:20px}}
+
+.kdlg .c4pl button{outline:0;box-shadow:none}
+.kdlg .c4pl button:focus-visible{box-shadow:0 0 0 2px rgba(47,107,229,.35)}
+
+/* ===== v2.2 the left is what you do, the right is an example for the state ===== */
+.kdlg .c4pl.is-static{pointer-events:none}
+.kdlg .c4pl button i svg{width:12px;height:12px}
+.kdlg .c4pl button.is-bad{color:var(--down)}
+.kdlg .c4pl button.is-bad i{background:var(--down);border-color:var(--down);color:#fff}
+.kdlg .c4tip{text-align:center;font:400 14px/1.45 TS,system-ui,sans-serif;color:var(--body)}
+/* left: the states */
+.kdlg .c4s .c4big{justify-self:start;margin:0 0 4px;background:#fff}
+.kdlg .c4s .c4keep{margin:0;text-align:left;font-size:14px;color:var(--mute)}
+.kdlg .c4s .c4links{justify-content:flex-start;gap:22px;margin-top:4px}
+.kdlg .c4s .c4err{margin:0}
+.kdlg .c4s .c4back{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font:400 14px TS,system-ui,sans-serif;color:var(--body);width:fit-content;margin:0}
+.kdlg .c4s .c4back:hover{color:var(--ink);border-color:var(--line2)}
+.kdlg .c4faq{border-top:1px solid var(--line)}
+.kdlg .c4q{border-bottom:1px solid var(--line)}
+.kdlg .c4q button{display:flex;align-items:center;gap:10px;width:100%;padding:13px 2px;text-align:left;font:400 16px TS,system-ui,sans-serif;color:var(--ink)}
+.kdlg .c4q button svg{margin-left:auto;width:14px;height:14px;color:var(--mute);flex:none;transition:transform .2s}
+.kdlg .c4q.is-on button{color:#2F6BE5}
+.kdlg .c4q.is-on button svg{transform:rotate(180deg);color:#2F6BE5}
+.kdlg .c4q p{margin:-4px 0 14px;font-size:14.5px;line-height:1.55;color:var(--body);animation:fdin .3s ease}
+/* right: the example pictures */
+.kdlg .c4pic{display:grid;place-items:center;padding:20px;text-align:center}
+.kdlg .c4pic .c4fld.is-hl{border-color:#2F6BE5;box-shadow:0 0 0 3px rgba(47,107,229,.15)}
+.kdlg .c4pw.is-off{background:#F5F5F5;color:var(--body)}
+.kdlg .c4ord{width:min(260px,100%);display:grid;gap:10px;text-align:left}
+.kdlg .c4ord>b{font:500 17px TS,system-ui,sans-serif;color:var(--ink)}
+.kdlg .c4of{display:grid;gap:2px;padding:7px 12px;border:1px solid var(--line);border-radius:12px;background:#F5F5F5}
+.kdlg .c4of small{font-size:10.5px;color:var(--mute)}.kdlg .c4of span{font-size:14px;color:#9a9a9a}
+.kdlg .c4ob{display:flex;gap:8px}
+.kdlg .c4ob i{flex:1;height:38px;border-radius:999px;background:#EBEBEB;color:#a0a0a0;display:grid;place-items:center;font:500 14px TS,system-ui,sans-serif;font-style:normal}
+.kdlg .c4rd{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(340px,100%)}
+.kdlg .c4rd>div{display:flex;align-items:center;gap:8px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;font:500 14px TS,system-ui,sans-serif;color:var(--ink);background:#fff}
+.kdlg .c4rd svg{width:14px;height:14px;flex:none}
+.kdlg .c4rd .is-y svg{color:var(--mint)}
+.kdlg .c4rd .is-n{background:#F5F5F5;color:#8a8a8a;text-decoration:line-through}.kdlg .c4rd .is-n svg{color:var(--down)}
+.kdlg .c4rc{width:min(280px,100%);display:grid;gap:10px;text-align:left;font-size:14px;color:var(--body)}
+.kdlg .c4rc>b{font:500 17px TS,system-ui,sans-serif;color:var(--ink)}
+.kdlg .c4rc div{display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px dashed var(--line2)}
+.kdlg .c4rc .t{border:0;font-weight:500;color:var(--ink);font-size:16px}
+.kdlg .c4tl{width:min(340px,100%);display:grid;gap:10px;text-align:left}
+.kdlg .c4tl>b{font:500 17px TS,system-ui,sans-serif;color:var(--ink)}
+.kdlg .c4tl .tr{position:relative;height:8px;margin-top:10px;border-radius:999px;background:#EBEBEB}
+.kdlg .c4tl .tr i{position:absolute;top:-6px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#2F6BE5;box-shadow:0 0 0 5px rgba(47,107,229,.18)}
+.kdlg .c4tl .lb{position:absolute;top:22px;transform:translateX(-50%);font-size:12px;line-height:1.3;color:var(--body);text-align:center;white-space:nowrap}
+.kdlg .c4tl .sc{display:flex;justify-content:space-between;margin-top:34px;font-size:11px;color:var(--mute)}
+.kdlg .c4tl p{margin:0;font-size:13px;color:var(--body)}
+.kdlg .c4pf{width:min(300px,100%);display:grid;gap:12px;text-align:left}
+.kdlg .c4pf>b{font:500 17px TS,system-ui,sans-serif;color:var(--ink)}
+.kdlg .c4pf .row{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;font:500 15px TS,system-ui,sans-serif;color:var(--ink)}
+.kdlg .c4pf .row svg{width:22px;height:auto}
+.kdlg .c4pf .tg{margin-left:auto;position:relative;width:40px;height:24px;border-radius:999px;background:var(--mint);animation:tgb 5s ease-in-out infinite}
+.kdlg .c4pf .tg i{position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;animation:tgk 5s ease-in-out infinite}
+.kdlg .c4pf .ds{margin:0;font-size:13px;color:var(--body);animation:tgp 5s ease-in-out infinite}
+@keyframes tgb{0%,40%{background:#14693A}55%,100%{background:#CFCFCF}}
+@keyframes tgk{0%,40%{transform:none}55%,100%{transform:translateX(-16px)}}
+@keyframes tgp{0%,50%{opacity:0}65%,100%{opacity:1}}
+.kdlg .c4bi{margin-left:auto;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:var(--down);animation:bipulse 1.8s ease-out infinite}
+.kdlg .c4bi svg{width:16px;height:16px}
+@keyframes bipulse{0%{box-shadow:0 0 0 0 rgba(179,40,47,.4)}100%{box-shadow:0 0 0 10px rgba(179,40,47,0)}}
+.kdlg .is-blk .c4pg{overflow:hidden}
+.kdlg .c4pop{position:absolute;top:10px;right:18px;width:276px;display:grid;gap:10px;padding:16px;border-radius:16px;background:#fff;text-align:left;box-shadow:0 0 0 1px rgba(10,10,10,.1),0 18px 40px -16px rgba(10,10,10,.35)}
+.kdlg .c4pop b{font:500 14px TS,system-ui,sans-serif;color:var(--ink)}
+.kdlg .c4rad{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--body)}
+.kdlg .c4rad i{flex:none;width:15px;height:15px;border:1.5px solid #9a9a9a;border-radius:50%;box-sizing:border-box}
+.kdlg .c4rad.is-pick i{animation:radpick 5s ease-in-out infinite}
+.kdlg .c4pdone{justify-self:end;padding:7px 16px;border-radius:999px;background:var(--ink);color:#fff;font:500 13px TS,system-ui,sans-serif}
+@keyframes radpick{0%,38%{border-color:#9a9a9a;box-shadow:none}48%,100%{border-color:#2F6BE5;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 8px #2F6BE5}}
+.kdlg .is-blk .c4cur{left:92%;top:20%;animation:curpop 5s ease-in-out infinite;transition:none}
+@keyframes curpop{0%{left:92%;top:8%}30%,45%{left:56%;top:25%}75%,100%{left:90%;top:60%}}
+.kdlg .c4kite.is-grey{opacity:.35;filter:grayscale(1)}
+.kdlg .c4exp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:2px;padding:16px 26px;border-radius:18px;background:#fff;box-shadow:0 14px 34px -10px rgba(0,0,0,.3);animation:fdin .5s ease}
+.kdlg .c4exp b{font:500 17px TS,system-ui,sans-serif;color:var(--ink)}.kdlg .c4exp span{font:500 26px TS,system-ui,sans-serif;color:var(--down);font-variant-numeric:tabular-nums}
+.kdlg .c4cl{display:grid;gap:8px;justify-items:center}
+.kdlg .c4cl svg{width:48px;height:48px;color:#a0a0a0}
+.kdlg .c4cl h5{margin:0;font:500 19px TS,system-ui,sans-serif;color:var(--ink)}.kdlg .c4cl p{margin:-4px 0 6px;font-size:14px;color:var(--body)}
+.kdlg .c4ch{width:min(340px,100%);display:grid;gap:12px;text-align:left}
+.kdlg .c4um{justify-self:end;max-width:88%;padding:8px 14px;border-radius:14px;background:#F1F1F1;font-size:14px;color:#1a1a1a;animation:fdin .4s ease both}
+.kdlg .c4cs{display:grid;gap:7px;font-size:13px;color:#1a1a1a}
+.kdlg .c4cs span{display:flex;align-items:center;gap:8px;animation:fdin .4s ease both}.kdlg .c4cs span:nth-child(1){animation-delay:.4s}.kdlg .c4cs span:nth-child(2){animation-delay:.9s}
+.kdlg .c4cs svg{width:14px;height:14px;color:var(--mint)}
+.kdlg .c4ca{display:grid;gap:4px;padding:12px 14px;border:1px solid rgba(10,10,10,.08);border-radius:14px;animation:fdin .5s ease 1.4s both}
+.kdlg .c4ca b{font:500 15px TS,system-ui,sans-serif;color:var(--ink)}.kdlg .c4ca span{font-size:12px;color:var(--mute)}
+@media(max-width:899px){.kdlg .c4s{padding-top:88px}}
+
+/* v2.3 the left follows sign-up's type scale: title clamp(34px,3.8vw,52px), 16/24 body, 52px controls at 16px / 500, 14px small print. The icons step back so the title leads. */
+.kdlg .c4s{gap:0}
+.kdlg .c4s h2{font-size:clamp(34px,3.8vw,52px);line-height:1.04;margin:0}
+.kdlg .c4s>p{margin:16px 0 0;font:400 16px/24px TS,system-ui,sans-serif;color:var(--body);max-width:44ch}
+.kdlg .c4pair{margin-bottom:28px;gap:8px}
+.kdlg .c4pair span{width:36px;height:36px;border-radius:10px}
+.kdlg .c4pair span svg{height:16px}
+.kdlg .c4pair em{font-size:13px;color:var(--mute)}
+.kdlg .c4sum{margin-top:32px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.kdlg .c4sum div{padding:14px 0;font:400 16px/24px TS,system-ui,sans-serif;color:var(--body)}
+.kdlg .c4sum b{font:500 16px/24px TS,system-ui,sans-serif;color:var(--ink)}
+.kdlg .c4act{margin-top:28px;gap:0}
+.kdlg .c4act .c4go{height:52px;font:500 16px TS,system-ui,sans-serif;letter-spacing:-.01em}
+.kdlg .c4act .c4fine{margin:12px 0 0;font:400 14px/20px TS,system-ui,sans-serif;color:var(--mute)}
+.kdlg .c4safe{margin-top:16px;font:400 14px/20px TS,system-ui,sans-serif}
+.kdlg .c4safe svg{width:15px;height:15px}
+.kdlg .c4s .c4big{margin-bottom:20px}
+.kdlg .c4s .c4keep{margin-top:16px;font:400 14px/20px TS,system-ui,sans-serif}
+.kdlg .c4s .c4err{margin-top:20px;padding:12px 14px;font:400 14px/20px TS,system-ui,sans-serif}
+.kdlg .c4s .c4links{margin-top:16px;font:400 14px/20px TS,system-ui,sans-serif}
+.kdlg .c4s .c4back{margin-bottom:28px;font:400 14px/20px TS,system-ui,sans-serif}
+.kdlg .c4faq{margin-top:28px}
+.kdlg .c4q button{font:400 16px/24px TS,system-ui,sans-serif}
+.kdlg .c4q p{font:400 15px/22px TS,system-ui,sans-serif}
+.kdlg .c4act .c4links{margin:16px 0 0!important}
+
+/* ===== v2.4 the right-side examples are small, calm UI components (grey stage, white cards, pills), spacing and softness from beautifului.dev, our fonts and colours. Motion is only used where it explains (a switch flips, a bar fills, a cursor picks). ===== */
+.kdlg .c4lb{display:flex;align-items:center;gap:8px;font:500 15px TS,system-ui,sans-serif;color:#2F6BE5}
+.kdlg .c4lb i{width:6px;height:6px;border-radius:50%;background:#2F6BE5}
+.kdlg .is-comp .c4pg{background:#F6F6F7;height:300px}
+.bu small{display:block;font:400 12.5px TS,system-ui,sans-serif;color:#8a8a8a}
+.bu .m{font:400 13px TS,system-ui,sans-serif;color:#8a8a8a}
+.bu-card{background:#fff;border-radius:18px;text-align:left;box-shadow:0 0 0 1px rgba(10,10,10,.05),0 1px 2px rgba(10,10,10,.04),0 14px 28px -16px rgba(10,10,10,.2);opacity:0;animation:buIn .5s ease .1s forwards}
+.bu-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 18px 8px}
+.bu-h b{font:500 15px TS,system-ui,sans-serif;color:#0A0A0A}
+.bu-b{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(20,105,58,.1);color:#14693A;font:500 12px TS,system-ui,sans-serif;font-style:normal}
+.bu-b.is-grey{background:#EFEFEF;color:#6F6F6F}
+.bu-login{width:min(300px,100%);padding:16px 18px 14px;display:grid;gap:8px}
+.bu-url{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#F3F3F3;font:400 13px TS,system-ui,sans-serif;color:#555}.bu-url svg{width:12px;height:12px}
+.bu-fld{padding:11px 14px;border:1px solid #2F6BE5;border-radius:12px;box-shadow:0 0 0 3px rgba(47,107,229,.14);font:500 16px TS,system-ui,sans-serif;letter-spacing:.12em;color:#0A0A0A}
+.bu-login p{display:flex;align-items:center;gap:7px;margin:2px 0 0;font:400 13px TS,system-ui,sans-serif;color:#14693A}.bu-login p svg{width:12px;height:12px}
+.bu-ticket{width:min(290px,100%);padding-bottom:16px}
+.bu-tk{display:flex;justify-content:space-between;margin:2px 18px 14px;padding:10px 14px;border-radius:12px;background:#F6F6F6;font:500 15px TS,system-ui,sans-serif;color:#0A0A0A}
+.bu-btns2{display:flex;gap:10px;padding:0 18px}.bu-btns2 i{flex:1;height:42px;display:grid;place-items:center;border-radius:999px;background:#EDEDED;color:#a5a5a5;font:500 15px TS,system-ui,sans-serif;font-style:normal}
+.bu-can{width:min(340px,100%);padding:16px 18px 18px;display:grid;gap:10px}
+.bu-can div{display:flex;flex-wrap:wrap;gap:8px}
+.bu-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 9px;border-radius:999px;border:1px solid #EBEBEB;font:400 14px TS,system-ui,sans-serif;color:#1a1a1a}
+.bu-chip svg{width:13px;height:13px;color:#14693A}.bu-chip.is-no{background:#F6F6F6;color:#8a8a8a;text-decoration:line-through}.bu-chip.is-no svg{color:#B3282F}
+.bu-bill{display:grid;justify-items:center;gap:6px;padding:26px 48px}
+.bu-amt{font:500 52px/1 TS,system-ui,sans-serif;letter-spacing:-.03em;color:#0A0A0A;margin:4px 0 8px}
+.bu-day{width:min(320px,100%);padding-bottom:16px}
+.bu-day .bu-h{padding-bottom:12px}
+.bu-trk{height:8px;margin:0 18px;border-radius:999px;background:#EBEBEB;overflow:hidden}
+.bu-trk i{display:block;height:100%;width:0;border-radius:999px;background:#2F6BE5;animation:bufill 1.6s cubic-bezier(.3,.7,.2,1) .5s forwards}
+.bu-ends{display:flex;justify-content:space-between;margin:8px 18px 0;font:400 12.5px TS,system-ui,sans-serif;color:#8a8a8a}.bu-ends span:last-child{color:#0A0A0A;font-weight:500}
+.bu-day p{margin:12px 18px 0;font:400 14px/20px TS,system-ui,sans-serif;color:#5C5C5C}
+.bu-conn{width:min(320px,100%);padding:16px 18px}
+.bu-cr{display:flex;align-items:center;gap:12px}.bu-cr>div:nth-child(2){display:grid;gap:2px;position:relative}
+.bu-cr b{font:500 16px TS,system-ui,sans-serif;color:#0A0A0A}
+.bu-cr .kt{flex:none;width:34px;height:26px;background:#E8533F;clip-path:polygon(0 50%,50% 0,100% 0,50% 50%,100% 100%,50% 100%)}
+.bu-cr .s2{position:absolute;left:0;top:22px;opacity:0;animation:buOn 0s 2.3s forwards}.bu-cr .s1{animation:buOff 0s 2.3s forwards}
+.bu-tg{margin-left:auto;position:relative;width:44px;height:26px;border-radius:999px;background:#14693A;animation:tgb 0s 2.3s forwards}
+.bu-tg i{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;animation:tgk .4s ease 2.3s forwards}
+.bu-status{display:grid;justify-items:center;gap:6px;padding:24px 34px;text-align:center}
+.bu-status i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;margin-bottom:6px}.bu-status i svg{width:20px;height:20px}
+.bu-status.is-bad i{background:rgba(179,40,47,.1);color:#B3282F}.bu-status.is-ok i{background:rgba(20,105,58,.1);color:#14693A}
+.bu-status b{font:500 18px TS,system-ui,sans-serif;color:#0A0A0A}.bu-status p{margin:0;font:400 14px/20px TS,system-ui,sans-serif;color:#5C5C5C}
+.bu-next{width:min(320px,100%);padding:18px;display:grid;gap:6px;justify-items:start}
+.bu-next b{font:500 17px/24px TS,system-ui,sans-serif;color:#0A0A0A;margin-bottom:6px}
+.bu-appr{width:min(340px,100%)}
+.bu-btns{display:flex;justify-content:flex-end;gap:8px;padding:8px 18px 16px}
+.bu-btns span{padding:7px 16px;border-radius:999px;font:500 13px TS,system-ui,sans-serif}
+.bu-btns .g{background:#F0F0F0;color:#333}.bu-btns .p{background:#CBD9F7;color:#fff;animation:buready 6s ease .1s both}
+.bu-rad{display:flex;align-items:center;gap:10px;padding:8px 18px;font:400 14px TS,system-ui,sans-serif;color:#1a1a1a}
+.bu-rad i{flex:none;width:16px;height:16px;box-sizing:border-box;border:1.5px solid #b5b5b5;border-radius:50%}
+.bu-rad.is-pick i{animation:radpick 6s ease-in-out .1s both}
+.bu.is-still .bu-card{opacity:1;animation:none}
+.bu.is-still .bu-trk i{width:100%;animation:none}
+@keyframes buIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes bufill{to{width:100%}}
+@keyframes buready{0%,28%{background:#CBD9F7}34%,100%{background:#2F6BE5}}
+@keyframes buOn{to{opacity:1}}@keyframes buOff{to{opacity:0}}
+@keyframes tgb{to{background:#CFCFCF}}@keyframes tgk{to{transform:translateX(-18px)}}
+.bu.is-pop .c4cur{left:92%;top:88%;animation:buCur 6s ease-in-out .1s both;transition:none}
+@keyframes buCur{0%{left:92%;top:88%}22%,34%{left:30%;top:49%}60%,100%{left:76%;top:72%}}
+
+/* v2.5 the right matches sign-up's window: 560 wide, 56px top bar, 360px body (416 in all) */
+.kdlg .c4a>:not(.kxb){width:min(560px,100%)}
+.kdlg .c4pg{height:360px}
+.kdlg .is-comp .c4pg{height:360px}
+@media(max-width:899px){.kdlg .c4pg,.kdlg .is-comp .c4pg{height:260px}}
+
+/* ===== v2.6 the three example screens, redrawn: our /markets page, a rounded Kite login, and the answer with a price chart ===== */
+.kdlg #pv .c4pg{background:#fff}
+.kdlg #pv .c4fr{padding:0 24px}
+.pv-col{width:min(380px,100%);display:grid;gap:14px;justify-items:start;text-align:left}
+.pv-q{justify-self:end;max-width:88%;padding:9px 16px;border-radius:18px;background:#F1F1F1;font:400 14px/20px TS,system-ui,sans-serif;color:#1a1a1a}
+.pv-gate{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;width:100%;padding:18px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px rgba(10,10,10,.06),0 1px 2px rgba(10,10,10,.04),0 18px 32px -18px rgba(10,10,10,.28)}
+.pv-kt{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#FBF1EE;font-style:normal}.pv-kt svg{width:22px;height:auto}
+.pv-gate b{display:block;font:500 15px/20px TS,system-ui,sans-serif;color:#0A0A0A}
+.pv-gate div span{display:block;margin-top:2px;font:400 13px/18px TS,system-ui,sans-serif;color:#6F6F6F}
+.pv-btn{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;margin-top:8px;border-radius:999px;background:#0A0A0A;color:#fff;font:500 15px TS,system-ui,sans-serif;transition:transform .15s}
+.pv-btn svg{width:14px;height:14px}.pv-btn.is-press{transform:scale(.97)}
+.pv-login{width:min(320px,100%);display:grid;gap:12px;justify-items:stretch;padding:26px 26px 22px;border-radius:24px;background:#fff;box-shadow:0 0 0 1px rgba(10,10,10,.06),0 1px 2px rgba(10,10,10,.04),0 18px 32px -18px rgba(10,10,10,.28);text-align:left}
+.pv-login>svg{width:28px;height:auto;color:#E8533F}
+.pv-login>b{font:500 20px/26px TS,system-ui,sans-serif;color:#0A0A0A;margin:2px 0 4px}
+.pv-f{display:grid;align-content:center;gap:3px;height:52px;padding:0 16px;border:1px solid #E6E6E6;border-radius:16px;background:#fff;transition:border-color .2s,box-shadow .2s}
+.pv-f small{font:400 11.5px/1 TS,system-ui,sans-serif;color:#8a8a8a}
+.pv-f span{min-height:18px;font:500 15px/18px TS,system-ui,sans-serif;color:#0A0A0A;letter-spacing:.04em}
+.pv-f.is-hl{border-color:#387ED1;box-shadow:0 0 0 4px rgba(56,126,209,.14)}
+.pv-kb{display:grid;place-items:center;height:48px;margin-top:4px;border-radius:999px;background:#387ED1;color:#fff;font:500 15px TS,system-ui,sans-serif;transition:transform .15s}
+.pv-kb.is-press{transform:scale(.97)}
+.pv-sec{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border-radius:999px;background:rgba(20,105,58,.08);color:#14693A;font:400 12.5px/16px TS,system-ui,sans-serif;text-align:center}
+.pv-sec svg{flex:none;width:12px;height:12px}
+.pv-ok{display:inline-flex;align-items:center;gap:7px;padding:6px 14px 6px 10px;border-radius:999px;background:rgba(20,105,58,.1);color:#14693A;font:500 13px TS,system-ui,sans-serif}
+.pv-ans{width:100%;border-radius:22px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(10,10,10,.06),0 1px 2px rgba(10,10,10,.04),0 18px 32px -18px rgba(10,10,10,.28)}
+.pv-ah{display:flex;align-items:center;gap:10px;padding:16px 18px 6px}
+.pv-ah b{font:500 16px TS,system-ui,sans-serif;color:#0A0A0A}
+.pv-ah .m{font:500 16px TS,system-ui,sans-serif;color:#0A0A0A;font-variant-numeric:tabular-nums}
+.pv-ah em{font:500 12.5px TS,system-ui,sans-serif;font-style:normal;color:#14693A;padding:3px 8px;border-radius:999px;background:rgba(20,105,58,.1)}
+.pv-live{margin-left:auto;display:flex;align-items:center;gap:6px;font:400 12.5px TS,system-ui,sans-serif;color:#6F6F6F}
+.pv-live i{width:7px;height:7px;border-radius:50%;background:#14693A;animation:mpl 1.6s ease infinite}
+.pv-ch{position:relative;height:132px;margin:0 18px 16px}
+.pv-ch svg{width:100%;height:100%;overflow:visible}
+.pv-ch polyline{fill:none;stroke:#14693A;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:480;stroke-dashoffset:480;vector-effect:non-scaling-stroke}
+.pv-ch .area{fill:#14693A;opacity:0;transition:opacity .8s ease 1.4s}
+.pv-ch .band{fill:#2F6BE5;opacity:0;transition:opacity .6s ease 1.8s}
+.pv-ch .dl{stroke:#2F6BE5;stroke-width:1;stroke-dasharray:4 4;opacity:0;vector-effect:non-scaling-stroke;transition:opacity .6s ease 1.8s}
+.c4fr.is-on .c4ln-x,.c4fr.is-on #pvln.is-draw polyline{stroke-dashoffset:0;transition:stroke-dashoffset 1.8s cubic-bezier(.3,.7,.2,1)}
+.c4fr.is-on #pvln.is-draw .area{opacity:.12}
+.c4fr.is-on #pvln.is-draw .band{opacity:.1}.c4fr.is-on #pvln.is-draw .dl{opacity:.7}
+.pv-sup{position:absolute;right:0;bottom:-2px;transform:translateY(8px) scale(.9);opacity:0;padding:4px 10px;border-radius:999px;background:#2F6BE5;color:#fff;font:500 12px TS,system-ui,sans-serif;white-space:nowrap;transition:opacity .4s ease 2.2s,transform .4s cubic-bezier(.2,1.4,.4,1) 2.2s}
+.c4fr.is-on .pv-sup{opacity:1;transform:none}
+.c4fr:not(.is-on) .pv-sup{transition:none}
+@media(max-width:899px){.pv-gate{padding:14px}.pv-ch{height:96px}}
+.pv-login{gap:10px;padding:22px 24px 20px}.pv-f{height:50px}.pv-kb{height:46px}
+
+/* v2.7 step 1 is a miniature of our split screen; the Kite login keeps clear space above and below */
+.kdlg #pv .c4fr.pv1{padding:0;display:block}
+.pv-split{display:grid;grid-template-columns:46fr 54fr;height:100%}
+.pv-l{position:relative;display:grid;align-content:center;padding:0 22px;border-right:1px solid #EBEBEB;background:#fff;text-align:left}
+.pv-l>img{position:absolute;left:22px;top:18px}
+.pv-lc{display:grid;gap:0;justify-items:stretch}
+.pv-lc h6{margin:0;font:500 28px/1.04 TS,system-ui,sans-serif;letter-spacing:-.04em;color:#292929}
+.pv-lc p{margin:10px 0 14px;font:400 13px/18px TS,system-ui,sans-serif;color:#5C5C5C}
+.pv-rw{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #EBEBEB;font:400 13px/18px TS,system-ui,sans-serif;color:#5C5C5C}
+.pv-rw:last-of-type{border-bottom:1px solid #EBEBEB}.pv-rw b{font-weight:500;color:#0A0A0A}
+.pv-lc .pv-btn{margin-top:14px;height:40px;font-size:14px}
+.pv-r{background:color-mix(in srgb,#2F6BE5 2.5%,#fff);overflow:hidden}
+.pv-r svg{width:100%;height:100%}
+.pv-r polygon{fill:none;stroke:#2F6BE5;stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:.35;stroke-dasharray:2 5;stroke-linecap:round}
+.pv-r polygon:nth-child(2){opacity:.26}.pv-r polygon:nth-child(3){opacity:.18}.pv-r polygon:nth-child(4){opacity:.1}
+.pv-login{gap:8px;padding:18px 22px 16px}
+.pv-login>svg{width:24px}.pv-login>b{font-size:18px;line-height:22px;margin:0 0 4px}
+.pv-f{height:46px}.pv-kb{height:42px;margin-top:2px}.pv-sec{padding:7px 10px}
+.kdlg #pv .c4fr.pv2{padding:36px 24px}
+
+/* v2.8 the official Kite mark everywhere (90 x 60), the partner badge opposite the pair, icons on the rows */
+.kdlg .c4top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.kdlg .c4top .c4pair{margin-bottom:0}
+.kdlg .c4badge{height:36px;width:auto;display:block}
+.kdlg .c4pair span svg{height:auto;width:20px}
+.kdlg .c4kite svg{width:34px}
+.kdlg .pv-kt svg{width:28px}
+.kdlg .pv-login>svg{width:34px;color:inherit}
+.kdlg .bu-cr .kt{width:40px;height:auto;background:none;clip-path:none;display:block}.kdlg .bu-cr .kt svg{width:100%;height:auto;display:block}
+.kdlg .c4sum div{gap:12px}
+.kdlg .c4ri{display:grid;place-items:center;width:32px;height:32px;margin-right:0;border-radius:10px;background:#F5F5F5;color:#5C5C5C;font-style:normal}
+.kdlg .c4ri svg{width:17px;height:17px}
+.kdlg .c4sum{padding:2px 0}
+.kdlg .c4sum div{padding:12px 0}
+.kdlg .c4top .c4pair span{width:44px;height:44px;border-radius:13px}
+.kdlg .c4top .c4pair span svg{width:22px}.kdlg .c4top .c4pair span:first-child svg{height:20px;width:auto}
+.kdlg .c4badge{height:40px}
+.kdlg .c4badge{height:auto;display:inline-flex;align-items:center;gap:7px;padding:7px 14px 7px 10px;border-radius:999px;background:rgba(20,105,58,.08);color:#14693A;font:500 14px/20px TS,system-ui,sans-serif;white-space:nowrap}
+
+/* v2.9 safety row above the button; the new-window note lives inside the button */
+.kdlg .c4act{gap:12px;margin-top:24px}
+.kdlg .c4safe{order:-1;display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:0 16px;height:52px;border-radius:16px;background:#F5F9F6;box-shadow:inset 0 0 0 1px rgba(20,105,58,.14);color:#0A0A0A;text-decoration:none;font:500 15px/20px TS,system-ui,sans-serif;text-align:left;transition:background .2s}
+.kdlg .c4safe:hover{background:#EDF5EF}
+.kdlg .c4safe svg:first-child{width:18px;height:18px;color:#14693A;flex:none}
+.kdlg .c4safe span{flex:1}
+.kdlg .c4safe .c4arr{width:16px;height:16px;color:#6F6F6F}
+.kdlg .c4act .c4go{height:64px;flex-direction:column;gap:2px;padding:0 20px}
+.kdlg .c4go span{display:flex;align-items:center;justify-content:center;gap:8px;font:500 16px/20px TS,system-ui,sans-serif}
+.kdlg .c4go small{font:400 13px/16px TS,system-ui,sans-serif;color:rgba(255,255,255,.6)}
+.kdlg .c4act .c4fine{display:none}
+
+/* orders picture: real-looking Buy / Sell, a tap is refused with a clear message */
+.bu-ordw{position:relative;display:grid;gap:12px;width:min(320px,100%);justify-items:stretch}
+.bu-ticket{width:100%}
+.bu-ticket .bu-h{padding:14px 18px 8px}
+.bu-btns2 i.by{background:#2F6BE5;color:#fff}.bu-btns2 i.sl{background:#E5642A;color:#fff}
+.bu.is-ord .bu-btns2 i.by{animation:buTry 5s ease 1.9s both}
+.bu-deny{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:16px;background:rgba(179,40,47,.07);box-shadow:inset 0 0 0 1px rgba(179,40,47,.14);opacity:0;transform:translateY(6px);animation:buDeny .5s ease 2.2s forwards;text-align:left}
+.bu-deny svg{flex:none;width:18px;height:18px;margin-top:2px;color:#B3282F}
+.bu-deny b{display:block;font:500 14.5px/20px TS,system-ui,sans-serif;color:#0A0A0A}
+.bu-deny span{display:block;margin-top:2px;font:400 13px/18px TS,system-ui,sans-serif;color:#5C5C5C}
+.bu.is-ord .c4cur{left:90%;top:90%;animation:buOrdCur 5s ease-in-out .3s both;transition:none}
+.bu.is-still .bu-deny{opacity:1;transform:none;animation:none}
+@keyframes buDeny{to{opacity:1;transform:none}}
+@keyframes buTry{0%{transform:none}6%{transform:translateX(-5px)}12%{transform:translateX(5px)}18%{transform:translateX(-3px)}24%,100%{transform:none}}
+@keyframes buOrdCur{0%{left:92%;top:92%}35%,60%{left:30%;top:42%}100%{left:30%;top:42%}}
+
+/* v3.0 pill safety row; the new-window note sits under the button, centred, with an icon */
+.kdlg .c4safe{border-radius:999px;padding:0 20px}
+.kdlg .c4act .c4go{height:52px;flex-direction:row;gap:8px}
+.kdlg .c4go small{display:none}
+.kdlg .c4note{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font:400 14px/20px TS,system-ui,sans-serif;color:#6F6F6F}
+.kdlg .c4note svg{width:16px;height:16px;flex:none}
+.kdlg .c4act{gap:12px}
+
+/* orders picture: outline buttons with icons, no fills; the note is a neutral outline too */
+.bu-btns2 i.by,.bu-btns2 i.sl{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#0A0A0A;box-shadow:inset 0 0 0 1.5px #0A0A0A}
+.bu-btns2 i svg{width:16px;height:16px}
+.bu-deny{background:#fff;box-shadow:inset 0 0 0 1.5px #0A0A0A}
+.bu-deny svg{color:#0A0A0A}
+.kdlg .c4note svg{width:14px;height:14px}
+
+/* v3.1 waiting and error screens: header pair, smaller title, status card, steps with icons, outlined pill actions */
+.kdlg .c4s h2.is-sm{font-size:clamp(28px,3vw,40px);line-height:1.06}
+.kdlg .c4wc{display:flex;align-items:center;gap:14px;margin-top:24px;padding:14px 18px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(10,10,10,.08),0 12px 24px -16px rgba(10,10,10,.25)}
+.kdlg .c4mini{flex:none;width:44px;height:44px}
+.kdlg .c4mini svg{width:100%;height:100%;transform:rotate(-90deg)}
+.kdlg .c4mini circle{fill:none;stroke-width:7}
+.kdlg .c4mini .bgc{stroke:#EBEBEB}.kdlg .c4mini .fgc{stroke:#0A0A0A;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.kdlg .c4wc b{display:block;font:500 16px/22px TS,system-ui,sans-serif;color:#0A0A0A}
+.kdlg .c4wc span{display:block;font:400 14px/20px TS,system-ui,sans-serif;color:#6F6F6F}
+.kdlg .c4wc span i{font-style:normal;font-variant-numeric:tabular-nums;color:#0A0A0A;font-weight:500}
+.kdlg .c4st{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:14px}
+.kdlg .c4st li{display:flex;align-items:center;gap:12px;font:400 15px/22px TS,system-ui,sans-serif;color:#1a1a1a}
+.kdlg .c4s .c4act .c4cn{justify-content:center;height:52px;background:#fff;box-shadow:inset 0 0 0 1.5px #0A0A0A;border-radius:999px;font:500 15px TS,system-ui,sans-serif;color:#0A0A0A}
+.kdlg .c4s .c4act .c4cn:hover{background:#F5F5F5}
+.kdlg .c4two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kdlg .c4two .c4safe{order:0;padding:0 12px}
+.kdlg .c4bi2{display:grid;place-items:center;width:52px;height:52px;margin-bottom:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #0A0A0A;color:#0A0A0A;font-style:normal}
+.kdlg .c4bi2 svg{width:24px;height:24px}
+.kdlg .c4qc{margin-top:20px;padding:12px 16px;border-radius:16px;background:#F5F5F5;display:grid;gap:2px}
+.kdlg .c4qc small{font:400 12.5px/16px TS,system-ui,sans-serif;color:#6F6F6F}
+.kdlg .c4qc b{font:500 15px/22px TS,system-ui,sans-serif;color:#0A0A0A}
+.kdlg .c4how{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
+.kdlg .c4how li{display:flex;align-items:center;gap:12px;font:400 15px/22px TS,system-ui,sans-serif;color:#1a1a1a}
+.kdlg .c4how li i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #0A0A0A;font:500 12.5px TS,system-ui,sans-serif;font-style:normal}
+.kdlg .c4lk{display:flex;align-items:center;gap:10px;margin-top:20px;padding:11px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px #E6E6E6;font:400 13.5px/18px TS,system-ui,sans-serif;color:#5C5C5C}
+.kdlg .c4lk svg{flex:none;width:14px;height:14px;color:#14693A}
+.kdlg .c4s .c4s>p,.kdlg .c4s h2.is-sm+p{margin-top:12px}
+
+/* v3.2 waiting screen kept minimal: title, one line, plain timer, Cancel, one text link */
+.kdlg .c4tm{display:flex;align-items:center;gap:12px;margin-top:28px;font:400 16px/24px TS,system-ui,sans-serif;color:#6F6F6F}
+.kdlg .c4tm .c4mini{width:28px;height:28px}.kdlg .c4tm .c4mini circle{stroke-width:9}
+.kdlg .c4tm i{font-style:normal;font-variant-numeric:tabular-nums;font-weight:500;color:#0A0A0A}
+.kdlg .c4lnk{align-self:center;font:400 14px/20px TS,system-ui,sans-serif;color:#5C5C5C;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#CFCFCF;padding:4px}
+.kdlg .c4lnk:hover{color:#0A0A0A}
+
+/* v3.3 waiting: icon steps kept, plain timer, quiet text links (no boxes, nothing highlighted) */
+.kdlg .c4tm{margin-top:20px}
+.kdlg .c4s .c4st{margin-top:24px}
+.kdlg .c4qk{display:flex;align-items:center;gap:22px}
+.kdlg .c4qk .c4lnk{align-self:auto;padding:0}
+
+/* v3.4 trust row: shield-check badge, bold line plus a quiet line */
+.kdlg .c4lk{align-items:center;gap:14px;padding:12px 18px 12px 12px;border-radius:999px}
+.kdlg .c4lk i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(20,105,58,.1);color:#14693A}
+.kdlg .c4lk i svg{width:18px;height:18px}
+.kdlg .c4lk b{display:block;font:500 15px/20px TS,system-ui,sans-serif;color:#0A0A0A}
+.kdlg .c4lk span{display:block;font:400 13.5px/18px TS,system-ui,sans-serif;color:#6F6F6F}
+
+/* v3.5 a connector between the two logos; the login note is one quiet line, no fill; the trust row is a rounded rectangle, not a pill */
+.kdlg .c4pair{gap:0}
+.kdlg .c4pair em.c4cn2{position:relative;display:grid;place-items:center;width:44px;height:24px;font-size:0}
+.kdlg .c4pair em.c4cn2::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed #CFCFCF}
+.kdlg .c4pair em.c4cn2 svg{position:relative;width:24px;height:24px;padding:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #E4E4E4;color:#5C5C5C}
+.pv-sec{background:none!important;padding:2px 0 0!important;border-radius:0!important;font:400 12px/16px TS,system-ui,sans-serif!important;color:#6F6F6F!important}
+.pv-sec svg{color:#6F6F6F}
+.kdlg .c4lk{border-radius:18px}
+
+.kdlg .c4later{margin-top:2px}
+
+.kdlg .c4win{position:relative;color:#14693A;box-shadow:inset 0 0 0 2px #14693A;animation:c4pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.kdlg .c4win .c4tk{stroke-dasharray:1;stroke-dashoffset:1;animation:c4draw .45s .25s ease-out forwards}
+.kdlg .c4win u{position:absolute;inset:0;pointer-events:none}
+.kdlg .c4win u b{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--c);opacity:0;animation:c4spark .9s calc(.45s + var(--d)) ease-out forwards}
+@keyframes c4pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes c4draw{to{stroke-dashoffset:0}}
+@keyframes c4spark{0%{opacity:1;transform:rotate(var(--a)) translateY(-34px) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(-62px) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.kdlg .c4win,.kdlg .c4win .c4tk,.kdlg .c4win u b{animation:none}.kdlg .c4win .c4tk{stroke-dashoffset:0}.kdlg .c4win u{display:none}}
+.kdlg .c4win{width:64px;height:64px}
+.kdlg .c4win svg{width:30px;height:30px}
+.kdlg .c4win u svg{display:none}
+
+/* PHONE PASS: same frame as sign up and the tour. The dialog is a normal page at the dynamic viewport height (no fixed overlay), so the address bar never hides the button and pull-to-refresh works. Rails 8px from the edges, top and bottom lines with r16 corners, a line with joins under the logo row and between the action and the example. Header, type and buttons use sign up's scale. */
+@media(max-width:899px){
+  body:has(.kdlg.is-on)>:not(.kdlg):not(script):not(link):not(style){display:none!important}
+  html:has(.kdlg.is-on),body:has(.kdlg.is-on){margin:0;background:#fff;height:auto;min-height:0}
+  .kdlg.is-on{position:relative;inset:auto;z-index:auto;overflow:visible;display:block}
+  .kdlg .kd{--jr:16px;--ly:80px;--px:24px;--tt:29px;margin:8px;min-height:calc(100vh - 16px);min-height:calc(100dvh - 16px);border:0;background:#fff;overflow:visible}
+  .kdlg .kd::before{display:block;content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:
+    radial-gradient(circle at 100% 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 0 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 100% 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 100% 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 0 100%/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 100% 100%/var(--jr) var(--jr) no-repeat,
+    linear-gradient(var(--line),var(--line)) var(--jr) 0/calc(100% - var(--jr)*2) 1px no-repeat,
+    linear-gradient(var(--line),var(--line)) var(--jr) 100%/calc(100% - var(--jr)*2) 1px no-repeat,
+    linear-gradient(var(--line),var(--line)) 0 0/1px 100% no-repeat,
+    linear-gradient(var(--line),var(--line)) 100% 0/1px 100% no-repeat}
+  .kdlg .kd::after{display:block;content:"";position:absolute;left:0;right:0;top:calc(var(--ly) - var(--jr));width:auto;height:calc(var(--jr)*2 + 1px);margin:0;z-index:7;pointer-events:none;background:
+    linear-gradient(var(--line),var(--line)) 0 0/1px 100% no-repeat,
+    linear-gradient(var(--line),var(--line)) 100% 0/1px 100% no-repeat,
+    linear-gradient(var(--line),var(--line)) calc(var(--jr) - 1px) var(--jr)/calc(100% - var(--jr)*2 + 2px) 1px no-repeat,
+    radial-gradient(circle at 100% 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 1px 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 100% 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 1px calc(var(--jr) + 1px)/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) calc(100% - 1px) 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) calc(100% - 1px) calc(var(--jr) + 1px)/var(--jr) var(--jr) no-repeat}
+  .kdlg .c4skip{top:23.5px;right:24px;height:34px;padding:0 16px;font:500 14px/23px TS,system-ui,sans-serif;color:var(--ink)}
+  .kdlg .c4s{padding:calc(var(--ly) + 32px) 24px 24px}
+  .kdlg .c4a{position:relative;border-top:0;padding:40px 24px 24px;background:var(--pf)}
+  .kdlg .c4a::before{display:block;content:"";position:absolute;left:0;right:0;top:-16px;height:calc(var(--jr)*2 + 1px);z-index:8;pointer-events:none;background:
+    linear-gradient(var(--line),var(--line)) 0 0/1px 100% no-repeat,
+    linear-gradient(var(--line),var(--line)) 100% 0/1px 100% no-repeat,
+    linear-gradient(var(--line),var(--line)) calc(var(--jr) - 1px) var(--jr)/calc(100% - var(--jr)*2 + 2px) 1px no-repeat,
+    radial-gradient(circle at 100% 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 1px 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 100% 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) 1px calc(var(--jr) + 1px)/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 0,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) calc(100% - 1px) 0/var(--jr) var(--jr) no-repeat,
+    radial-gradient(circle at 0 100%,transparent calc(var(--jr) - .9px),var(--line) calc(var(--jr) - .5px),var(--line) var(--jr),#fff calc(var(--jr) + .4px)) calc(100% - 1px) calc(var(--jr) + 1px)/var(--jr) var(--jr) no-repeat}
+  .kdlg .c4s h2{font-size:34px;line-height:35.36px;letter-spacing:-1.36px}
+  .kdlg .c4go,.kdlg .c4act .c4go{height:52px;font-size:16px;font-weight:500}
+  .kd .qdock{left:8px;right:8px;bottom:8px}
+}
+@media(max-width:899px){.kdlg .c4a{overflow:visible;z-index:1}.kdlg .c4s{position:relative;z-index:0}}
+@media(max-width:899px){.kdlg .c4a::before{width:auto;transform:none;left:0;right:0}}
+/* PHONE: the example below is gone, the page scrolls and pulls to refresh again (the chat's body.gated locks the body), and the spacing is tighter */
+@media(max-width:899px){
+  body.gated:has(.kdlg.is-on){overflow:visible}
+  .kdlg .c4a{display:none}
+  .kdlg .c4top{margin-bottom:16px}
+  .kdlg .c4s h2+p{margin-top:8px}
+  .kdlg .c4act{margin-top:16px}
+}
+/* PHONE: "Not now" is a button to the left of "Log in with Kite"; the long text link goes */
+.kdlg .c4btns{display:contents}
+.kdlg .c4nn{display:none}
+@media(max-width:899px){
+  .kdlg .c4btns{display:flex;gap:8px}
+  .kdlg .c4btns .c4go{flex:1 1 auto;width:auto;min-width:0;padding:0 16px}
+  .kdlg .c4nn{display:flex;justify-content:center;flex:none;height:52px;margin:0;padding:0 20px;width:auto;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--line2);text-decoration:none;font:500 16px/1 TS,system-ui,sans-serif;color:var(--ink)}
+  .kdlg .c4later{display:none}
+}
+/* PHONE, "Is it safe" screen: Back is a full-width row above the login button, like the "Is it safe to connect?" row on Connect; the small Back pill at the top goes */
+.kdlg .c4bk2{display:none}
+@media(max-width:899px){
+  .kdlg .c4bk2{display:flex;order:-1}
+  .kdlg .c4bk2 .c4arr{margin:0}
+  .kdlg .c4bk2 span{flex:1;text-align:left}
+  .kdlg .c4back{display:none!important}
+}
+/* PHONE, "Is it safe" screen: the logo row and the buttons stay in place; only the questions scroll */
+@media(max-width:899px){
+  .kdlg .kd:has(.c4faq){height:calc(100vh - 16px);height:calc(100dvh - 16px);min-height:0;overflow:hidden}
+  .kdlg .c4s:has(.c4faq){position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;padding-bottom:24px;box-sizing:border-box}
+  .kdlg .c4s:has(.c4faq)>h2,.kdlg .c4s:has(.c4faq)>.c4act{flex:none}
+  .kdlg .c4faq{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:12px 0}
+  .kdlg .c4s:has(.c4faq)>.c4act{margin-top:0;padding-top:12px;background:#fff}
+}
+@media(max-width:899px){
+  .kdlg .c4bk2{justify-content:center;gap:8px}
+  .kdlg .c4bk2 span{flex:none;text-align:center}
+}
+/* PHONE: in every state the buttons sit at the bottom edge, in the same place as the tour and the "Is it safe" screen, so they never move */
+@media(max-width:899px){
+  .kdlg .kd{height:calc(100vh - 16px);height:calc(100dvh - 16px);min-height:0}
+  .kdlg .c4s{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;padding-bottom:24px;box-sizing:border-box;overflow-y:auto}
+  .kdlg .c4s>.c4act{margin-top:auto;padding-top:16px;flex:none}
+}
+/* PHONE, "Is it safe" screen: the questions fade out at the bottom while there is more to scroll to */
+@media(max-width:899px){
+  .kdlg .c4faq:not(.is-end){-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
+}
+/* PHONE, Back on the "Is it safe" screen: an outline pill like Not now. The word is truly centred; the arrow sits at the left edge, so the arrow's weight can't pull the word off-centre. */
+@media(max-width:899px){
+  .kdlg .c4bk2{position:relative;justify-content:center;height:52px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--line2);text-decoration:none;font:500 16px/1 TS,system-ui,sans-serif;color:var(--ink);padding:0}
+  .kdlg .c4bk2 .c4arr{position:absolute;left:20px;top:50%;width:18px;height:18px;margin:-9px 0 0;color:var(--ink)}
+  .kdlg .c4bk2 span{flex:none;text-align:center}
+}
+@media(max-width:899px){
+  .kdlg .c4s .c4act .c4bk2{box-shadow:inset 0 0 0 1.5px #0A0A0A;font:500 15px/1 TS,system-ui,sans-serif;color:#0A0A0A;background:#fff}
+  .kdlg .c4s .c4act .c4bk2 .c4arr{color:#0A0A0A;stroke:#0A0A0A}
+  .kdlg .c4s .c4act .c4bk2:hover{background:#F5F5F5}
+}
+/* PHONE, Connect screen: centred. Logos, then the "Official Kite partner" tag, then the title and a short line; the rows and buttons stay as they were. */
+@media(max-width:899px){
+  .kdlg .c4s:has(.c4top){text-align:center}
+  .kdlg .c4s .c4top{flex-direction:column;align-items:center;justify-content:center;gap:14px;margin-bottom:20px}
+  .kdlg .c4s:has(.c4top) h2{text-align:center}
+  .kdlg .c4s:has(.c4top) h2+p{text-align:center;margin-left:auto;margin-right:auto;max-width:300px;text-wrap:balance}
+}
+/* PHONE, short screens (a browser with its bars showing is about 660px tall): tighten the Connect screen so its buttons stay at the bottom edge, in the same place as on the "Is it safe" screen, instead of the page scrolling */
+@media(max-width:899px) and (max-height:760px){
+  .kdlg .c4s{padding-top:calc(var(--ly) + 20px)}
+  .kdlg .c4s .c4top{margin-bottom:12px;gap:10px}
+  .kdlg .c4s:has(.c4top) h2{font-size:30px;line-height:31px}
+  .kdlg .c4sum{margin-top:16px}
+  .kdlg .c4sum div{padding:10px 0}
+  .kdlg .c4s>.c4act{padding-top:8px}
+}
+@media(max-width:899px) and (max-height:700px){
+  .kdlg .c4s{padding-top:calc(var(--ly) + 12px)}
+  .kdlg .c4s .c4top{margin-bottom:8px;gap:8px}
+  .kdlg .c4s:has(.c4top) h2{font-size:28px;line-height:29px}
+  .kdlg .c4sum{margin-top:12px}
+  .kdlg .c4sum div{padding:8px 0}
+}
+/* PHONE: the other states follow the Connect screen. Centred icon, title and line at the top; the steps as a hairline list like Access / Lasts / Cost; the buttons at the bottom edge ("Not now" outline on the left, the main button on the right, the small link under them where the note sits on Connect). */
+@media(max-width:899px){
+  .kdlg .c4s:has(.c4bi2,.c4tm){text-align:center}
+  .kdlg .c4s .c4bi2{margin:0 auto 16px;width:56px;height:56px}
+  .kdlg .c4s .c4win{width:56px;height:56px}
+  .kdlg .c4s h2.is-sm{font-size:34px;line-height:35.36px;letter-spacing:-1.36px;text-align:center}
+  .kdlg .c4s h2.is-sm+p{margin:8px auto 0;max-width:300px;text-wrap:balance}
+  /* waiting: the timer, centred */
+  .kdlg .c4s .c4tm{justify-content:center;margin-top:12px}
+  /* the lists: hairlines, like the rows on Connect */
+  .kdlg .c4s .c4how,.kdlg .c4s .c4st{margin-top:20px;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left}
+  .kdlg .c4s .c4how li,.kdlg .c4s .c4st li{padding:14px 0;font:400 16px/24px TS,system-ui,sans-serif;color:var(--body)}
+  .kdlg .c4s .c4how li+li,.kdlg .c4s .c4st li+li{border-top:1px solid var(--line)}
+  .kdlg .c4s .c4lk{text-align:left;margin-top:16px}
+  /* buttons: Not now left, main right, link under */
+  .kdlg .c4s .c4act:has(.c4two){display:grid;grid-template-columns:auto 1fr;gap:8px;text-align:center}
+  .kdlg .c4s .c4act .c4two{display:contents}
+  .kdlg .c4s .c4act .c4two #kc{grid-row:1;grid-column:1;padding:0 20px;width:auto}
+  .kdlg .c4s .c4act #kgo{grid-row:1;grid-column:2;width:auto;min-width:0}
+  .kdlg .c4s .c4act .c4two #khelp{grid-row:2;grid-column:1/3;justify-self:center;height:auto;margin-top:8px;padding:0;background:none;box-shadow:none;font:400 14px/20px TS,system-ui,sans-serif;color:var(--quiet);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+  /* waiting: Cancel is the outline button, the link goes under it */
+  .kdlg .c4s .c4act .c4qk{display:grid;gap:12px;justify-items:center}
+  .kdlg .c4s .c4act .c4qk #kc{width:100%;height:52px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1.5px #0A0A0A;font:500 15px/1 TS,system-ui,sans-serif;color:#0A0A0A;text-decoration:none;padding:0}
+  .kdlg .c4s .c4act .c4qk #kre{font:400 14px/20px TS,system-ui,sans-serif;color:var(--quiet)}
+}
+/* PHONE, short screens: the queued-question strip would cover the buttons, so it steps aside; the failure screens tighten like Connect did */
+@media(max-width:899px) and (max-height:700px){
+
+  .kdlg .c4s .c4bi2,.kdlg .c4s .c4win{width:44px;height:44px;margin-bottom:10px}
+  .kdlg .c4s h2.is-sm{font-size:28px;line-height:29px;letter-spacing:-1px}
+  .kdlg .c4s .c4how,.kdlg .c4s .c4st{margin-top:12px}
+  .kdlg .c4s .c4how li,.kdlg .c4s .c4st li{padding:9px 0;font-size:15px;line-height:21px}
+  .kdlg .c4s .c4lk{margin-top:10px;padding:8px 14px 8px 10px}
+}
+/* PHONE, waiting: the timer sits above the title */
+@media(max-width:899px){
+  .kdlg .c4s .c4tm{order:-1;margin:0 0 16px}
+}
+/* PHONE, a question is waiting (typed on the homepage): the "Your question" strip takes the bottom; the buttons sit just above it, same on every screen */
+@media(max-width:899px){
+  .kdlg .kd.has-q .c4s{padding-bottom:calc(var(--qh,96px) + 8px + 16px)}
+  .kdlg .kd.has-q .c4faq{margin-bottom:8px}
+}
+
+/* PHONE: the question is a chip next to Skip. Tap it for the question and what happens to it. The bottom strip steps aside. */
+.qchip,.qpop{display:none}
+@media(max-width:899px){
+  .kdlg .kd .qdock{display:none!important}
+  .kdlg .kd.has-q{--qh:0px}
+  .kdlg .kd.has-q .c4s{padding-bottom:24px}
+  .kdlg .kd.has-q .c4faq{margin-bottom:12px}
+  .qchip{display:inline-flex;position:absolute;z-index:9;align-items:center;gap:6px;height:34px;padding:0 13px 0 11px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #DCDCDC;font:500 14px/1 TS,system-ui,sans-serif;color:#0A0A0A;border:0;cursor:pointer}
+  .qchip svg{width:16px;height:16px;fill:none;stroke:#2F6BE5;stroke-width:1.5;stroke-linejoin:round}
+  .qchip[aria-expanded="true"]{box-shadow:inset 0 0 0 1.5px #2F6BE5}
+  .qpop:not([hidden]){display:grid;gap:10px;position:absolute;z-index:30;left:24px;right:24px;top:calc(var(--ly,80px) + 10px);padding:16px 18px 18px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #E2E2E2,0 14px 40px rgba(0,0,0,.14);text-align:left}
+  .qph{display:flex;align-items:center;gap:8px;font:500 14px/20px TS,system-ui,sans-serif;color:#2F6BE5}
+  .qph svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+  .qpt{font:500 18px/26px TS,system-ui,sans-serif;color:#0A0A0A;letter-spacing:-.2px}
+  .qpc{padding-top:10px;border-top:1px solid #EAEAEA;font:400 14px/21px TS,system-ui,sans-serif;color:#6F6F6F}
+}
+@media(max-width:380px){.qchip span{display:none}.qchip{padding:0 11px}}
+/* app only: where focus lands when the page opens */
+.kdlg .c4focus{position:absolute;outline:none}
 /* ===== morning ===== */
 /* morning: Next morning. Styles for this flow only. */
 /* ===== flow 09: next morning ===== */

@@ -703,7 +703,6 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
       />
     ) : null}
     <KiteDialog
-      kiteUntil={shell.kiteUntil}
       mode={kite.state.mode}
       onBack={kite.back}
       onCancel={kite.cancel}
@@ -716,6 +715,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
       onStart={kite.start}
       open={kite.open}
       pendingQuestion={kite.pendingQuestion}
+      reason={kite.state.reason}
       secondsLeft={kite.state.secondsLeft}
     />
     {trade ? <TradeDialog apiKey={broker?.publisherApiKey ?? null} context={trade.context} key={trade.id} onClose={() => setTrade(null)} onReconnect={() => kite.openDialog()} onSessionLost={onSessionLost} /> : null}
