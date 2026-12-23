@@ -8,6 +8,7 @@ import { STREAM_DROPPED, type AnswerModel, buildAnswer } from '@/lib/v2/answer-m
 import { callTimes, liveAnswer, storedAnswer } from '@/lib/v2/answer-parts';
 import { AnswerMessage, UserMessage } from './answer';
 import { ChatShell, type ChatShellProps } from './chat-shell';
+import { ChatShell as NewChatShell, type ShellExtras } from '@/components/v3/chat/chat-shell';
 import type { ComposerHandle } from './composer';
 import { toast } from './toast';
 import { QuestionCard } from './question-card';
@@ -61,8 +62,11 @@ export function Conversation({
   onPrefilled,
   onTrade,
   onStreamDropped,
+  extras,
   ...shell
 }: ShellPassthrough & {
+  /** Set by the preview of the new design (/lab/chat-live): the conversation is drawn in the new shell. */
+  readonly extras?: ShellExtras;
   /**
    * The live stream broke while the turn is still running server-side: the app opens the turn's thread
    * (found by this draft's `chatKey`, or the open thread) and follows its stored history, as it does for
@@ -306,20 +310,9 @@ export function Conversation({
   const userText = (m: EveMessage) => m.parts.map((p) => (p.type === 'text' ? p.text : '')).join('');
   let index = 0;
 
-  return (
-    <ChatShell
-      {...shell}
-      busy={busy}
-      dockAbove={watchPanel}
-      dockRef={dock}
-      empty={empty}
-      heroRef={hero}
-      onAsk={askAndCloseWatch}
-      onShare={share}
-      onStop={stop}
-      pulseKey={pulseKey}
-      title={shownTitle}
-    >
+  const frame = { ...shell, busy, dockAbove: watchPanel, dockRef: dock, empty, heroRef: hero, onAsk: askAndCloseWatch, onShare: share, onStop: stop, pulseKey, title: shownTitle };
+  const thread = (
+    <>
       {loading ? (
         <>
           {title ? <UserMessage index={index++} text={title} /> : null}
@@ -400,6 +393,13 @@ export function Conversation({
         />
       ) : null}
       {afterThread}
-    </ChatShell>
+    </>
+  );
+  return extras ? (
+    <NewChatShell {...frame} {...extras}>
+      {thread}
+    </NewChatShell>
+  ) : (
+    <ChatShell {...frame}>{thread}</ChatShell>
   );
 }

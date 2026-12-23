@@ -1,0 +1,41 @@
+/* What the app needs on top of the ported design (kit.css, app.css): parts the mockup does not draw,
+   built from its own tokens. */
+
+/* The shell follows the visible height, so the phone keyboard never hides the box. */
+.app{height:var(--vvh,100dvh)}
+
+/* Browsers drop clicks on a disabled text field; let them reach the greyed-out box, which starts the Kite login. */
+.field.mo-off textarea{pointer-events:none}
+
+/* a question keeps the lines it was typed with */
+.msg.me{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* a chat that is still answering in the background */
+.sb-busy{flex:none;width:12px;height:12px;margin-right:var(--sp-8)}
+
+/* a watcher whose rule names no level shows the rule itself */
+.wch-t{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Rename and Share sit above Delete, which alone is red */
+.rmenu button.plain{color:var(--ink)}
+.rmenu button.plain svg{color:var(--mute)}
+.rn-i{box-sizing:border-box;width:100%;height:48px;padding:0 var(--sp-16);border:1px solid var(--line);border-radius:16px;outline:0;background:var(--soft);color:var(--ink);font:400 var(--fs-16)/24px TS}
+.rn-i:focus{border-color:var(--ink)}
+
+/* search over your chats */
+.find{position:fixed;inset:0;z-index:70;display:grid;justify-items:center;align-items:start;padding:min(14vh,120px) var(--sp-16) var(--sp-16);background:rgba(0,0,0,.4);animation:cfi .16s ease both}
+.find-b{width:min(560px,100%);max-height:min(520px,70vh);display:grid;grid-template-rows:auto minmax(0,1fr);border-radius:28px;background:var(--bg);color:var(--body);box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.3);overflow:hidden;animation:cfb .2s cubic-bezier(.2,.8,.2,1) both}
+.find-i{display:flex;align-items:center;gap:var(--sp-12);padding:var(--sp-12) var(--sp-12) var(--sp-12) var(--sp-20);border-bottom:1px solid var(--line)}
+.find-i>.i{flex:none;width:18px;height:18px;color:var(--mute)}
+.find-i input{flex:1;min-width:0;height:36px;border:0;outline:0;background:none;color:var(--ink);font:400 var(--fs-16)/24px TS}
+.find-i input::placeholder{color:var(--mute)}
+.find-l{overflow:auto;padding:var(--sp-8);display:grid;align-content:start}
+.find-l button{display:flex;align-items:center;gap:var(--sp-12);min-height:44px;padding:0 var(--sp-12);border:0;border-radius:14px;background:none;color:var(--ink);font:inherit;font-size:var(--fs-14);text-align:left;cursor:pointer}
+.find-l button:hover,.find-l button.on{background:var(--hover)}
+.find-l span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.find-l small,.find-l p{color:var(--mute);font-size:var(--fs-13)}
+.find-l p{margin:0;padding:var(--sp-16) var(--sp-12)}
+
+/* one-line message */
+.toast2{display:none;position:fixed;left:50%;bottom:120px;z-index:80;transform:translateX(-50%);max-width:min(440px,calc(100vw - 32px));padding:var(--sp-8) var(--sp-16);border-radius:999px;background:var(--ink);color:var(--bg);font-size:var(--fs-14);line-height:20px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+@media(prefers-reduced-motion:reduce){.find,.find-b{animation:none}}

@@ -17,6 +17,8 @@ import { fetchUsage, type Usage } from './usage-api';
 import { useKiteConnect } from './use-kite-connect';
 import { AccountPanel } from './account-panel';
 import { accountKite, accountUsage } from '@/lib/v2/account';
+import type { ShellExtras } from '@/components/v3/chat/chat-shell';
+import { copyLater, transcript } from '@/lib/v3/share';
 import { TradeDialog } from './trade-dialog';
 import type { TradeContext } from '@/lib/v2/trade';
 import { prefillFromParams } from '@/lib/client/kite-publisher';
@@ -41,6 +43,7 @@ const STRIP_MS = 6000;
 /** The "Kite connected at …" note after a reconnect is a passing notice, not a fixture of the chat. */
 const RECONNECT_NOTE_MS = 8000;
 const WATCH_REFRESH_MS = 15_000;
+const WATCH_STRIP_MS = 60_000;
 const GATE_TEXT = 'Connect Kite to start asking. Read-only.';
 const HOMEPAGE_QUESTION = 'slash-home:queued-question';
 
@@ -62,7 +65,7 @@ function authOf(b: BrokerStatus | null): ShellAuth {
   return 'delayed';
 }
 
-export function ChatApp({ connectorUrl }: { readonly connectorUrl: string }) {
+export function ChatApp({ connectorUrl, newDesign }: { readonly connectorUrl: string; readonly newDesign?: boolean }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     syncSignedInCookies();
@@ -73,10 +76,10 @@ export function ChatApp({ connectorUrl }: { readonly connectorUrl: string }) {
     setReady(true);
   }, []);
   if (!ready) return null;
-  return <LoggedInChat connectorUrl={connectorUrl} />;
+  return <LoggedInChat connectorUrl={connectorUrl} newDesign={newDesign} />;
 }
 
-function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
+function LoggedInChat({ connectorUrl, newDesign }: { readonly connectorUrl: string; readonly newDesign?: boolean }) {
   // The boot script set the saved theme before paint; sync the browser bar, and leave other pages dark.
   useEffect(() => {
     applyTheme(savedTheme());
@@ -112,6 +115,7 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
   }, [reconnectNote]);
   // Asking something moves the chat on: the note would otherwise sit under the new question.
   const dismissNote = useCallback(() => setReconnectNote(null), []);
+  const [openWatch, setOpenWatch] = useState<string | undefined>();
   const [watches, setWatches] = useState<WatchSummary[] | null>(null);
   const [watchesError, setWatchesError] = useState<string | null>(null);
   const [prefill, setPrefill] = useState<{ text: string; n: number } | null>(null);
@@ -294,11 +298,12 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
     }
   }, [onSessionLost]);
   useEffect(() => {
-    if (view.kind !== 'watchers') return;
+    // The new design shows running watchers on every screen; elsewhere they refresh less often.
+    if (view.kind !== 'watchers' && !newDesign) return;
     void refreshWatches();
-    const t = window.setInterval(() => void refreshWatches(), WATCH_REFRESH_MS);
+    const t = window.setInterval(() => void refreshWatches(), view.kind === 'watchers' ? WATCH_REFRESH_MS : WATCH_STRIP_MS);
     return () => window.clearInterval(t);
-  }, [view.kind, refreshWatches]);
+  }, [view.kind, refreshWatches, newDesign]);
 
   // Threads already opened come back instantly from this cache (then refresh in the background);
   // a first open shows the skeleton instead of the empty hero. A cached copy is only trusted while
@@ -587,7 +592,28 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
     onAskExample: (q: string) => openDraftWith(q, true),
   };
 
+  const extras: ShellExtras | undefined = newDesign
+    ? {
+        watcherList: (watches ?? []).map((w) => toW8(w)),
+        source: connected ? 'realtime' : 'off',
+        kiteLine: broker?.status === 'token_expired' && expiredEarly ? 'Kite session expired' : undefined,
+        onOpenWatcher: (id) => {
+          setOpenWatch(id ?? undefined);
+          setView({ kind: 'watchers' });
+        },
+        onDisconnectKite: () => void disconnectKite().catch(() => toast('Could not disconnect Kite. Please try again.')),
+        onSignOut: signOut,
+        onShareChat: (id) => {
+          copyLater(getThread(id).then((d) => transcript(d.messages)))
+            .then(() => toast('Chat copied. Paste it where you want to share it.'))
+            .catch((e: unknown) => {
+              if (!onSessionLost(e)) toast('Could not copy this chat. Please try again.');
+            });
+        },
+      }
+    : undefined;
   const shell = {
+    extras,
     sessions,
     currentId,
     auth,
@@ -636,6 +662,8 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
       view.kind === 'watchers' ? (
         <WatchersScreen
           actions={watcherActions}
+          initialSelected={openWatch}
+          key={openWatch ?? 'list'}
           email={getUser()?.email ?? ''}
           error={watchesError}
           loading={watches === null}
@@ -657,7 +685,10 @@ function LoggedInChat({ connectorUrl }: { readonly connectorUrl: string }) {
     },
     onDeleteChat: (id: string) => void removeThread(id),
     onRenameChat: (id: string, title: string) => void rename(id, title),
-    onWatchers: () => setView({ kind: 'watchers' }),
+    onWatchers: () => {
+      setOpenWatch(undefined);
+      setView({ kind: 'watchers' });
+    },
     onAccount: () => {
       setAccountNow(Date.now());
       setAccountOpen(true);
