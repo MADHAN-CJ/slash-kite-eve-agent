@@ -17,10 +17,13 @@ export const legal = {
   marketingUrl: "https://slash.markets",
   appUrl: "https://app.slash.markets",
   openSourceUrl: "https://github.com/MADHAN-CJ/zap-kite-mcp",
+  museDocsUrl: "https://mcp-server.slash.markets/docs",
+  securityContact: "Madhan",
+  securityEmail: "madhan@revise.network",
   effectiveDate: "22 October 2026",
-  lastUpdated: "22 October 2026",
-  /** The Privacy Policy changed after the Terms (PostHog: email + chat topic labels). */
-  privacyLastUpdated: "22 December 2026",
+  lastUpdated: "[day the Muse changes go live]",
+  /** The Privacy Policy can change without the Terms. */
+  privacyLastUpdated: "[day the Muse changes go live]",
 } as const;
 
 export const legalPlaceholders = Object.entries(legal)

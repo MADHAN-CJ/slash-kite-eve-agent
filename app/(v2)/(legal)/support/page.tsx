@@ -23,6 +23,10 @@ const sections: readonly LegalSection[] = [
           under India&apos;s IT rules is {legal.grievanceOfficer} (
           <a href={`mailto:${legal.grievanceEmail}`}>{legal.grievanceEmail}</a>).
         </p>
+        <p>
+          To report a security problem, write to {legal.securityContact} (
+          <a href={`mailto:${legal.securityEmail}`}>{legal.securityEmail}</a>).
+        </p>
       </>
     ),
   },
@@ -35,7 +39,8 @@ const sections: readonly LegalSection[] = [
           The email address of your <MarketsLabel /> account.
         </li>
         <li>
-          Which AI assistant you use (Claude or ChatGPT) and roughly when the problem happened (date
+          Which AI assistant you use (Claude, ChatGPT or Muse) and roughly when the problem happened
+          (date
           and time, IST).
         </li>
         <li>
@@ -53,16 +58,22 @@ const sections: readonly LegalSection[] = [
         <p>
           <strong>&ldquo;The session has expired&rdquo;:</strong> Zerodha ends every Kite session
           during its overnight reset. Open the account page at {legal.appUrl}, log in to Zerodha
-          again, and your watchers resume by themselves.
+          again, and your watchers resume by themselves. NSE market data works without this.
         </p>
         <p>
           <strong>Watchers:</strong> your assistant creates them; pausing, resuming and cancelling
-          happens on the account page. The first check is a baseline and never alerts.
+          happens on the account page, or in the chat if you use Muse. The first check is a baseline
+          and never alerts.
         </p>
         <p>
           <strong>Trading:</strong> <MarketsLabel /> never places, modifies or cancels orders for
           you. The "Trade on Kite" button opens Zerodha's own Kite window, where you review and
           place the order yourself. Open it in Safari or Chrome, not an in-app browser.
+        </p>
+        <p>
+          <strong>Disconnecting Muse:</strong> our access for Muse ends and the watchers created
+          through Muse are deleted. Your account, your Zerodha connection and your other watchers
+          stay.
         </p>
       </>
     ),
@@ -72,7 +83,8 @@ const sections: readonly LegalSection[] = [
     title: "Policies and source",
     body: (
       <p>
-        <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · the server
+        <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> ·{" "}
+        <a href={legal.museDocsUrl}>Documentation of the Muse connector</a> · the server
         is open source at <a href={legal.openSourceUrl}>{legal.openSourceUrl}</a>.
       </p>
     ),
@@ -85,7 +97,7 @@ export default function SupportPage() {
       intro={
         <p>
           Help with your <MarketsLabel /> account, the Zerodha connection, watchers, or the
-          connector in Claude and ChatGPT.
+          connector in Claude, ChatGPT and Muse.
         </p>
       }
       sections={sections}

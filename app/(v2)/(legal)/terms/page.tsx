@@ -3,7 +3,7 @@ import { LegalPage, type LegalSection, legalMetadata, MarketsLabel } from "@/com
 
 export const metadata = legalMetadata(
   "Terms of Service",
-  "The terms that govern your use of /markets: a market data and alerting service for Claude and ChatGPT that never places orders for you.",
+  "The terms that govern your use of /markets: a market data and alerting service for Claude, ChatGPT and Muse that never places orders for you.",
 );
 
 const P = ({ children }: { readonly children: string }) => (
@@ -20,8 +20,9 @@ const sections: readonly LegalSection[] = [
           <MarketsLabel /> (the “Service”) is operated by <P>{legal.companyName}</P>,{" "}
           <P>{legal.companyType}</P>, with its registered office at <P>{legal.registeredAddress}</P>{" "}
           (“we”, “us”, “our”). The Service consists of the website at {legal.marketingUrl}, the
-          account application at {legal.appUrl}, the connector that AI assistants such as Claude and
-          ChatGPT use to reach it, the Python library those assistants write against, and the
+          account application at {legal.appUrl}, the connector that AI assistants such as Claude,
+          ChatGPT and Muse use to reach it, the Python library those assistants write against, and
+          the
           watcher alerts we send by email.
         </p>
         <p>
@@ -41,13 +42,16 @@ const sections: readonly LegalSection[] = [
         <p>To use the Service you must:</p>
         <ul>
           <li>be at least 18 years old and able to enter into a binding contract;</li>
-          <li>
-            hold a trading account with Zerodha Broking Limited (“Zerodha”) that you are entitled to
-            access through Zerodha’s Kite Connect interface;
-          </li>
           <li>use the Service only for your own account and not on behalf of anyone else;</li>
           <li>not be barred from using the Service under any applicable law or regulation.</li>
         </ul>
+        <p>
+          You need a trading account with Zerodha Broking Limited (“Zerodha”) only for the parts of
+          the Service that use Zerodha: live prices, option chains, commodities and currency, and
+          your own positions, holdings, funds, orders and trades. The delayed NSE market data works
+          without one. If you connect a Zerodha account, it must be one that you are entitled to
+          access through Zerodha’s Kite Connect interface.
+        </p>
         <p>
           The Service currently supports Indian markets only. We may add or remove markets, brokers
           and AI assistants at any time.
@@ -79,7 +83,8 @@ const sections: readonly LegalSection[] = [
     body: (
       <>
         <p>
-          You connect Zerodha by logging in on Zerodha’s own website through Kite Connect. Zerodha
+          Connecting Zerodha is optional. You connect it by logging in on Zerodha’s own website
+          through Kite Connect. Zerodha
           then issues the Service a session token for your account. We never see your Zerodha
           password, PIN or two-factor code. We store the session token encrypted and use it solely
           to make read requests on your behalf. You can end the connection at any time from your
@@ -108,8 +113,9 @@ const sections: readonly LegalSection[] = [
     body: (
       <>
         <p>
-          The Service works inside AI assistants you already use, such as Claude by Anthropic and
-          ChatGPT by OpenAI (“AI Providers”). When you connect the Service to an AI assistant, the
+          The Service works inside AI assistants you already use, such as Claude by Anthropic,
+          ChatGPT by OpenAI and Muse by Meta (“AI Providers”). When you connect the Service to an AI
+          assistant, the
           assistant writes small programs that run on our servers against your data and returns only
           what those programs print. You should understand that:
         </p>
@@ -144,9 +150,16 @@ const sections: readonly LegalSection[] = [
           them on a schedule during market hours and emails you when a condition becomes true.
           Alerts are informational. We do not guarantee that a check will run at any particular
           time, that an alert will be delivered or delivered promptly, or that a condition will be
-          detected before the market moves. Watchers pause automatically when your Zerodha session
-          ends and expire after the period shown on your account page. You can pause, resume or
+          detected before the market moves. Watchers that use Zerodha data pause automatically when
+          your
+          Zerodha session ends. All watchers expire after the period shown on your account page. You
+          can pause, resume or
           cancel them there at any time.
+        </p>
+        <p>
+          In Muse you can also ask the assistant to pause, resume or cancel a watcher, if you
+          allowed this when you connected. Watchers created through Muse are deleted when you
+          disconnect the Service in Muse. Your other watchers stay.
         </p>
       </>
     ),
@@ -382,8 +395,9 @@ export default function TermsPage() {
       intro={
         <>
           <p>
-            In short: <MarketsLabel /> lets an AI assistant you already use read your Zerodha
-            account and Indian market data, and emails you when a condition you set becomes true. It
+            In short: <MarketsLabel /> lets an AI assistant you already use read Indian market data
+            and, if you connect it, your Zerodha account, and emails you when a condition you set
+            becomes true. It
             never places orders for you; any trade is placed by you, in Zerodha's own Kite window.
             It is a research tool, not investment advice. You decide what to do with what it shows
             you.

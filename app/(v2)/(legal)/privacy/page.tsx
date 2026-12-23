@@ -28,7 +28,8 @@ const sections: readonly LegalSection[] = [
           Information Technology Act, 2000. We are the data fiduciary for the data described here.
         </p>
         <p>
-          The policy does not cover Zerodha, Anthropic, OpenAI or any other company whose products
+          The policy does not cover Zerodha, Anthropic, OpenAI, Meta or any other company whose
+          products
           you use alongside the Service. Their own policies apply to what they collect.
         </p>
       </>
@@ -69,11 +70,13 @@ const sections: readonly LegalSection[] = [
           </li>
           <li>
             Files a program chooses to save in your private workspace on our server, until you
-            delete them or your account is deleted.
+            delete them or your account is deleted. This does not apply to Muse: programs sent
+            through Muse start in an empty folder that is deleted when they end.
           </li>
           <li>
-            The connector registration your AI assistant creates (its name and redirect addresses)
-            and one-way hashes of the access and refresh tokens we issue to it.
+            The connector registration your AI assistant creates (its name and redirect addresses),
+            what you allowed it to do, and one-way hashes of the access and refresh tokens we issue
+            to it.
           </li>
         </ul>
         <h3>Chats in our web application</h3>
@@ -88,7 +91,8 @@ const sections: readonly LegalSection[] = [
         <ul>
           <li>
             Each watcher’s symbol, description, the program that evaluates it, its schedule and
-            market, the latest value it reported, and the history of alerts it raised.
+            market, the value it reported at each check, the history of alerts it raised, and
+            whether it was created through Muse.
           </li>
         </ul>
         <h3>Technical</h3>
@@ -216,7 +220,8 @@ const sections: readonly LegalSection[] = [
             Service is accessing your account.
           </li>
           <li>
-            <strong>Your AI Provider (for example Anthropic or OpenAI).</strong> Whatever a program
+            <strong>Your AI Provider (for example Anthropic, OpenAI or Meta).</strong> Whatever a
+            program
             prints is returned to the AI assistant you connected and becomes part of your
             conversation with that provider. This can include positions, holdings, funds, order
             history and market data. We do not control how your AI Provider stores or uses it;
@@ -263,7 +268,8 @@ const sections: readonly LegalSection[] = [
       <p>
         Account, connection, watcher and web-chat records are stored in a database in Bangalore,
         India. The connector and watcher servers that run programs and hold the encrypted session
-        token in memory are also in Bangalore. The website and account application are served from the United States and
+        token in memory are also in Bangalore. The website and account application are served from
+        the United States and
         from edge locations near you. Emails are sent from the United States. Web-application chats
         are processed by Anthropic, web-search queries by Tavily and analytics by PostHog, all in
         the United States. By using the Service
@@ -314,12 +320,17 @@ const sections: readonly LegalSection[] = [
             </tr>
             <tr>
               <td>Workspace files</td>
-              <td>Until you delete them or your account is deleted</td>
+              <td>
+                Until you delete them or your account is deleted. No files are kept for programs
+                sent
+                through Muse.
+              </td>
             </tr>
             <tr>
               <td>Connector tokens</td>
               <td>
-                Access tokens 1 hour, refresh tokens 30 days; records purged a day after expiry
+                Access tokens 1 hour, refresh tokens 30 days; records purged a day after expiry.
+                Disconnecting in Muse ends both at once.
               </td>
             </tr>
             <tr>
@@ -333,8 +344,14 @@ const sections: readonly LegalSection[] = [
             <tr>
               <td>Watchers and alert history</td>
               <td>
-                Until you cancel the watcher and we purge finished watchers, or account deletion
+                Until your account is deleted or you ask us to erase them, including watchers that
+                have ended or that you cancelled. Watchers created through Muse are deleted with
+                their alert history when you disconnect the Service in Muse.
               </td>
+            </tr>
+            <tr>
+              <td>Values recorded at each check of a watcher</td>
+              <td>90 days, also when the watcher itself has been deleted</td>
             </tr>
             <tr>
               <td>Server logs</td>
@@ -377,7 +394,9 @@ const sections: readonly LegalSection[] = [
             <tr>
               <td>Notification content in our application database</td>
               <td><MailCleanupRetention /> Minimal scheduling and delivery records remain while
-                needed to prevent duplicate notifications, until account deletion or an erasure request.</td>
+                needed to prevent duplicate notifications, until account deletion or an erasure
+                request.
+                The same applies to emails of watchers that have been deleted.</td>
             </tr>
           </tbody>
         </table>
@@ -437,11 +456,20 @@ const sections: readonly LegalSection[] = [
             token is erased immediately.
           </li>
           <li>
-            <strong>Stop watchers:</strong> pause or cancel them on your account page.
+            <strong>Stop watchers:</strong> pause or cancel them on your account page, or in the
+            chat if you use Muse.
           </li>
           <li>
             <strong>Stop the AI connector:</strong> remove the connector in your AI assistant’s
             settings; its tokens expire and are purged.
+          </li>
+          <li>
+            <strong>Disconnect Muse:</strong> our access for Muse ends at once and the watchers
+            created through Muse are deleted. If Muse does not tell us that you disconnected, this
+            happens when its login ends, at the latest 30 days after it was last renewed. Your{" "}
+            <MarketsLabel /> account, your Zerodha connection and your other watchers stay, and so
+            do alert emails we have stored, for the time given in section 6. To have those erased
+            as well, write to us.
           </li>
           <li>
             <strong>Delete your account:</strong> email <P>{legal.privacyEmail}</P> from your
@@ -473,7 +501,7 @@ const sections: readonly LegalSection[] = [
     title: "Children",
     body: (
       <p>
-        The Service is for adults who hold a trading account. We do not knowingly collect data from
+        The Service is for adults. We do not knowingly collect data from
         anyone under 18. If you believe a minor has created an account, contact us and we will
         delete it.
       </p>
@@ -517,14 +545,19 @@ const sections: readonly LegalSection[] = [
 
 function ChatCleanupRetention() {
   return contentCleanupEnabled()
-    ? <>The copy of the conversation content in our application database is scrubbed by a daily job after 30 days (normally within 31 days); a minimal deleted-session marker remains to prevent reopening it.</>
-    : <>Automatic physical cleanup of hidden conversations is not yet enabled; the content remains until we process an erasure request or account deletion.</>;
+    ? <>The copy of the conversation content in our application database is scrubbed by a daily job
+    after 30 days (normally within 31 days); a minimal deleted-session marker remains to prevent
+    reopening it.</>
+    : <>Automatic physical cleanup of hidden conversations is not yet enabled; the content remains
+    until we process an erasure request or account deletion.</>;
 }
 
 function MailCleanupRetention() {
   return contentCleanupEnabled()
-    ? <>Email bodies, charts and content payloads are scrubbed by a daily job 30 days after the later of the notification’s expiry or send time (normally within 31 days). </>
-    : <>Automatic content expiry is not yet enabled; these records remain until we process an erasure request or account deletion. </>;
+    ? <>Email bodies, charts and content payloads are scrubbed by a daily job 30 days after the
+    later of the notification’s expiry or send time (normally within 31 days). </>
+    : <>Automatic content expiry is not yet enabled; these records remain until we process an
+    erasure request or account deletion. </>;
 }
 
 export default function PrivacyPage() {
