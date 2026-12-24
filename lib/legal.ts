@@ -9,7 +9,7 @@ export const legal = {
   companyType: "a private limited company incorporated in India",
   registeredAddress:
     "412 2nd, 3rd, and 4th Floors, Duru House, Juhu Tara Road (Next to JW Marriott), Juhu, Vile Parle West, Mumbai, Maharashtra 400049",
-  supportEmail: "privacy@slash.markets",
+  supportEmail: "support@slash.markets",
   privacyEmail: "privacy@slash.markets",
   grievanceOfficer: "Mehul Parmar",
   grievanceEmail: "mehul@revise.network",
