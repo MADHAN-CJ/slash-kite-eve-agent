@@ -99,7 +99,8 @@ const sections: readonly LegalSection[] = [
         <ul>
           <li>
             Server logs with the IP address, request path, timestamp and user agent of requests to
-            the Service, kept for up to 30 days for security and troubleshooting.
+            the Service, kept for security, troubleshooting and as Indian cybersecurity rules
+            require: 180 days, then deleted within about two weeks.
           </li>
           <li>
             Email content and delivery metadata (address, subject, delivery status) held by Resend,
@@ -355,7 +356,7 @@ const sections: readonly LegalSection[] = [
             </tr>
             <tr>
               <td>Server logs</td>
-              <td>Up to 30 days</td>
+              <td>180 days, as Indian cybersecurity rules (CERT-In) require, then deleted within about two weeks</td>
             </tr>
             <tr>
               <td>PostHog usage events, chat-topic labels and error reports</td>
