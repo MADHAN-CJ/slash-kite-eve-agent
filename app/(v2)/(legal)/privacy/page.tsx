@@ -22,9 +22,11 @@ const sections: readonly LegalSection[] = [
       <>
         <p>
           This policy explains how <P>{legal.companyName}</P> (“we”, “us”) handles personal data
-          when you use <MarketsLabel /> (the “Service”): the website at {legal.marketingUrl}, the
-          account application at {legal.appUrl}, the connector used by AI assistants, and the emails
-          we send. It is written to meet the Digital Personal Data Protection Act, 2023 and the
+          when you use <MarketsLabel /> (the “Service”): the account application at {legal.appUrl},
+          the connector used by AI assistants, and the emails we send. Our website at{" "}
+          {legal.marketingUrl} has its own{" "}
+          <a href={`${legal.marketingUrl}/privacy`}>privacy policy</a>, which covers its waitlist and
+          analytics. This policy is written to meet the Digital Personal Data Protection Act, 2023 and the
           Information Technology Act, 2000. We are the data fiduciary for the data described here.
         </p>
         <p>
