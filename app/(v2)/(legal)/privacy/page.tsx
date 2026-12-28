@@ -349,9 +349,9 @@ const sections: readonly LegalSection[] = [
               <td>Watchers and alert history</td>
               <td>
                 Until your account is deleted or you ask us to erase them, including watchers that
-                have ended or that you cancelled. Watchers created through
-                mcp-server.slash.markets are deleted with their alert history when you disconnect it
-                in every assistant you use it with (Muse, Claude).
+                have ended or that you cancelled. A watcher created through
+                mcp-server.slash.markets is deleted with its alert history when you disconnect the
+                assistant you created it in (Muse or Claude).
               </td>
             </tr>
             <tr>
@@ -470,9 +470,10 @@ const sections: readonly LegalSection[] = [
           </li>
           <li>
             <strong>Disconnect Muse, or Claude at mcp-server.slash.markets:</strong> the access of that
-            assistant ends at once and the watchers created through that address are deleted. If you
-            use the address in more than one assistant, the watchers are deleted once you have
-            disconnected all of them. If your assistant does not tell us that you disconnected, this
+            assistant ends at once and the watchers you created in it through that address are
+            deleted. Watchers created in the other assistant stay: disconnecting Muse does not touch
+            the ones from Claude, and the other way round. If your assistant does not tell us that you
+            disconnected, this
             happens when its login ends, at the latest 30 days after it was last renewed. Your{" "}
             <MarketsLabel /> account, your Zerodha connection and your other watchers stay, and so
             do alert emails we have stored, for the time given in section 6. To have those erased

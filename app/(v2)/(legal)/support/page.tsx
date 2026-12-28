@@ -73,9 +73,9 @@ const sections: readonly LegalSection[] = [
         </p>
         <p>
           <strong>Disconnecting Muse, or Claude at mcp-server.slash.markets:</strong> the access of
-          that assistant ends. Watchers created through that address are deleted once you have
-          disconnected every assistant that uses it. Your account, your Zerodha connection and your
-          other watchers stay.
+          that assistant ends, and the watchers you created in it through that address are deleted.
+          Your account, your Zerodha connection and your other watchers stay, including those
+          created in the other assistant.
         </p>
       </>
     ),
