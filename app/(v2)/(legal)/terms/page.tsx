@@ -157,9 +157,10 @@ const sections: readonly LegalSection[] = [
           cancel them there at any time.
         </p>
         <p>
-          In Muse you can also ask the assistant to pause, resume or cancel a watcher, if you
-          allowed this when you connected. Watchers created through Muse are deleted when you
-          disconnect the Service in Muse. Your other watchers stay.
+          In Muse, and in Claude when you use the connector at mcp-server.slash.markets, you can also
+          ask the assistant to pause, resume or cancel a watcher, if you allowed this when you
+          connected. Watchers created through that address are deleted when you disconnect it in
+          every assistant you use it with. Your other watchers stay.
         </p>
       </>
     ),

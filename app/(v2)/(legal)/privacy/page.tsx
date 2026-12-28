@@ -72,8 +72,9 @@ const sections: readonly LegalSection[] = [
           </li>
           <li>
             Files a program chooses to save in your private workspace on our server, until you
-            delete them or your account is deleted. This does not apply to Muse: programs sent
-            through Muse start in an empty folder that is deleted when they end.
+            delete them or your account is deleted. This does not apply
+            to the connector at mcp-server.slash.markets, which Muse uses and which you can also add in
+            Claude: programs sent through it start in an empty folder that is deleted when they end.
           </li>
           <li>
             The connector registration your AI assistant creates (its name and redirect addresses),
@@ -94,7 +95,7 @@ const sections: readonly LegalSection[] = [
           <li>
             Each watcher’s symbol, description, the program that evaluates it, its schedule and
             market, the value it reported at each check, the history of alerts it raised, and
-            whether it was created through Muse.
+            which connector address it was created through.
           </li>
         </ul>
         <h3>Technical</h3>
@@ -324,16 +325,16 @@ const sections: readonly LegalSection[] = [
             <tr>
               <td>Workspace files</td>
               <td>
-                Until you delete them or your account is deleted. No files are kept for programs
-                sent
-                through Muse.
+                Until you delete them or your account is deleted. No files are kept for programs sent
+                through the connector at mcp-server.slash.markets (Muse, and Claude at that address).
               </td>
             </tr>
             <tr>
               <td>Connector tokens</td>
               <td>
                 Access tokens 1 hour, refresh tokens 30 days; records purged a day after expiry.
-                Disconnecting in Muse ends both at once.
+                At mcp-server.slash.markets, both end at once when your assistant tells us that you
+                disconnected.
               </td>
             </tr>
             <tr>
@@ -348,8 +349,9 @@ const sections: readonly LegalSection[] = [
               <td>Watchers and alert history</td>
               <td>
                 Until your account is deleted or you ask us to erase them, including watchers that
-                have ended or that you cancelled. Watchers created through Muse are deleted with
-                their alert history when you disconnect the Service in Muse.
+                have ended or that you cancelled. Watchers created through
+                mcp-server.slash.markets are deleted with their alert history when you disconnect it
+                in every assistant you use it with (Muse, Claude).
               </td>
             </tr>
             <tr>
@@ -460,15 +462,17 @@ const sections: readonly LegalSection[] = [
           </li>
           <li>
             <strong>Stop watchers:</strong> pause or cancel them on your account page, or in the
-            chat if you use Muse.
+            chat if your assistant uses mcp-server.slash.markets (Muse, or Claude at that address).
           </li>
           <li>
             <strong>Stop the AI connector:</strong> remove the connector in your AI assistant’s
             settings; its tokens expire and are purged.
           </li>
           <li>
-            <strong>Disconnect Muse:</strong> our access for Muse ends at once and the watchers
-            created through Muse are deleted. If Muse does not tell us that you disconnected, this
+            <strong>Disconnect Muse, or Claude at mcp-server.slash.markets:</strong> the access of that
+            assistant ends at once and the watchers created through that address are deleted. If you
+            use the address in more than one assistant, the watchers are deleted once you have
+            disconnected all of them. If your assistant does not tell us that you disconnected, this
             happens when its login ends, at the latest 30 days after it was last renewed. Your{" "}
             <MarketsLabel /> account, your Zerodha connection and your other watchers stay, and so
             do alert emails we have stored, for the time given in section 6. To have those erased

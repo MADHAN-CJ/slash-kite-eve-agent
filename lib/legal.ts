@@ -21,9 +21,9 @@ export const legal = {
   securityContact: "Madhan",
   securityEmail: "madhan@revise.network",
   effectiveDate: "22 October 2026",
-  lastUpdated: "24 December 2026",
+  lastUpdated: "28 December 2026",
   /** The Privacy Policy can change without the Terms. */
-  privacyLastUpdated: "24 December 2026",
+  privacyLastUpdated: "28 December 2026",
 } as const;
 
 export const legalPlaceholders = Object.entries(legal)

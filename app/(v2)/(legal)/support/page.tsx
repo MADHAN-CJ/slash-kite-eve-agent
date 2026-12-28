@@ -62,7 +62,8 @@ const sections: readonly LegalSection[] = [
         </p>
         <p>
           <strong>Watchers:</strong> your assistant creates them; pausing, resuming and cancelling
-          happens on the account page, or in the chat if you use Muse. The first check is a baseline
+          happens on the account page, or in the chat if you use
+          Muse, or Claude with the connector at mcp-server.slash.markets. The first check is a baseline
           and never alerts.
         </p>
         <p>
@@ -71,9 +72,10 @@ const sections: readonly LegalSection[] = [
           place the order yourself. Open it in Safari or Chrome, not an in-app browser.
         </p>
         <p>
-          <strong>Disconnecting Muse:</strong> our access for Muse ends and the watchers created
-          through Muse are deleted. Your account, your Zerodha connection and your other watchers
-          stay.
+          <strong>Disconnecting Muse, or Claude at mcp-server.slash.markets:</strong> the access of
+          that assistant ends. Watchers created through that address are deleted once you have
+          disconnected every assistant that uses it. Your account, your Zerodha connection and your
+          other watchers stay.
         </p>
       </>
     ),
@@ -84,8 +86,8 @@ const sections: readonly LegalSection[] = [
     body: (
       <p>
         <a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> ·{" "}
-        <a href={legal.museDocsUrl}>Documentation of the Muse connector</a> · the server
-        is open source at <a href={legal.openSourceUrl}>{legal.openSourceUrl}</a>.
+        <a href={legal.museDocsUrl}>Documentation of the connector at mcp-server.slash.markets</a> ·
+        the server is open source at <a href={legal.openSourceUrl}>{legal.openSourceUrl}</a>.
       </p>
     ),
   },
