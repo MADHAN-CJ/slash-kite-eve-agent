@@ -140,8 +140,12 @@ const sections: readonly LegalSection[] = [
           </li>
         </ul>
         <p>
-          We use no advertising trackers. The application keeps your sign-in session and an
-          analytics identifier in your browser’s local storage; it does not set tracking cookies.
+          We use no advertising trackers. The application keeps your sign-in session in your
+          browser’s local storage. PostHog’s analytics identifier is kept in local storage and in a
+          cookie that our website at {legal.marketingUrl} and this application share. It lets us
+          see that a visit to the website and a later sign-up came from the same browser, including
+          the link that brought you to us. Once you sign in, that earlier website visit is linked to
+          your account. You can block or delete the cookie in your browser settings.
         </p>
       </>
     ),

@@ -47,8 +47,14 @@ if (key) {
     ui_host: 'https://us.posthog.com',
     defaults: '2025-05-24',
     person_profiles: 'identified_only',
-    // No cookies: the privacy page promises the app sets no tracking cookies.
-    persistence: 'localStorage',
+    // One visitor across slash.markets and app.slash.markets (user decision 2026-12-28): the id lives
+    // in a first-party cookie on .slash.markets as well as localStorage, the same as the landing page
+    // (Seo.astro there), so a visit that arrived with UTM tags and the sign-up that follows are one
+    // person once identify() runs. The cookie wins over a stale per-origin localStorage id. Preview
+    // and local hosts keep their own cookie (posthog-js scopes it to the site's own domain).
+    persistence: 'localStorage+cookie',
+    cross_subdomain_cookie: true,
+    cookieWinsOnConflict: true,
     autocapture: false,
     capture_pageview: 'history_change',
     capture_pageleave: true,
