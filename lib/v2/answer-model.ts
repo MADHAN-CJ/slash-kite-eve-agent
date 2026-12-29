@@ -459,6 +459,17 @@ export function cleanText(text: string): string {
     .trim();
 }
 
+/**
+ * An answer as Copy and Share put it on the clipboard: without the suggested
+ * questions, which only make sense as buttons. A block left open runs to the
+ * end of the text, as in `renderMarkdown`.
+ */
+export function withoutFollowups(text: string): string {
+  return text
+    .replace(/\n*```ui:followups\n[\s\S]*?\n```/g, '')
+    .replace(/\n*```ui:followups[\s\S]*$/, '');
+}
+
 export function buildAnswer(input: {
   text: string;
   tools: ToolActivity[];

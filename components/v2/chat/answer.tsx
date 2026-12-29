@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { marketText, statusLine, STREAM_DROPPED, type AnswerModel, type RunSource, type RunStep } from '@/lib/v2/answer-model';
+import { marketText, statusLine, STREAM_DROPPED, withoutFollowups, type AnswerModel, type RunSource, type RunStep } from '@/lib/v2/answer-model';
 import { ChartPane } from './chart-pane';
 import { Icon } from './icons';
 import { escapeHtml, highlightPython, renderMarkdown } from './markdown';
@@ -280,7 +280,7 @@ export function AnswerMessage({
   };
 
   const copy = async (what: 'msg' | 'code') => {
-    const text = what === 'msg' ? m.text : codeOf.map((s) => s.code).join('\n\n');
+    const text = what === 'msg' ? withoutFollowups(m.text) : codeOf.map((s) => s.code).join('\n\n');
     try {
       await navigator.clipboard.writeText(text);
       setCopied(what);

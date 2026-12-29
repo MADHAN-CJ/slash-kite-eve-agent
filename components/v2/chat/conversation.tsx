@@ -4,7 +4,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useEveAgent, type EveMessage } from 'eve/react';
 import { authHeaders } from '@/lib/client/settings';
 import type { ApiMessage } from '@/lib/client/threads-api';
-import { STREAM_DROPPED, type AnswerModel, buildAnswer } from '@/lib/v2/answer-model';
+import { STREAM_DROPPED, type AnswerModel, buildAnswer, withoutFollowups } from '@/lib/v2/answer-model';
 import { callTimes, liveAnswer, storedAnswer } from '@/lib/v2/answer-parts';
 import { AnswerMessage, UserMessage } from './answer';
 import { ChatShell, type ChatShellProps } from './chat-shell';
@@ -234,8 +234,9 @@ export function Conversation({
 
   const share = async () => {
     const lines: string[] = [];
-    for (const m of history) lines.push(`${m.role === 'user' ? 'You' : '/markets'}: ${m.content}`);
-    for (const m of live) lines.push(`${m.role === 'user' ? 'You' : '/markets'}: ${m.parts.map((p) => (p.type === 'text' ? p.text : '')).join('')}`);
+    const line = (role: string, text: string) => lines.push(role === 'user' ? `You: ${text}` : `/markets: ${withoutFollowups(text)}`);
+    for (const m of history) line(m.role, m.content);
+    for (const m of live) line(m.role, m.parts.map((p) => (p.type === 'text' ? p.text : '')).join(''));
     await navigator.clipboard.writeText(lines.join('\n\n'));
   };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildAnswer, cleanText, commentInCode, durationOf, extractSourceLine, normalizeActivity, statusLine, symbolInCode } from '@/lib/v2/answer-model';
+import { buildAnswer, cleanText, commentInCode, durationOf, extractSourceLine, normalizeActivity, statusLine, symbolInCode, withoutFollowups } from '@/lib/v2/answer-model';
 import { storedAnswer } from '@/lib/v2/answer-parts';
 import { followupsOf, levelsHtml } from '@/components/v2/chat/ui-blocks';
 import { NO_DATA_TOOLS, RELIANCE_TOOLS } from '@/lib/v2/lab-replay';
@@ -33,6 +33,16 @@ describe('script output lines', () => {
     expect(c).not.toContain('@@chart');
     expect(followupsOf('x\n\n```ui:followups\n["a","b"]\n```')).toEqual(['a', 'b']);
     expect(levelsHtml({ symbol: 'X', price: 10, levels: [{ label: 'S', price: 9, kind: 'support' }] })).toContain('lr2 now');
+  });
+
+  it('leaves the suggested questions out of copied text and changes nothing else', () => {
+    const fu = '```ui:followups\n["Show the weekly levels","Compare with Nifty"]\n```';
+    const answer = '**Up 2%**\n\n```ui:levels\n{"price":10}\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n```python\nx = 1\n```';
+    expect(withoutFollowups(`${answer}\n\n${fu}`)).toBe(answer);
+    expect(withoutFollowups(answer)).toBe(answer);
+    expect(withoutFollowups(`A\n\n${fu}\n\nB`)).toBe('A\n\nB');
+    expect(withoutFollowups(`${answer}\n\n\`\`\`ui:followups\n["Show the`)).toBe(answer);
+    expect(withoutFollowups(fu)).toBe('');
   });
 });
 
